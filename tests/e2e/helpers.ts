@@ -1,6 +1,7 @@
 import { devices, expect, type Browser, type Page } from "@playwright/test";
 import { like } from "drizzle-orm";
 import { db } from "@/db";
+import { BASE_URL } from "./config";
 import { invite, user } from "@/db/schema";
 import { generateInviteToken, hashInviteToken } from "@/lib/invite/token";
 import { createCredentialUser } from "@/server/users";
@@ -79,7 +80,7 @@ export async function createInviteViaUi(page: Page): Promise<string> {
 /** Same phone profile as the configured project, for extra browser contexts (one per person). */
 export const phoneContext = {
   ...devices["Pixel 7"],
-  baseURL: "http://localhost:3000",
+  baseURL: BASE_URL,
   locale: "pt-BR",
 };
 

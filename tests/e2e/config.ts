@@ -1,0 +1,4 @@
+// Own port, so e2e never attaches to a dev server you have open on :3000
+// (that one has rate limiting on and would reject the test logins).
+export const E2E_PORT = 3100;
+export const BASE_URL = `http://localhost:${E2E_PORT}`;

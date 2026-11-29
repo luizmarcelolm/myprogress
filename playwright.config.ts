@@ -6,8 +6,8 @@ try {
   // CI provides the variables
 }
 
-const PORT = 3000;
-const BASE_URL = `http://localhost:${PORT}`;
+import { BASE_URL, E2E_PORT } from "./tests/e2e/config";
+
 // The app must know its own address; e2e always runs against the local server.
 process.env.BETTER_AUTH_URL = BASE_URL;
 
@@ -22,9 +22,11 @@ export default defineConfig({
   // Mobile first: every flow runs in a phone viewport.
   projects: [{ name: "mobile", use: { ...devices["Pixel 7"] } }],
   webServer: {
-    command: process.env.CI ? "npm run start" : "npm run build && npm run start",
+    command: process.env.CI
+      ? `npm run start -- -p ${E2E_PORT}`
+      : `npm run build && npm run start -- -p ${E2E_PORT}`,
     url: `${BASE_URL}/login`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 240_000,
     // Rate limiting is covered separately; e2e logs in many times from one IP.
     env: { RATE_LIMIT_DISABLED: "1", BETTER_AUTH_URL: BASE_URL },
