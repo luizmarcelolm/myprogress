@@ -3,19 +3,15 @@ import { LogoutButton } from "@/components/auth/logout-button";
 import { TargetSummary } from "@/components/profile/target-summary";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { computeTargets } from "@/lib/nutrition/targets";
-import { ageOn, todayInSaoPaulo } from "@/lib/profile/age";
 import { getProfileInput } from "@/server/profile";
+import { getTargets } from "@/server/targets";
 import { requireUser } from "@/server/session";
 
 export const metadata = { title: "Perfil" };
 
 export default async function ProfilePage() {
   const user = await requireUser();
-  const profile = await getProfileInput(user.id);
-  const targets = profile
-    ? computeTargets({ ...profile, age: ageOn(profile.birthDate, todayInSaoPaulo()) })
-    : null;
+  const [profile, targets] = await Promise.all([getProfileInput(user.id), getTargets(user.id)]);
   return (
     <div className="space-y-4">
       <h1 className="text-3xl font-bold">Perfil</h1>

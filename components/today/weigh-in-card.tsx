@@ -1,0 +1,95 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Card, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { parseDecimal } from "@/lib/profile/decimal";
+import { useHydrated } from "@/lib/use-hydrated";
+import { saveWeighInAction } from "@/server/progress-actions";
+
+type Props = { needWeight: boolean; needWaist: boolean };
+
+/** "Peso de hoje": the weight every day, the waist on Mondays. Disappears once filled in. */
+export function WeighInCard({ needWeight, needWaist }: Props) {
+  const router = useRouter();
+  const hydrated = useHydrated();
+  const [weight, setWeight] = useState("");
+  const [waist, setWaist] = useState("");
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [, startTransition] = useTransition();
+
+  if (saved || (!needWeight && !needWaist)) return null;
+
+  function save() {
+    const weightKg = needWeight ? parseDecimal(weight) : undefined;
+    const waistCm = needWaist && waist.trim() !== "" ? parseDecimal(waist) : undefined;
+    if (needWeight && (weightKg === undefined || Number.isNaN(weightKg)))
+      return setError("Informe o peso em kg.");
+    if (!needWeight && (waistCm === undefined || Number.isNaN(waistCm)))
+      return setError("Informe a cintura em cm.");
+    if (waistCm !== undefined && Number.isNaN(waistCm)) return setError("Informe a cintura em cm.");
+    setError(null);
+    setSaved(true); // optimistic: the card goes away now, the save happens in the background
+    startTransition(async () => {
+      const result = await saveWeighInAction({
+        ...(weightKg !== undefined ? { weightKg } : {}),
+        ...(waistCm !== undefined ? { waistCm } : {}),
+      });
+      if ("error" in result) {
+        setSaved(false);
+        return setError(result.error);
+      }
+      router.refresh();
+    });
+  }
+
+  return (
+    <Card data-testid="weigh-in-card" className="space-y-3">
+      <CardTitle className="mb-0">{needWeight ? "Peso de hoje" : "Cintura da semana"}</CardTitle>
+      {needWeight && (
+        <div>
+          <Label htmlFor="weight-today">Peso (kg)</Label>
+          <Input
+            id="weight-today"
+            inputMode="decimal"
+            placeholder="65,4"
+            autoComplete="off"
+            value={weight}
+            onChange={(e) => setWeight(e.target.value)}
+          />
+          <p className="mt-1 text-sm text-muted-foreground">
+            De manhã, depois do banheiro e antes de comer.
+          </p>
+        </div>
+      )}
+      {needWaist && (
+        <div>
+          <Label htmlFor="waist-today">Cintura (cm)</Label>
+          <Input
+            id="waist-today"
+            inputMode="decimal"
+            placeholder="90"
+            autoComplete="off"
+            value={waist}
+            onChange={(e) => setWaist(e.target.value)}
+          />
+          <p className="mt-1 text-sm text-muted-foreground">
+            Na altura do umbigo, no fim de uma expiração normal, com a mesma fita.
+          </p>
+        </div>
+      )}
+      {error && (
+        <p role="alert" className="text-destructive">
+          {error}
+        </p>
+      )}
+      <Button size="full" disabled={!hydrated} onClick={save}>
+        Salvar
+      </Button>
+    </Card>
+  );
+}

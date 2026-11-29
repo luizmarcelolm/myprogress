@@ -427,3 +427,61 @@ export const mealLog = pgTable(
   },
   (t) => [uniqueIndex("meal_log_user_date_meal_idx").on(t.userId, t.date, t.meal)],
 );
+
+// ---- Targets and weekly follow-up (docs/escopo.md 6 and 7) ----
+
+/** Every change of the daily targets; the active one is the latest. */
+export const nutritionTarget = pgTable(
+  "nutrition_target",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    validFrom: date("valid_from", { mode: "string" }).notNull(),
+    kcal: integer("kcal").notNull(),
+    proteinG: integer("protein_g").notNull(),
+    fatG: integer("fat_g").notNull(),
+    carbG: integer("carb_g").notNull(),
+    reason: text("reason").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("nutrition_target_user_valid_idx").on(t.userId, t.validFrom)],
+);
+
+export type StrengthTrendJson = {
+  up: string[];
+  same: string[];
+  down: string[];
+  decliningTwoWeeks: string[];
+};
+const decisionStatus = ["none", "pending", "applied", "dismissed"] as const;
+
+export const weeklyReport = pgTable(
+  "weekly_report",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** Monday of the week the report is about. */
+    weekStart: date("week_start", { mode: "string" }).notNull(),
+    weighIns: integer("weigh_ins").notNull(),
+    avgWeight: numeric("avg_weight", { precision: 5, scale: 2, mode: "number" }),
+    weightChangePct: numeric("weight_change_pct", { precision: 6, scale: 3, mode: "number" }),
+    waistChangeCm: numeric("waist_change_cm", { precision: 5, scale: 1, mode: "number" }),
+    strengthTrend: jsonb("strength_trend").$type<StrengthTrendJson>().notNull(),
+    adherenceMeals: integer("adherence_meals").notNull(),
+    adherenceWorkouts: integer("adherence_workouts").notNull(),
+    adjustmentKcal: integer("adjustment_kcal").notNull(),
+    /** Which rule decided (traceability), e.g. "fast_loss". */
+    rule: text("rule").notNull(),
+    adjustmentStatus: text("adjustment_status", { enum: decisionStatus }).notNull(),
+    goalSuggestion: text("goal_suggestion", { enum: ["recomposition", "muscle_gain"] }),
+    goalSuggestionStatus: text("goal_suggestion_status", { enum: decisionStatus }).notNull(),
+    /** The report in its (up to four) fixed-template lines. */
+    lines: jsonb("lines").$type<string[]>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("weekly_report_user_week_idx").on(t.userId, t.weekStart)],
+);

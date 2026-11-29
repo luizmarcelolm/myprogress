@@ -1,7 +1,8 @@
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { db } from "@/db";
-import { bodyMeasurement, profile } from "@/db/schema";
-import { todayInSaoPaulo } from "@/lib/profile/age";
+import { bodyMeasurement, nutritionTarget, profile } from "@/db/schema";
+import { computeTargets, macroTargets } from "@/lib/nutrition/targets";
+import { ageOn, todayInSaoPaulo } from "@/lib/profile/age";
 import { rebuildPlan } from "@/server/plans";
 import type { ProfileInput } from "@/lib/schemas/profile";
 
@@ -81,6 +82,9 @@ export async function saveProfile(userId: string, input: ProfileInput): Promise<
     minutesPerSession: input.minutesPerSession,
     restrictions: input.restrictions,
   };
+  // The formula targets for the saved data become the active targets (older ones stay as history).
+  const today = todayInSaoPaulo();
+  const formula = computeTargets({ ...input, age: ageOn(input.birthDate, today) });
   await db.batch([
     db
       .insert(profile)
@@ -91,7 +95,7 @@ export async function saveProfile(userId: string, input: ProfileInput): Promise<
       .values({
         id: crypto.randomUUID(),
         userId,
-        date: todayInSaoPaulo(),
+        date: today,
         weightKg: input.weightKg,
         waistCm: input.waistCm,
       })
@@ -99,5 +103,14 @@ export async function saveProfile(userId: string, input: ProfileInput): Promise<
         target: [bodyMeasurement.userId, bodyMeasurement.date],
         set: { weightKg: input.weightKg, waistCm: input.waistCm },
       }),
+    db.insert(nutritionTarget).values({
+      id: crypto.randomUUID(),
+      userId,
+      validFrom: today,
+      kcal: formula.kcal,
+      proteinG: formula.proteinG,
+      ...macroTargets(formula.kcal, formula.proteinG),
+      reason: "Metas calculadas do perfil",
+    }),
   ]);
 }

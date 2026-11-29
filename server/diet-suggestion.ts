@@ -1,10 +1,8 @@
-import { computeTargets } from "@/lib/nutrition/targets";
 import { MEALS, type FoodIndex, type Menu } from "@/lib/nutrition/foods";
 import { adjustMenu, type Adjustment, type Targets } from "@/lib/nutrition/menu-adjust";
-import { ageOn, todayInSaoPaulo } from "@/lib/profile/age";
 import { loadAdditionFoods, loadFoods } from "@/server/foods";
 import { getCurrentMenu, saveMenu } from "@/server/menus";
-import { getProfileInput } from "@/server/profile";
+import { getTargets } from "@/server/targets";
 
 export type Suggestion = {
   current: Menu;
@@ -14,17 +12,19 @@ export type Suggestion = {
 };
 
 /** The saved menu adjusted to the person's targets (docs/escopo.md 5.3), or null without menu or profile. */
-export async function computeSuggestion(userId: string): Promise<Suggestion | null> {
-  const [current, profile, additions] = await Promise.all([
+export async function computeSuggestion(
+  userId: string,
+  override?: Targets,
+): Promise<Suggestion | null> {
+  const [current, saved, additions] = await Promise.all([
     getCurrentMenu(userId),
-    getProfileInput(userId),
+    getTargets(userId),
     loadAdditionFoods(),
   ]);
-  if (!current || !profile) return null;
+  if (!current || !saved) return null;
   const used = await loadFoods(MEALS.flatMap((m) => current.menu[m].map((i) => i.foodId)));
   const foods: FoodIndex = new Map([...used, ...additions].map((f) => [f.id, f]));
-  const t = computeTargets({ ...profile, age: ageOn(profile.birthDate, todayInSaoPaulo()) });
-  const targets = { kcal: t.kcal, proteinG: t.proteinG };
+  const targets = override ?? { kcal: saved.kcal, proteinG: saved.proteinG };
   return {
     current: current.menu,
     adjustment: adjustMenu({ menu: current.menu, foods, targets, additions }),

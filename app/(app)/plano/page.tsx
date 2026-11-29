@@ -4,8 +4,6 @@ import { PlanDays } from "@/components/plan/plan-days";
 import { TargetSummary } from "@/components/profile/target-summary";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { computeTargets } from "@/lib/nutrition/targets";
-import { ageOn, todayInSaoPaulo } from "@/lib/profile/age";
 import { PROPOSED_SPLITS } from "@/lib/training/templates";
 import type { Split } from "@/lib/training/types";
 import { loadFoods } from "@/server/foods";
@@ -13,6 +11,7 @@ import { getCurrentMenu } from "@/server/menus";
 import { getActivePlan } from "@/server/plans";
 import { getProfileInput } from "@/server/profile";
 import { requireUser } from "@/server/session";
+import { getTargets } from "@/server/targets";
 import { MEALS } from "@/lib/nutrition/foods";
 
 export const metadata = { title: "Plano" };
@@ -30,17 +29,15 @@ function minutesNote(minutes: number): string | null {
 
 export default async function PlanPage() {
   const user = await requireUser();
-  const [profile, plan, current] = await Promise.all([
+  const [profile, plan, current, targets] = await Promise.all([
     getProfileInput(user.id),
     getActivePlan(user.id),
     getCurrentMenu(user.id),
+    getTargets(user.id),
   ]);
   const foods = current
     ? await loadFoods(MEALS.flatMap((m) => current.menu[m].map((i) => i.foodId)))
     : [];
-  const targets = profile
-    ? computeTargets({ ...profile, age: ageOn(profile.birthDate, todayInSaoPaulo()) })
-    : null;
   const note = profile ? minutesNote(profile.minutesPerSession) : null;
 
   return (

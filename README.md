@@ -2,7 +2,7 @@
 
 App web particular (no máximo 2 pessoas) que guia o treino e a dieta dia a dia e se ajusta toda semana. Escopo completo em [`docs/escopo.md`](docs/escopo.md). Regras para a IA em [`CLAUDE.md`](CLAUDE.md).
 
-**Estado atual:** Etapas 1 a 5 prontas.
+**Estado atual:** Etapas 1 a 6 prontas.
 
 - Etapa 1: Next.js + Tailwind, Neon + Drizzle, Better Auth com cadastro só por convite, Administração (convites e usuários) e as 4 abas.
 - Etapa 2: configuração inicial (passos 1 a 4: dados, restrições, rotina, perfil), cálculo das metas e tela Perfil com edição dos dados.
@@ -11,6 +11,16 @@ App web particular (no máximo 2 pessoas) que guia o treino e a dieta dia a dia 
 - Etapa 4: tela Hoje com o treino do dia, modo treino guiado (séries, descanso com vibração, próximo exercício, Trocar, instruções, resumo), progressão dupla e tela sempre acesa.
 
 - Etapa 5: dieta. Passo 6 da configuração (registrar o dia atual), algoritmo de ajuste do cardápio (seção 5.3), refeições na tela Hoje com ✓ Comi / Alterei, cardápio na tela Plano.
+
+- Etapa 6: peso diário e cintura semanal, relatório semanal com no máximo um ajuste de calorias, gráficos na tela Progresso.
+
+## Acompanhamento (Etapa 6)
+
+- **Medidas:** o card "Peso de hoje" (tela Hoje) pede o peso todo dia e a cintura na segunda; se a segunda passou sem medir, a cintura continua sendo pedida até ser feita naquela semana.
+- **Relatório:** na primeira abertura depois de a semana (segunda a domingo) acabar, o app monta o relatório da semana que passou (uma vez só) e mostra no topo de Hoje. Regras em `lib/progress/` (testadas): médias, variações, força por Epley, adesão, e as regras de ajuste das seções 6.3 a 6.5; os números ficam em `lib/progress/config.ts`.
+- **O app recomenda, a pessoa confirma:** o ajuste de calorias só vira meta e cardápio quando a pessoa toca em **Aplicar ajuste**; a troca de perfil, em **Concordo**. A meta em vigor é a última linha de `nutrition_target`; mudar o perfil recalcula pela fórmula.
+- **Interpretações minhas** (o escopo não detalha): "exercícios principais" = supinos, remadas, puxadas, leg press e elevação pélvica do catálogo (`lib/progress/strength.ts`); força "mantida" = mesma estimativa com 1 casa decimal; "cintura parada" = variação de até 0,5 cm contra 1 e contra 2 semanas antes; "peso sem cair" = média igual ou maior que a da semana anterior; adesão às refeições = refeições marcadas (✓ Comi ou Alterei) ÷ 28; adesão aos treinos = treinos concluídos ÷ dias de treino por semana.
+- **Progresso:** peso diário com média de 7 dias, cintura semanal, maior carga da semana por exercício principal (Recharts) e a lista dos relatórios anteriores.
 
 ## Dieta (Etapa 5)
 

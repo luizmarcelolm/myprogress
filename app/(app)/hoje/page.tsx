@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { ReportCard } from "@/components/today/report-card";
+import { WeighInCard } from "@/components/today/weigh-in-card";
 import { MealsToday } from "@/components/today/meals-today";
 import { WorkoutCard } from "@/components/today/workout-card";
-import { computeTargets } from "@/lib/nutrition/targets";
-import { ageOn, todayInSaoPaulo } from "@/lib/profile/age";
 import { loadCommonFoods } from "@/server/foods";
 import { getTodayMeals } from "@/server/meals";
-import { getProfileInput } from "@/server/profile";
+import { getTargets } from "@/server/targets";
 import { requireUser } from "@/server/session";
 import { getTodayWorkout } from "@/server/workouts";
+import { getWeighInState } from "@/server/weigh-in";
+import { ensureWeeklyReport } from "@/server/weekly-report";
 
 export const metadata = { title: "Hoje" };
 
@@ -29,20 +31,21 @@ function headerDate(now = new Date()): string {
 export default async function TodayPage() {
   const user = await requireUser();
   // Everything the screen needs is fetched together.
-  const [workout, today, profile, commonFoods] = await Promise.all([
+  const [workout, today, targets, commonFoods, weighIn, report] = await Promise.all([
     getTodayWorkout(user.id),
     getTodayMeals(user.id),
-    getProfileInput(user.id),
+    getTargets(user.id),
     loadCommonFoods(),
+    getWeighInState(user.id),
+    ensureWeeklyReport(user.id),
   ]);
-  const targets = profile
-    ? computeTargets({ ...profile, age: ageOn(profile.birthDate, todayInSaoPaulo()) })
-    : null;
   return (
     <div className="space-y-4">
       <h1 className="text-3xl font-bold" data-testid="today-header">
         {headerDate()}
       </h1>
+      {report && <ReportCard report={report} />}
+      <WeighInCard needWeight={weighIn.needWeight} needWaist={weighIn.needWaist} />
       {workout ? (
         <WorkoutCard workout={workout} />
       ) : (

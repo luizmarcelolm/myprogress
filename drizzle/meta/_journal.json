@@ -43,6 +43,13 @@
       "when": 1795985620442,
       "tag": "0005_typical_meggan",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795988333714,
+      "tag": "0006_handy_scourge",
+      "breakpoints": true
     }
   ]
 }

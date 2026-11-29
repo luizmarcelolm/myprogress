@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   calorieTarget,
   computeTargets,
+  macroTargets,
   proteinTarget,
   restingEnergy,
   totalEnergy,
@@ -49,5 +50,15 @@ describe("formula details", () => {
   });
   it("rejects an activity factor that is not in the table", () => {
     expect(() => totalEnergy(1500, 1.3)).toThrow();
+  });
+});
+
+describe("fat and carbohydrate", () => {
+  it("fat is 20% of the calories and carbohydrate is the rest (owner: 2.060 kcal, 104 g)", () => {
+    // fat: 2060 x 0.2 / 9 = 45.8 -> 46 g; carbs: (2060 - 416 - 414) / 4 = 307.5 -> 308 g
+    expect(macroTargets(2060, 104)).toEqual({ fatG: 46, carbG: 308 });
+  });
+  it("never negative", () => {
+    expect(macroTargets(300, 100).carbG).toBe(0);
   });
 });

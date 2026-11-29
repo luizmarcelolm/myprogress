@@ -23,7 +23,13 @@ type SeedSet = { reps: number; weightKg: number; effort?: "easy" | "on_point" | 
  */
 export async function seedFinishedWorkout(
   userId: string,
-  opts: { dayOrder: number; hoursAgo: number; sets?: Record<string, SeedSet[]> },
+  opts: {
+    dayOrder: number;
+    /** How long ago it started; ignored when `at` is given. */
+    hoursAgo?: number;
+    at?: Date;
+    sets?: Record<string, SeedSet[]>;
+  },
 ) {
   const [day] = await db
     .select({ id: planDay.id })
@@ -39,7 +45,7 @@ export async function seedFinishedWorkout(
     .limit(1);
   if (!day) throw new Error("plan day not found");
   const sessionId = crypto.randomUUID();
-  const startedAt = new Date(Date.now() - opts.hoursAgo * 3600_000);
+  const startedAt = opts.at ?? new Date(Date.now() - (opts.hoursAgo ?? 0) * 3600_000);
   await db.insert(workoutSession).values({
     id: sessionId,
     userId,

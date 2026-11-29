@@ -19,6 +19,8 @@ export const RECOMPOSITION_DEFICIT = 0.1;
 export const MUSCLE_GAIN_SURPLUS = 0.05;
 /** Protein: 1.6 g per kg of body weight per day. */
 export const PROTEIN_G_PER_KG = 1.6;
+/** Fat: at least 20% of the calories. Carbohydrate is the rest. */
+export const FAT_MIN_SHARE = 0.2;
 /** Calorie targets are shown and stored rounded to the nearest 10 kcal. */
 export const CALORIE_ROUNDING = 10;
 

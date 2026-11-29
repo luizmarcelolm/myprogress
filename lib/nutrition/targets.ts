@@ -1,5 +1,6 @@
 import {
   ACTIVITY_FACTORS,
+  FAT_MIN_SHARE,
   CALORIE_ROUNDING,
   MUSCLE_GAIN_SURPLUS,
   PROTEIN_G_PER_KG,
@@ -62,4 +63,14 @@ export function computeTargets(input: {
     kcal: calorieTarget(total, resting, input.goal),
     proteinG: proteinTarget(input.weightKg),
   };
+}
+
+/**
+ * Fat and carbohydrate for a calorie and protein target (docs/escopo.md 5.1): fat is 20% of the
+ * calories (9 kcal/g), carbohydrate is what remains (4 kcal/g).
+ */
+export function macroTargets(kcal: number, proteinG: number): { fatG: number; carbG: number } {
+  const fatG = Math.round((kcal * FAT_MIN_SHARE) / 9);
+  const carbG = Math.max(0, Math.round((kcal - proteinG * 4 - fatG * 9) / 4));
+  return { fatG, carbG };
 }
