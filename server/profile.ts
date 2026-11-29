@@ -1,5 +1,5 @@
 import { and, desc, eq, isNotNull } from "drizzle-orm";
-import { db, dbTx } from "@/db";
+import { db } from "@/db";
 import { bodyMeasurement, profile } from "@/db/schema";
 import { todayInSaoPaulo } from "@/lib/profile/age";
 import type { ProfileInput } from "@/lib/schemas/profile";
@@ -56,7 +56,7 @@ export async function getProfileInput(userId: string): Promise<ProfileInput | nu
   };
 }
 
-/** Saves the profile and today's weight and waist in one transaction. */
+/** Saves the profile and today's weight and waist in one atomic batch. */
 export async function saveProfile(userId: string, input: ProfileInput): Promise<void> {
   const values = {
     sex: input.sex,
@@ -68,12 +68,12 @@ export async function saveProfile(userId: string, input: ProfileInput): Promise<
     minutesPerSession: input.minutesPerSession,
     restrictions: input.restrictions,
   };
-  await dbTx.transaction(async (tx) => {
-    await tx
+  await db.batch([
+    db
       .insert(profile)
       .values({ id: crypto.randomUUID(), userId, ...values })
-      .onConflictDoUpdate({ target: profile.userId, set: { ...values, updatedAt: new Date() } });
-    await tx
+      .onConflictDoUpdate({ target: profile.userId, set: { ...values, updatedAt: new Date() } }),
+    db
       .insert(bodyMeasurement)
       .values({
         id: crypto.randomUUID(),
@@ -85,6 +85,6 @@ export async function saveProfile(userId: string, input: ProfileInput): Promise<
       .onConflictDoUpdate({
         target: [bodyMeasurement.userId, bodyMeasurement.date],
         set: { weightKg: input.weightKg, waistCm: input.waistCm },
-      });
-  });
+      }),
+  ]);
 }

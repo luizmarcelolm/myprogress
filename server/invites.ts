@@ -1,5 +1,5 @@
 import { and, desc, eq, gt, isNull } from "drizzle-orm";
-import { db, dbTx } from "@/db";
+import { db } from "@/db";
 import { invite } from "@/db/schema";
 import {
   generateInviteToken,
@@ -57,34 +57,36 @@ export async function lookupInvite(token: string): Promise<InviteStatus | "unkno
 type Registration = { token: string; name: string; email: string; password: string };
 
 /**
- * Consumes the invite and creates the account in one transaction.
- * The conditional UPDATE makes the invite single-use even under concurrent requests;
- * if anything fails afterwards (e.g. e-mail taken) the transaction rolls back and the
- * invite stays usable.
+ * Consumes the invite, then creates the account. The conditional UPDATE is atomic, so the
+ * invite is single-use even under concurrent requests. If creating the account fails
+ * (e.g. e-mail taken), the invite is released again so the person can retry.
  */
 export async function registerWithInvite(input: Registration) {
   if (!isWellFormedToken(input.token)) throw new InviteInvalidError();
-  await dbTx.transaction(async (tx) => {
-    const consumed = await tx
-      .update(invite)
-      .set({ usedAt: new Date() })
-      .where(
-        and(
-          eq(invite.tokenHash, hashInviteToken(input.token)),
-          isNull(invite.usedAt),
-          isNull(invite.revokedAt),
-          gt(invite.expiresAt, new Date()),
-        ),
-      )
-      .returning({ id: invite.id });
-    const claimed = consumed[0];
-    if (!claimed) throw new InviteInvalidError();
-    const userId = await createCredentialUser(tx, {
+  const consumed = await db
+    .update(invite)
+    .set({ usedAt: new Date() })
+    .where(
+      and(
+        eq(invite.tokenHash, hashInviteToken(input.token)),
+        isNull(invite.usedAt),
+        isNull(invite.revokedAt),
+        gt(invite.expiresAt, new Date()),
+      ),
+    )
+    .returning({ id: invite.id });
+  const claimed = consumed[0];
+  if (!claimed) throw new InviteInvalidError();
+  try {
+    const userId = await createCredentialUser({
       name: input.name,
       email: input.email,
       password: input.password,
       role: "user",
     });
-    await tx.update(invite).set({ usedBy: userId }).where(eq(invite.id, claimed.id));
-  });
+    await db.update(invite).set({ usedBy: userId }).where(eq(invite.id, claimed.id));
+  } catch (error) {
+    await db.update(invite).set({ usedAt: null }).where(eq(invite.id, claimed.id));
+    throw error;
+  }
 }

@@ -1,6 +1,6 @@
 import { devices, expect, type Browser, type Page } from "@playwright/test";
 import { like } from "drizzle-orm";
-import { db, dbTx } from "@/db";
+import { db } from "@/db";
 import { BASE_URL } from "./config";
 import { invite, user } from "@/db/schema";
 import { generateInviteToken, hashInviteToken } from "@/lib/invite/token";
@@ -44,9 +44,12 @@ export async function seedUser(
   role: "admin" | "user" = "user",
   options: { profile?: boolean } = {},
 ) {
-  const userId = await dbTx.transaction((tx) =>
-    createCredentialUser(tx, { name: "Pessoa E2E", email, password: E2E_PASSWORD, role }),
-  );
+  const userId = await createCredentialUser({
+    name: "Pessoa E2E",
+    email,
+    password: E2E_PASSWORD,
+    role,
+  });
   if (options.profile ?? true) {
     await saveProfile(userId, {
       sex: "male",
