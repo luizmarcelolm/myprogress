@@ -1,15 +1,10 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { ErrorScreen } from "@/components/system/error-screen";
 
-// Never show internal details (stack, SQL, table names) to the user.
-export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
-  return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 p-6">
-      <p role="alert" className="text-xl">
-        Algo deu errado. Tente de novo.
-      </p>
-      <Button onClick={reset}>Tentar de novo</Button>
-    </main>
-  );
+export default function AreaError(props: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
+  return <ErrorScreen {...props} />;
 }

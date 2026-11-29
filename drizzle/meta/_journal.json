@@ -50,6 +50,13 @@
       "when": 1795988333714,
       "tag": "0006_handy_scourge",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795989626768,
+      "tag": "0007_adorable_selene",
+      "breakpoints": true
     }
   ]
 }

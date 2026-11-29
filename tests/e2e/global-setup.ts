@@ -10,6 +10,7 @@ export default async function globalSetup() {
   }
   await seedExerciseRows(); // the catalog the plan points to (idempotent)
   await seedFoodRows(); // foods and household measures (idempotent)
+  process.env.E2E_STARTED_AT = new Date().toISOString();
   await cleanupE2eData();
   const email = uniqueEmail("admin");
   await seedUser(email, "admin");

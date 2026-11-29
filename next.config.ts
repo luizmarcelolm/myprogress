@@ -21,6 +21,11 @@ const config: NextConfig = {
   poweredByHeader: false,
   async headers() {
     return [
+      // The service worker file must always be fetched fresh, or updates would never arrive.
+      {
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
+      },
       {
         source: "/:path*",
         headers: [

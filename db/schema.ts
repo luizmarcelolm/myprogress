@@ -485,3 +485,32 @@ export const weeklyReport = pgTable(
   },
   (t) => [uniqueIndex("weekly_report_user_week_idx").on(t.userId, t.weekStart)],
 );
+
+// ---- System errors (docs/escopo.md 2, "Registro de erros") ----
+
+/** Equal errors (same message and route) add to `count` instead of making new rows. */
+export const errorLog = pgTable(
+  "error_log",
+  {
+    id: text("id").primaryKey(),
+    /** Hash of message + route: what makes two errors "equal". */
+    fingerprint: text("fingerprint").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    count: integer("count").notNull().default(1),
+    level: text("level", { enum: ["error", "warning"] })
+      .notNull()
+      .default("error"),
+    source: text("source", { enum: ["server", "client"] }).notNull(),
+    route: text("route").notNull(),
+    message: text("message").notNull(),
+    /** Cut at 4 KB. Never holds passwords, tokens, cookies, connection strings or health data. */
+    stack: text("stack"),
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("error_log_fingerprint_idx").on(t.fingerprint),
+    index("error_log_resolved_seen_idx").on(t.resolvedAt, t.lastSeenAt),
+  ],
+);

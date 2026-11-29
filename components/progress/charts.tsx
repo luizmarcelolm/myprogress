@@ -15,7 +15,7 @@ import type { AveragedPoint, WeekPoint } from "@/lib/progress/series";
 
 const GREEN = "#4ade80";
 const GREY = "#a3a3a3";
-const AXIS = { fontSize: 12, fill: "#d4d4d4" } as const;
+const AXIS = { fontSize: 14, fill: "#d4d4d4" } as const;
 
 /** "2026-03-02" -> "02/03" */
 const shortDate = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;

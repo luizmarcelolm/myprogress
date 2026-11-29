@@ -5,13 +5,18 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { getProfileInput } from "@/server/profile";
 import { getTargets } from "@/server/targets";
+import { countOpenErrors } from "@/server/errors";
 import { requireUser } from "@/server/session";
 
 export const metadata = { title: "Perfil" };
 
 export default async function ProfilePage() {
   const user = await requireUser();
-  const [profile, targets] = await Promise.all([getProfileInput(user.id), getTargets(user.id)]);
+  const [profile, targets, openErrors] = await Promise.all([
+    getProfileInput(user.id),
+    getTargets(user.id),
+    user.role === "admin" ? countOpenErrors() : Promise.resolve(0),
+  ]);
   return (
     <div className="space-y-4">
       <h1 className="text-3xl font-bold">Perfil</h1>
@@ -27,7 +32,9 @@ export default async function ProfilePage() {
       </Button>
       {user.role === "admin" && (
         <Button asChild variant="secondary" size="full">
-          <Link href="/perfil/administracao">Administração</Link>
+          <Link href="/perfil/administracao">
+            Administração{openErrors > 0 ? ` (${openErrors})` : ""}
+          </Link>
         </Button>
       )}
       <LogoutButton />

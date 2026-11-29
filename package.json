@@ -15,7 +15,9 @@
     "db:migrate": "drizzle-kit migrate",
     "create-admin": "tsx --env-file=.env.local scripts/create-admin.ts",
     "prepare": "husky",
-    "db:seed": "tsx --env-file=.env.local scripts/seed-exercises.ts"
+    "db:seed": "tsx --env-file=.env.local scripts/seed-exercises.ts",
+    "backup": "tsx --env-file=.env.local scripts/backup.ts",
+    "restore": "tsx --env-file=.env.local scripts/restore.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
