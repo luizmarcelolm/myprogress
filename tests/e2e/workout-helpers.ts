@@ -120,3 +120,13 @@ export async function runWorkout(page: Page, firstLoad = "20") {
     await doneAndSkipRest(page);
   }
 }
+
+export async function latestCardio(userId: string): Promise<string | null | undefined> {
+  const [row] = await db
+    .select({ cardio: workoutSession.cardioKind })
+    .from(workoutSession)
+    .where(eq(workoutSession.userId, userId))
+    .orderBy(desc(workoutSession.startedAt))
+    .limit(1);
+  return row?.cardio;
+}

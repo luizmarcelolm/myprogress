@@ -4,6 +4,7 @@ import { freshPage, loginAndWait, phoneContext, seedUser, uniqueEmail } from "./
 import {
   doneAndSkipRest,
   feito,
+  latestCardio,
   latestSessionId,
   loggedSlugs,
   runWorkout,
@@ -13,6 +14,27 @@ import {
 } from "./workout-helpers";
 
 test.describe("modo treino guiado (Etapa 4)", () => {
+  test("cardio opcional no fim: esteira ou bicicleta, contado na semana", async ({ browser }) => {
+    const email = uniqueEmail("cardio");
+    const userId = await seedUser(email);
+    await seedPlateWeight(userId, 5);
+    const page = await freshPage(browser);
+    await loginAndWait(page, email);
+    await page.getByRole("button", { name: "Iniciar treino" }).click();
+    await runWorkout(page);
+
+    const card = page.getByTestId("cardio-card");
+    await expect(card).toContainText("15 min depois do treino. Nesta semana: 0 (meta: 2 a 3).");
+    await page.getByRole("button", { name: "Bicicleta" }).click();
+    await expect(card).toContainText("Nesta semana: 1");
+    await page.getByRole("button", { name: "Bicicleta" }).click(); // tap again to undo
+    await expect(card).toContainText("Nesta semana: 0");
+    await page.getByRole("button", { name: "Esteira inclinada" }).click();
+    await page.getByRole("button", { name: "Concluir" }).click();
+    await expect(page).toHaveURL(/\/hoje$/);
+    await expect.poll(() => latestCardio(userId)).toBe("treadmill");
+  });
+
   test("um treino inteiro no celular: Hoje, séries, descanso, próximo exercício e resumo", async ({
     browser,
   }) => {

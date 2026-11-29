@@ -284,6 +284,8 @@ export const workoutSession = pgTable(
     startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
     finishedAt: timestamp("finished_at", { withTimezone: true }),
     durationS: integer("duration_s"),
+    /** Optional cardio done after this workout (treadmill or bike, 15 min). */
+    cardioKind: text("cardio_kind", { enum: ["treadmill", "bike"] }),
   },
   (t) => [
     index("workout_session_user_started_idx").on(t.userId, t.startedAt),

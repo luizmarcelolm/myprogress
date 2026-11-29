@@ -168,6 +168,7 @@ export async function finishWorkout(userId: string, input: FinishWorkoutInput): 
     .set({
       finishedAt: new Date(finishedMs),
       durationS: Math.round((finishedMs - session.startedAt.getTime()) / 1000),
+      cardioKind: input.cardio ?? null,
     })
     .where(
       and(

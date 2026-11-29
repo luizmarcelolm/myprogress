@@ -1,0 +1,1 @@
+ALTER TABLE "workout_session" ADD COLUMN "cardio_kind" text;

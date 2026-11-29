@@ -37,6 +37,8 @@ export type WorkoutScreenData = {
   startedAt: string;
   dayName: string;
   plateWeightKg: number | null;
+  /** Finished workouts this week (Monday to Sunday) that included optional cardio. */
+  cardioThisWeek: number;
   slots: WorkoutSlot[];
   exercises: Record<string, ExerciseInfo>;
   logged: LoggedSet[];

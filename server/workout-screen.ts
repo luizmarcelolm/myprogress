@@ -1,6 +1,8 @@
-import { and, asc, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { exercise, planDay, planExercise, profile, setLog, workoutSession } from "@/db/schema";
+import { todayInSaoPaulo } from "@/lib/profile/age";
+import { weekStartOf } from "@/lib/progress/week";
 import { CATALOG_BY_SLUG } from "@/lib/training/catalog";
 import { isUsable } from "@/lib/training/plan";
 import type { PerformedSet } from "@/lib/training/progression";
@@ -20,7 +22,7 @@ function candidateSlugs(plannedSlug: string, rules: Parameters<typeof isUsable>[
 
 /** The unfinished workout with everything needed to run it, or null when there is none. */
 export async function getWorkoutScreen(userId: string): Promise<WorkoutScreenData | null> {
-  const [[session], [settings], unavailableEquipment] = await Promise.all([
+  const [[session], [settings], unavailableEquipment, [cardio]] = await Promise.all([
     db
       .select({
         id: workoutSession.id,
@@ -38,6 +40,16 @@ export async function getWorkoutScreen(userId: string): Promise<WorkoutScreenDat
       .where(eq(profile.userId, userId))
       .limit(1),
     getUnavailableEquipment(userId),
+    db
+      .select({ total: count() })
+      .from(workoutSession)
+      .where(
+        and(
+          eq(workoutSession.userId, userId),
+          isNotNull(workoutSession.cardioKind),
+          sql`(${workoutSession.startedAt} at time zone 'America/Sao_Paulo')::date >= ${weekStartOf(todayInSaoPaulo())}::date`,
+        ),
+      ),
   ]);
   if (!session || !settings) return null;
 
@@ -136,6 +148,7 @@ export async function getWorkoutScreen(userId: string): Promise<WorkoutScreenDat
     startedAt: session.startedAt.toISOString(),
     dayName: session.dayName,
     plateWeightKg: settings.plateWeightKg,
+    cardioThisWeek: cardio?.total ?? 0,
     slots: slotRows.map((slot, index) => ({
       planExerciseId: slot.id,
       sets: slot.sets,

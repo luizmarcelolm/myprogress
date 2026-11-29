@@ -14,6 +14,7 @@ App web particular (no máximo 2 pessoas) que guia o treino e a dieta dia a dia 
 
 - Regras em `lib/training/progression.ts` (testadas). Halteres sobem 2 kg por degrau (o escopo dá 1 a 2 kg; 2 kg foi a escolha do dono), barra +2 kg, máquinas e cabos uma placa (o app pergunta o peso da placa uma vez).
 - Primeiro treino de um exercício: você digita a carga; "Fácil" sobe e "Pesado" desce um degrau na série seguinte. Depois: 3 séries no topo da faixa sem "Pesado" sobem um degrau; 2 séries abaixo do mínimo descem; dentro da faixa mantém e tenta mais uma repetição. Convenção minha, fora do escopo: depois de mudar a carga, as repetições recomeçam no mínimo da faixa.
+- Cardio opcional no fim do treino: esteira inclinada (escopo 4.8) ou bicicleta (acréscimo do dono), 15 min, sem corrida; conta quantas vezes na semana (meta 2 a 3). Prancha ficou de fora: o escopo não tem fonte para ela.
 - O treino não terminado continua sendo o de hoje (`lib/training/next-workout.ts`).
 - As séries ficam numa fila no celular (`localStorage`) e são enviadas quando a internet volta; a mesma série enviada duas vezes é gravada uma vez.
 - Ainda não existe: "retomar após queda de força" (30% abaixo da última carga boa) e editar o peso da placa depois de informado.

@@ -1,6 +1,14 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { ChoiceButton } from "@/components/ui/choice-button";
 import { formatNumber } from "@/lib/format";
+import {
+  CARDIO_KINDS,
+  CARDIO_LABELS,
+  CARDIO_MINUTES,
+  CARDIO_WEEKLY_GOAL,
+  type CardioKind,
+} from "@/lib/training/cardio";
 
 export type LoadIncrease = { namePt: string; fromKg: number; toKg: number };
 
@@ -8,6 +16,9 @@ type Props = {
   minutes: number;
   setsDone: number;
   increases: LoadIncrease[];
+  cardioThisWeek: number;
+  cardio: CardioKind | null;
+  onCardio: (kind: CardioKind | null) => void;
   /** True once "Concluir" was pressed and the workout is still on its way to the server. */
   waitingForConnection: boolean;
   disabled: boolean;
@@ -19,6 +30,9 @@ export function SummaryScreen({
   minutes,
   setsDone,
   increases,
+  cardioThisWeek,
+  cardio,
+  onCardio,
   waitingForConnection,
   disabled,
   onConclude,
@@ -47,6 +61,29 @@ export function SummaryScreen({
             ))}
           </ul>
         )}
+      </Card>
+      <Card className="space-y-3" data-testid="cardio-card">
+        <div>
+          <p className="text-xl font-semibold">Cardio opcional</p>
+          <p className="text-muted-foreground">
+            {CARDIO_MINUTES} min depois do treino. Nesta semana: {cardioThisWeek} (meta:{" "}
+            {CARDIO_WEEKLY_GOAL}).
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          {CARDIO_KINDS.map((kind) => (
+            <ChoiceButton
+              key={kind}
+              selected={cardio === kind}
+              className="text-center"
+              disabled={disabled}
+              onClick={() => onCardio(cardio === kind ? null : kind)}
+            >
+              {CARDIO_LABELS[kind]}
+            </ChoiceButton>
+          ))}
+        </div>
+        <p className="text-sm text-muted-foreground">Toque na opção que você fez. Sem corrida.</p>
       </Card>
       {waitingForConnection && (
         <p role="status" className="text-muted-foreground">

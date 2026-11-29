@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { LogSetInput } from "@/lib/schemas/workout";
+import type { CardioKind } from "@/lib/training/cardio";
 import { loadStepKg } from "@/lib/training/progression";
 import { suggestSet } from "@/lib/training/set-suggestion";
 import {
@@ -52,6 +53,7 @@ export function WorkoutMode({ data }: { data: WorkoutScreenData }) {
   const [startedMs] = useState(() => Date.now());
   const [endedMs, setEndedMs] = useState<number | null>(null);
   const [concluded, setConcluded] = useState(false);
+  const [cardio, setCardio] = useState<CardioKind | null>(null);
 
   const queuedSets = queue.flatMap((op) => (op.kind === "set" ? [toLogged(op.payload)] : []));
   const logged = mergeLogged(data.logged, queuedSets, local);
@@ -99,7 +101,10 @@ export function WorkoutMode({ data }: { data: WorkoutScreenData }) {
 
   function conclude() {
     const finishedAt = new Date(endedMs ?? startedMs).toISOString();
-    enqueue({ kind: "finish", payload: { sessionId: data.sessionId, finishedAt } });
+    enqueue({
+      kind: "finish",
+      payload: { sessionId: data.sessionId, finishedAt, ...(cardio ? { cardio } : {}) },
+    });
     setConcluded(true);
   }
 
@@ -140,6 +145,9 @@ export function WorkoutMode({ data }: { data: WorkoutScreenData }) {
         )}
         setsDone={logged.length}
         increases={increases}
+        cardioThisWeek={data.cardioThisWeek + (cardio ? 1 : 0)}
+        cardio={cardio}
+        onCardio={setCardio}
         waitingForConnection={concluded && queue.length > 0}
         disabled={!hydrated || concluded}
         onConclude={conclude}

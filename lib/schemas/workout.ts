@@ -17,6 +17,7 @@ export type LogSetInput = z.infer<typeof logSetSchema>;
 export const finishWorkoutSchema = z.object({
   sessionId: id,
   finishedAt: z.string().datetime(),
+  cardio: z.enum(["treadmill", "bike"]).optional(),
 });
 export type FinishWorkoutInput = z.infer<typeof finishWorkoutSchema>;
 
