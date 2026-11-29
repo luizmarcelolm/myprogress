@@ -13,7 +13,7 @@
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "create-admin": "tsx scripts/create-admin.ts",
+    "create-admin": "tsx --env-file=.env.local scripts/create-admin.ts",
     "prepare": "husky"
   },
   "dependencies": {
