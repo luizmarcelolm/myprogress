@@ -1,9 +1,11 @@
 import { devices, expect, type Browser, type Page } from "@playwright/test";
 import { like } from "drizzle-orm";
-import { db } from "@/db";
+import { db, dbTx } from "@/db";
 import { BASE_URL } from "./config";
 import { invite, user } from "@/db/schema";
 import { generateInviteToken, hashInviteToken } from "@/lib/invite/token";
+import { todayInSaoPaulo } from "@/lib/profile/age";
+import { saveProfile } from "@/server/profile";
 import { createCredentialUser } from "@/server/users";
 
 export const E2E_PASSWORD = "senha-e2e-12345";
@@ -21,10 +23,63 @@ export function adminEmail(): string {
   return email;
 }
 
-export async function seedUser(email: string, role: "admin" | "user" = "user") {
-  await db.transaction((tx) =>
+/** Birth date that makes someone exactly `age` years old today (Sao Paulo calendar). */
+export function birthDateForAge(age: number): string {
+  const [year, month, day] = todayInSaoPaulo().split("-").map(Number) as [number, number, number];
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${year - age}-${pad(month)}-${pad(Math.min(day, 28))}`;
+}
+
+/** The owner from docs/escopo.md 5.1: man, 42, 65 kg, 165 cm, moderate activity, waist 91 cm. */
+export const OWNER = {
+  weight: "65",
+  height: "165",
+  waist: "91",
+  age: 42,
+};
+
+/** Creates a user. By default it also gets a finished profile, so it skips the first-time setup. */
+export async function seedUser(
+  email: string,
+  role: "admin" | "user" = "user",
+  options: { profile?: boolean } = {},
+) {
+  const userId = await dbTx.transaction((tx) =>
     createCredentialUser(tx, { name: "Pessoa E2E", email, password: E2E_PASSWORD, role }),
   );
+  if (options.profile ?? true) {
+    await saveProfile(userId, {
+      sex: "male",
+      birthDate: birthDateForAge(OWNER.age),
+      heightCm: 165,
+      weightKg: 65,
+      waistCm: 91,
+      activityFactor: 1.55,
+      restrictions: ["knee", "shoulder"],
+      trainingDays: 5,
+      minutesPerSession: 60,
+      goal: "recomposition",
+    });
+  }
+  return userId;
+}
+
+/** Walks the first-time setup (steps 1 to 4) and stops on the profile recommendation. */
+export async function fillSetupUntilGoal(page: Page, opts: { waist?: string } = {}) {
+  await page.getByRole("button", { name: "Masculino" }).click();
+  await page.getByLabel("Data de nascimento").fill(birthDateForAge(OWNER.age));
+  await page.getByLabel("Altura (cm)").fill(OWNER.height);
+  await page.getByLabel("Peso (kg)").fill(OWNER.weight);
+  await page.getByLabel("Cintura (cm)").fill(opts.waist ?? OWNER.waist);
+  await page.getByRole("button", { name: /^Moderado/ }).click();
+  await page.getByRole("button", { name: "Continuar" }).click();
+
+  await page.getByRole("button", { name: "Joelho" }).click();
+  await page.getByRole("button", { name: "Ombro" }).click();
+  await page.getByRole("button", { name: "Continuar" }).click();
+
+  await page.getByRole("button", { name: "5", exact: true }).click();
+  await page.getByRole("button", { name: "Continuar" }).click();
 }
 
 export async function cleanupE2eData() {

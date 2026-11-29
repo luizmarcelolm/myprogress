@@ -1,9 +1,9 @@
 import { asc, eq } from "drizzle-orm";
 import { hashPassword } from "better-auth/crypto";
-import { db, type Db } from "@/db";
+import { db, dbTx, type DbTx } from "@/db";
 import { account, session, user } from "@/db/schema";
 
-type Executor = Pick<Db, "select" | "insert">;
+type Executor = Pick<DbTx, "select" | "insert">;
 
 export class EmailTakenError extends Error {}
 
@@ -51,7 +51,7 @@ export async function listUsers() {
 
 /** Blocking also ends every open session of that user. */
 export async function setUserStatus(userId: string, status: "active" | "blocked") {
-  await db.transaction(async (tx) => {
+  await dbTx.transaction(async (tx) => {
     await tx.update(user).set({ status, updatedAt: new Date() }).where(eq(user.id, userId));
     if (status === "blocked") await tx.delete(session).where(eq(session.userId, userId));
   });

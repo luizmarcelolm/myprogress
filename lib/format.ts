@@ -16,3 +16,11 @@ export function formatDate(date: Date | string): string {
     new Date(date),
   );
 }
+
+/** Brazilian number format: 2060 -> "2.060", 8.5 -> "8,5". */
+export function formatNumber(value: number, maxDigits = 1, minDigits = 0): string {
+  return new Intl.NumberFormat("pt-BR", {
+    maximumFractionDigits: maxDigits,
+    minimumFractionDigits: minDigits,
+  }).format(value);
+}

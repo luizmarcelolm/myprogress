@@ -48,7 +48,7 @@ async function main() {
     throw new Error("DATABASE_URL não está definida. Preencha o .env.local.");
   }
   // Imported after the environment check: the pool reads DATABASE_URL on creation.
-  const { db } = await import("../db");
+  const { dbTx } = await import("../db");
   const { createCredentialUser, EmailTakenError } = await import("../server/users");
 
   const name = z
@@ -63,7 +63,7 @@ async function main() {
   if (password !== again) throw new Error("As senhas não conferem.");
 
   try {
-    await db.transaction((tx) =>
+    await dbTx.transaction((tx) =>
       createCredentialUser(tx, { name, email, password, role: "admin" }),
     );
   } catch (error) {

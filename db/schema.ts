@@ -1,8 +1,10 @@
 import {
   bigint,
   boolean,
+  date,
   index,
   integer,
+  numeric,
   pgTable,
   text,
   timestamp,
@@ -111,4 +113,48 @@ export const invite = pgTable(
     uniqueIndex("invite_token_hash_idx").on(t.tokenHash),
     index("invite_created_by_idx").on(t.createdBy),
   ],
+);
+
+// ---- Personal data (every row belongs to one user_id) ----
+
+export const profile = pgTable(
+  "profile",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    sex: text("sex", { enum: ["male", "female"] }).notNull(),
+    birthDate: date("birth_date", { mode: "string" }).notNull(),
+    heightCm: numeric("height_cm", { precision: 4, scale: 1, mode: "number" }).notNull(),
+    activityFactor: numeric("activity_factor", {
+      precision: 4,
+      scale: 3,
+      mode: "number",
+    }).notNull(),
+    goal: text("goal", { enum: ["recomposition", "muscle_gain"] }).notNull(),
+    trainingDays: integer("training_days").notNull(),
+    minutesPerSession: integer("minutes_per_session").notNull(),
+    restrictions: text("restrictions", { enum: ["knee", "shoulder", "lower_back"] })
+      .array()
+      .notNull()
+      .default([]),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("profile_user_id_idx").on(t.userId)],
+);
+
+export const bodyMeasurement = pgTable(
+  "body_measurement",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    date: date("date", { mode: "string" }).notNull(),
+    weightKg: numeric("weight_kg", { precision: 5, scale: 2, mode: "number" }).notNull(),
+    waistCm: numeric("waist_cm", { precision: 5, scale: 1, mode: "number" }),
+  },
+  (t) => [uniqueIndex("body_measurement_user_date_idx").on(t.userId, t.date)],
 );

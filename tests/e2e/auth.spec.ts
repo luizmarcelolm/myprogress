@@ -4,6 +4,7 @@ import {
   INVALID_INVITE,
   adminEmail,
   createInviteViaUi,
+  fillSetupUntilGoal,
   freshPage,
   login,
   loginAndWait,
@@ -32,6 +33,11 @@ test.describe("convite, entrada e saída", () => {
     const friend = await freshPage(browser);
     const email = uniqueEmail("friend");
     await register(friend, link, email);
+    // A new account starts with the first-time setup.
+    await expect(friend).toHaveURL(/\/configuracao$/);
+    await fillSetupUntilGoal(friend);
+    await friend.getByRole("button", { name: "Concordo" }).click();
+    await friend.getByRole("button", { name: "Continuar" }).click();
     await expect(friend).toHaveURL(/\/hoje$/);
     await expect(friend.getByRole("navigation", { name: "Principal" })).toBeVisible();
 

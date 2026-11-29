@@ -1,5 +1,5 @@
 import { and, desc, eq, gt, isNull } from "drizzle-orm";
-import { db } from "@/db";
+import { db, dbTx } from "@/db";
 import { invite } from "@/db/schema";
 import {
   generateInviteToken,
@@ -64,7 +64,7 @@ type Registration = { token: string; name: string; email: string; password: stri
  */
 export async function registerWithInvite(input: Registration) {
   if (!isWellFormedToken(input.token)) throw new InviteInvalidError();
-  await db.transaction(async (tx) => {
+  await dbTx.transaction(async (tx) => {
     const consumed = await tx
       .update(invite)
       .set({ usedAt: new Date() })
