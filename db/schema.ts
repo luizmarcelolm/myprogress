@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   bigint,
   boolean,
@@ -135,6 +136,8 @@ export const profile = pgTable(
     goal: text("goal", { enum: ["recomposition", "muscle_gain"] }).notNull(),
     trainingDays: integer("training_days").notNull(),
     minutesPerSession: integer("minutes_per_session").notNull(),
+    /** Weight of one plate of the gym machines; the load step for machines and cables. Asked once. */
+    plateWeightKg: numeric("plate_weight_kg", { precision: 5, scale: 2, mode: "number" }),
     /** Set when the first-time setup (steps 1 to 5 and the summary) is finished. */
     setupCompletedAt: timestamp("setup_completed_at", { withTimezone: true }),
     restrictions: text("restrictions", { enum: ["knee", "shoulder", "lower_back"] })
@@ -263,5 +266,57 @@ export const planExercise = pgTable(
   (t) => [
     uniqueIndex("plan_exercise_day_order_idx").on(t.planDayId, t.order),
     index("plan_exercise_exercise_idx").on(t.exerciseId),
+  ],
+);
+
+// ---- Workouts (personal) ----
+
+export const workoutSession = pgTable(
+  "workout_session",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    planDayId: text("plan_day_id")
+      .notNull()
+      .references(() => planDay.id),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    durationS: integer("duration_s"),
+  },
+  (t) => [
+    index("workout_session_user_started_idx").on(t.userId, t.startedAt),
+    // At most one unfinished workout per person: an interrupted one is resumed, never duplicated.
+    uniqueIndex("workout_session_one_open_idx")
+      .on(t.userId)
+      .where(sql`finished_at is null`),
+  ],
+);
+
+export const setLog = pgTable(
+  "set_log",
+  {
+    /** Generated on the phone, so a set sent twice (bad connection) is stored once. */
+    id: text("id").primaryKey(),
+    sessionId: text("session_id")
+      .notNull()
+      .references(() => workoutSession.id, { onDelete: "cascade" }),
+    planExerciseId: text("plan_exercise_id")
+      .notNull()
+      .references(() => planExercise.id, { onDelete: "cascade" }),
+    /** The exercise actually done (can differ from the plan after "Trocar"). */
+    exerciseId: text("exercise_id")
+      .notNull()
+      .references(() => exercise.id),
+    setNumber: integer("set_number").notNull(),
+    weightKg: numeric("weight_kg", { precision: 6, scale: 2, mode: "number" }).notNull(),
+    reps: integer("reps").notNull(),
+    effort: text("effort", { enum: ["easy", "on_point", "hard"] }).notNull(),
+  },
+  (t) => [
+    index("set_log_session_idx").on(t.sessionId),
+    index("set_log_exercise_idx").on(t.exerciseId),
+    uniqueIndex("set_log_slot_set_idx").on(t.sessionId, t.planExerciseId, t.setNumber),
   ],
 );
