@@ -1,0 +1,7 @@
+# Blocks commits that contain secrets (checklist 9.4, item 1).
+GITLEAKS=$(command -v gitleaks || ls "$LOCALAPPDATA"/Microsoft/WinGet/Packages/Gitleaks.Gitleaks_*/gitleaks.exe 2>/dev/null | head -1)
+if [ -z "$GITLEAKS" ]; then
+  echo "gitleaks não encontrado. Instale (winget install Gitleaks.Gitleaks) e tente de novo."
+  exit 1
+fi
+"$GITLEAKS" git --staged --redact --no-banner

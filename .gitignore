@@ -1,0 +1,29 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# next / build
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# secrets (only .env.example is tracked)
+.env*
+!.env.example
+
+# backups never go to GitHub
+backups/
+
+# tests
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# misc
+.DS_Store
+npm-debug.log*
+.vercel
