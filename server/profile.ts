@@ -2,16 +2,29 @@ import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { db } from "@/db";
 import { bodyMeasurement, profile } from "@/db/schema";
 import { todayInSaoPaulo } from "@/lib/profile/age";
+import { rebuildPlan } from "@/server/plans";
 import type { ProfileInput } from "@/lib/schemas/profile";
 
-/** Cheap check used to send people without a profile to the first-time setup. */
-export async function hasProfile(userId: string): Promise<boolean> {
-  const rows = await db
-    .select({ id: profile.id })
+export type SetupState = "none" | "equipment" | "done";
+
+/**
+ * Where the person is in the first-time setup: no profile yet, profile saved but equipment and
+ * summary pending, or finished. One cheap query, used to gate every screen of the app.
+ */
+export async function getSetupState(userId: string): Promise<SetupState> {
+  const [row] = await db
+    .select({ completedAt: profile.setupCompletedAt })
     .from(profile)
     .where(eq(profile.userId, userId))
     .limit(1);
-  return rows.length > 0;
+  if (!row) return "none";
+  return row.completedAt ? "done" : "equipment";
+}
+
+/** Builds the plan and closes the setup. */
+export async function completeSetup(userId: string): Promise<void> {
+  await rebuildPlan(userId);
+  await db.update(profile).set({ setupCompletedAt: new Date() }).where(eq(profile.userId, userId));
 }
 
 /** The saved profile as the form sees it (latest weight and waist come from measurements). */

@@ -5,7 +5,8 @@ import { BASE_URL } from "./config";
 import { invite, user } from "@/db/schema";
 import { generateInviteToken, hashInviteToken } from "@/lib/invite/token";
 import { todayInSaoPaulo } from "@/lib/profile/age";
-import { saveProfile } from "@/server/profile";
+import { saveEquipmentAnswers } from "@/server/equipment";
+import { completeSetup, saveProfile } from "@/server/profile";
 import { createCredentialUser } from "@/server/users";
 
 export const E2E_PASSWORD = "senha-e2e-12345";
@@ -38,11 +39,20 @@ export const OWNER = {
   age: 42,
 };
 
-/** Creates a user. By default it also gets a finished profile, so it skips the first-time setup. */
+export type SeedOptions = {
+  /** "done" (default): finished setup. "equipment": profile saved, equipment step pending. "none": brand new. */
+  setup?: "done" | "equipment" | "none";
+  trainingDays?: 3 | 4 | 5;
+  minutes?: number;
+  /** Equipment the gym does not have, answered during the setup. */
+  unavailable?: string[];
+};
+
+/** Creates a user. By default it gets a finished setup, so it skips the first-time wizard. */
 export async function seedUser(
   email: string,
   role: "admin" | "user" = "user",
-  options: { profile?: boolean } = {},
+  options: SeedOptions = {},
 ) {
   const userId = await createCredentialUser({
     name: "Pessoa E2E",
@@ -50,21 +60,55 @@ export async function seedUser(
     password: E2E_PASSWORD,
     role,
   });
-  if (options.profile ?? true) {
-    await saveProfile(userId, {
-      sex: "male",
-      birthDate: birthDateForAge(OWNER.age),
-      heightCm: 165,
-      weightKg: 65,
-      waistCm: 91,
-      activityFactor: 1.55,
-      restrictions: ["knee", "shoulder"],
-      trainingDays: 5,
-      minutesPerSession: 60,
-      goal: "recomposition",
-    });
+  const setup = options.setup ?? "done";
+  if (setup === "none") return userId;
+  await saveProfile(userId, {
+    sex: "male",
+    birthDate: birthDateForAge(OWNER.age),
+    heightCm: 165,
+    weightKg: 65,
+    waistCm: 91,
+    activityFactor: 1.55,
+    restrictions: ["knee", "shoulder"],
+    trainingDays: options.trainingDays ?? 5,
+    minutesPerSession: options.minutes ?? 60,
+    goal: "recomposition",
+  });
+  if (setup === "equipment") return userId;
+  if (options.unavailable?.length) {
+    await saveEquipmentAnswers(
+      userId,
+      Object.fromEntries(options.unavailable.map((equipment) => [equipment, false])),
+    );
   }
+  await completeSetup(userId);
   return userId;
+}
+
+/**
+ * Answers the equipment questions (step 5) until the summary shows up.
+ * Equipment whose label contains one of `noFor` gets "Não", everything else "Sim".
+ */
+export async function answerEquipment(page: Page, noFor: string[] = []) {
+  const question = page.getByTestId("equipment-question");
+  const summary = page.getByRole("button", { name: "Começar" });
+  for (;;) {
+    await expect(question.or(summary)).toBeVisible();
+    if (await summary.isVisible()) return;
+    const text = await question.innerText();
+    const no = noFor.some((label) => text.includes(label));
+    await page.getByRole("button", { name: no ? "Não" : "Sim", exact: true }).click();
+    await expect(async () => {
+      const now = (await question.count()) > 0 ? await question.innerText() : null;
+      expect(now !== text || (await summary.isVisible())).toBe(true);
+    }).toPass();
+  }
+}
+
+export async function finishSetup(page: Page, noFor: string[] = []) {
+  await answerEquipment(page, noFor);
+  await page.getByRole("button", { name: "Começar" }).click();
+  await expect(page).toHaveURL(/\/hoje$/);
 }
 
 /** Walks the first-time setup (steps 1 to 4) and stops on the profile recommendation. */

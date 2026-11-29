@@ -2,7 +2,8 @@
 
 import { profileInputSchema } from "@/lib/schemas/profile";
 import { getSessionUser } from "@/server/session";
-import { saveProfile } from "@/server/profile";
+import { getSetupState, saveProfile } from "@/server/profile";
+import { rebuildPlan } from "@/server/plans";
 
 export type SaveProfileResult = { ok: true } | { error: string };
 
@@ -13,7 +14,8 @@ export async function saveProfileAction(raw: unknown): Promise<SaveProfileResult
   const parsed = profileInputSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
   await saveProfile(user.id, parsed.data);
-  // No revalidatePath: it would re-render /configuracao, which redirects once a profile exists,
-  // and the wizard would skip its result screen. Dynamic pages are never cached anyway.
+  // Days per week or restrictions may have changed: rebuild the plan (older plans stay as history).
+  if ((await getSetupState(user.id)) === "done") await rebuildPlan(user.id);
+  // No revalidatePath: it would re-render the setup page mid-wizard. Dynamic pages are never cached.
   return { ok: true };
 }

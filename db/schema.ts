@@ -135,6 +135,8 @@ export const profile = pgTable(
     goal: text("goal", { enum: ["recomposition", "muscle_gain"] }).notNull(),
     trainingDays: integer("training_days").notNull(),
     minutesPerSession: integer("minutes_per_session").notNull(),
+    /** Set when the first-time setup (steps 1 to 5 and the summary) is finished. */
+    setupCompletedAt: timestamp("setup_completed_at", { withTimezone: true }),
     restrictions: text("restrictions", { enum: ["knee", "shoulder", "lower_back"] })
       .array()
       .notNull()
@@ -157,4 +159,109 @@ export const bodyMeasurement = pgTable(
     waistCm: numeric("waist_cm", { precision: 5, scale: 1, mode: "number" }),
   },
   (t) => [uniqueIndex("body_measurement_user_date_idx").on(t.userId, t.date)],
+);
+
+// ---- Exercise catalog (shared, no user_id). Source of truth: lib/training/catalog ----
+
+const loadEnum = ["low", "medium", "high"] as const;
+
+export const exercise = pgTable(
+  "exercise",
+  {
+    id: text("id").primaryKey(),
+    slug: text("slug").notNull(),
+    sourceId: text("source_id").notNull(),
+    namePt: text("name_pt").notNull(),
+    instructionsPt: text("instructions_pt").array().notNull(),
+    imagePaths: text("image_paths").array().notNull(),
+    primaryMuscle: text("primary_muscle").notNull(),
+    secondaryMuscles: text("secondary_muscles").array().notNull(),
+    equipment: text("equipment").notNull(),
+    isCompound: boolean("is_compound").notNull(),
+    kneeLoad: text("knee_load", { enum: loadEnum }).notNull(),
+    shoulderLoad: text("shoulder_load", { enum: loadEnum }).notNull(),
+    restSeconds: integer("rest_seconds").notNull(),
+  },
+  (t) => [uniqueIndex("exercise_slug_idx").on(t.slug)],
+);
+
+export const exerciseSubstitute = pgTable(
+  "exercise_substitute",
+  {
+    exerciseId: text("exercise_id")
+      .notNull()
+      .references(() => exercise.id, { onDelete: "cascade" }),
+    substituteId: text("substitute_id")
+      .notNull()
+      .references(() => exercise.id, { onDelete: "cascade" }),
+    priority: integer("priority").notNull(),
+  },
+  (t) => [uniqueIndex("exercise_substitute_priority_idx").on(t.exerciseId, t.priority)],
+);
+
+// ---- Training plan (personal) ----
+
+export const userEquipment = pgTable(
+  "user_equipment",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    equipment: text("equipment").notNull(),
+    available: boolean("available").notNull(),
+  },
+  (t) => [uniqueIndex("user_equipment_user_equipment_idx").on(t.userId, t.equipment)],
+);
+
+export const trainingPlan = pgTable(
+  "training_plan",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    split: text("split", {
+      enum: ["full_body", "upper_lower", "upper_lower_push_pull_legs"],
+    }).notNull(),
+    startDate: date("start_date", { mode: "string" }).notNull(),
+    active: boolean("active").notNull().default(true),
+  },
+  (t) => [index("training_plan_user_id_idx").on(t.userId, t.active)],
+);
+
+export const planDay = pgTable(
+  "plan_day",
+  {
+    id: text("id").primaryKey(),
+    planId: text("plan_id")
+      .notNull()
+      .references(() => trainingPlan.id, { onDelete: "cascade" }),
+    order: integer("order").notNull(),
+    name: text("name").notNull(),
+  },
+  (t) => [uniqueIndex("plan_day_plan_order_idx").on(t.planId, t.order)],
+);
+
+export const planExercise = pgTable(
+  "plan_exercise",
+  {
+    id: text("id").primaryKey(),
+    planDayId: text("plan_day_id")
+      .notNull()
+      .references(() => planDay.id, { onDelete: "cascade" }),
+    exerciseId: text("exercise_id")
+      .notNull()
+      .references(() => exercise.id),
+    order: integer("order").notNull(),
+    sets: integer("sets").notNull(),
+    repMin: integer("rep_min").notNull(),
+    repMax: integer("rep_max").notNull(),
+    /** The template exercise this one replaced (missing equipment or joint restriction). */
+    substituteForId: text("substitute_for_id").references(() => exercise.id),
+  },
+  (t) => [
+    uniqueIndex("plan_exercise_day_order_idx").on(t.planDayId, t.order),
+    index("plan_exercise_exercise_idx").on(t.exerciseId),
+  ],
 );

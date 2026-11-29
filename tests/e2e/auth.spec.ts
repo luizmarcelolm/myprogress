@@ -5,6 +5,7 @@ import {
   adminEmail,
   createInviteViaUi,
   fillSetupUntilGoal,
+  finishSetup,
   freshPage,
   login,
   loginAndWait,
@@ -37,8 +38,7 @@ test.describe("convite, entrada e saída", () => {
     await expect(friend).toHaveURL(/\/configuracao$/);
     await fillSetupUntilGoal(friend);
     await friend.getByRole("button", { name: "Concordo" }).click();
-    await friend.getByRole("button", { name: "Continuar" }).click();
-    await expect(friend).toHaveURL(/\/hoje$/);
+    await finishSetup(friend);
     await expect(friend.getByRole("navigation", { name: "Principal" })).toBeVisible();
 
     await logout(friend);

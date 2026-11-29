@@ -1,0 +1,184 @@
+import { expect, test, type Page } from "@playwright/test";
+import {
+  answerEquipment,
+  finishSetup,
+  fillSetupUntilGoal,
+  freshPage,
+  login,
+  loginAndWait,
+  seedUser,
+  uniqueEmail,
+} from "./helpers";
+
+const FORBIDDEN = [
+  "agachamento livre",
+  "afundo",
+  "salto",
+  "corrida",
+  "cadeira extensora",
+  "nuca",
+  "remada alta",
+  "paralelas",
+];
+
+async function openPlan(page: Page) {
+  await page.getByRole("link", { name: "Plano", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Plano" })).toBeVisible();
+}
+
+test.describe("plano de treino (Etapa 3)", () => {
+  test("o plano de 5 dias aparece com fotos e sem exercícios proibidos para joelho e ombro", async ({
+    browser,
+  }) => {
+    const email = uniqueEmail("plan5");
+    await seedUser(email); // knee + shoulder restrictions, 5 days
+    const page = await freshPage(browser);
+    await loginAndWait(page, email);
+    await openPlan(page);
+
+    await expect(page.getByTestId("plan-day")).toHaveCount(5);
+    await expect(page.getByRole("heading", { name: /1\. Superior/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /5\. Pernas/ })).toBeVisible();
+    await expect(page.getByTestId("plan-exercise")).toHaveCount(26);
+    await expect(page.getByText("Supino com halteres")).toBeVisible();
+    await expect(page.getByText("3 × 8–12").first()).toBeVisible();
+
+    // Photos: every one of them loads.
+    const images = page.getByTestId("plan-exercise").locator("img");
+    await expect(images).toHaveCount(26);
+    await expect(async () => {
+      const broken = await images.evaluateAll(
+        (list) =>
+          list.filter(
+            (img) =>
+              !(img as HTMLImageElement).complete || (img as HTMLImageElement).naturalWidth === 0,
+          ).length,
+      );
+      expect(broken).toBe(0);
+    }).toPass();
+
+    const text = (await page.locator("main").innerText()).toLowerCase();
+    for (const word of FORBIDDEN) expect(text, word).not.toContain(word);
+    await expect(page.getByText("é uma proposta")).toHaveCount(0);
+  });
+
+  test("planos de 3 e 4 dias seguem a divisão e avisam que são proposta", async ({ browser }) => {
+    for (const [days, names] of [
+      [3, ["Corpo inteiro A", "Corpo inteiro B", "Corpo inteiro A"]],
+      [4, ["Superior A", "Inferior A", "Superior B", "Inferior B"]],
+    ] as const) {
+      const email = uniqueEmail(`plan${days}`);
+      await seedUser(email, "user", { trainingDays: days });
+      const page = await freshPage(browser);
+      await loginAndWait(page, email);
+      await openPlan(page);
+      const titles = await page.getByTestId("plan-day").getByRole("heading").allInnerTexts();
+      expect(titles.map((t) => t.replace(/^\d+\.\s*/, ""))).toEqual([...names]);
+      await expect(page.getByText(`plano de ${days} dias é uma proposta`)).toBeVisible();
+    }
+  });
+
+  test("aviso de minutos: menos de 60 corrido, mais de 60 vira caminhada ou mobilidade", async ({
+    browser,
+  }) => {
+    const short = uniqueEmail("short");
+    await seedUser(short, "user", { minutes: 45 });
+    const a = await freshPage(browser);
+    await loginAndWait(a, short);
+    await openPlan(a);
+    await expect(a.getByText("pode ficar corrido")).toBeVisible();
+
+    const long = uniqueEmail("long");
+    await seedUser(long, "user", { minutes: 90 });
+    const b = await freshPage(browser);
+    await loginAndWait(b, long);
+    await openPlan(b);
+    await expect(b.getByText("caminhada ou mobilidade")).toBeVisible();
+  });
+
+  test("editar os dias por semana remonta o plano", async ({ browser }) => {
+    const email = uniqueEmail("remount");
+    await seedUser(email);
+    const page = await freshPage(browser);
+    await loginAndWait(page, email);
+    await page.goto("/perfil/dados");
+    await page.getByRole("button", { name: "4", exact: true }).click();
+    await page.getByRole("button", { name: "Salvar" }).click();
+    await expect(page).toHaveURL(/\/perfil$/);
+    await openPlan(page);
+    await expect(page.getByTestId("plan-day")).toHaveCount(4);
+  });
+});
+
+test.describe("passo 5: equipamentos", () => {
+  test("sem leg press entra o substituto, com as mesmas séries e repetições", async ({
+    browser,
+  }) => {
+    const email = uniqueEmail("nolegpress");
+    await seedUser(email, "user", { setup: "none" });
+    const page = await freshPage(browser);
+    await login(page, email);
+    await expect(page).toHaveURL(/\/configuracao$/);
+    await fillSetupUntilGoal(page);
+    await page.getByRole("button", { name: "Concordo" }).click();
+
+    await expect(page.getByText("Passo 5 de 5")).toBeVisible();
+    await expect(page.getByTestId("equipment-question")).toContainText("Tem ");
+    // The question comes with the photo of an exercise that uses the machine.
+    await expect(page.locator("main img").first()).toBeVisible();
+
+    // Answer "no" to the leg press and watch the substitution being announced.
+    const question = page.getByTestId("equipment-question");
+    for (let i = 0; i < 20; i++) {
+      const before = await question.innerText();
+      if (before.includes("Leg press")) break;
+      await page.getByRole("button", { name: "Sim", exact: true }).click();
+      await expect(question).not.toHaveText(before);
+    }
+    await expect(question).toHaveText("Tem Leg press?");
+    await page.getByRole("button", { name: "Não", exact: true }).click();
+    await expect(page.getByTestId("substitution-notice")).toContainText(
+      "Sem Leg press: entra Agachamento goblet com amplitude parcial no lugar de Leg press com amplitude parcial (3 × 12–15).",
+    );
+
+    await answerEquipment(page);
+    await expect(
+      page.getByText("Substitui: Leg press com amplitude parcial").first(),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Começar" }).click();
+    await expect(page).toHaveURL(/\/hoje$/);
+
+    await openPlan(page);
+    await expect(page.getByText("Agachamento goblet com amplitude parcial").first()).toBeVisible();
+    await expect(page.getByText("Leg press com amplitude parcial", { exact: true })).toHaveCount(0);
+  });
+
+  test("com o perfil salvo mas sem terminar, as telas levam ao passo 5", async ({ browser }) => {
+    const email = uniqueEmail("pending");
+    await seedUser(email, "user", { setup: "equipment" });
+    const page = await freshPage(browser);
+    await login(page, email);
+    await expect(page).toHaveURL(/\/configuracao$/);
+    await expect(page.getByText("Passo 5 de 5")).toBeVisible();
+    await page.goto("/plano");
+    await expect(page).toHaveURL(/\/configuracao$/);
+    await finishSetup(page);
+    await openPlan(page);
+    await expect(page.getByTestId("plan-day")).toHaveCount(5);
+  });
+
+  test("cada pessoa tem o plano e os equipamentos só dela", async ({ browser }) => {
+    const a = uniqueEmail("iso-plan-a");
+    const b = uniqueEmail("iso-plan-b");
+    await seedUser(a, "user", { unavailable: ["leg_press_machine"] });
+    await seedUser(b);
+    const pageA = await freshPage(browser);
+    const pageB = await freshPage(browser);
+    await loginAndWait(pageA, a);
+    await loginAndWait(pageB, b);
+    await openPlan(pageA);
+    await openPlan(pageB);
+    await expect(pageA.getByText("Agachamento goblet com amplitude parcial").first()).toBeVisible();
+    await expect(pageB.getByText("Agachamento goblet com amplitude parcial")).toHaveCount(0);
+  });
+});

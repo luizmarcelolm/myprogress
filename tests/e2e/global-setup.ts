@@ -1,3 +1,4 @@
+import { seedExerciseRows } from "@/db/seed/exercises";
 import { cleanupE2eData, seedUser, uniqueEmail } from "./helpers";
 
 export default async function globalSetup() {
@@ -6,6 +7,7 @@ export default async function globalSetup() {
       "DATABASE_URL is required for e2e (use a test database/branch, not production).",
     );
   }
+  await seedExerciseRows(); // the catalog the plan points to (idempotent)
   await cleanupE2eData();
   const email = uniqueEmail("admin");
   await seedUser(email, "admin");

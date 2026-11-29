@@ -2,10 +2,19 @@
 
 App web particular (no máximo 2 pessoas) que guia o treino e a dieta dia a dia e se ajusta toda semana. Escopo completo em [`docs/escopo.md`](docs/escopo.md). Regras para a IA em [`CLAUDE.md`](CLAUDE.md).
 
-**Estado atual:** Etapas 1 e 2 prontas.
+**Estado atual:** Etapas 1, 2 e 3 prontas.
 
 - Etapa 1: Next.js + Tailwind, Neon + Drizzle, Better Auth com cadastro só por convite, Administração (convites e usuários) e as 4 abas.
 - Etapa 2: configuração inicial (passos 1 a 4: dados, restrições, rotina, perfil), cálculo das metas e tela Perfil com edição dos dados.
+- Etapa 3: catálogo de exercícios (34, com foto e instruções em português), passo 5 da configuração (equipamentos com substituição na hora), geração do plano por dias e restrições e tela Plano.
+
+## Catálogo e plano (Etapa 3)
+
+- O catálogo (nomes, instruções, tags `knee_load` / `shoulder_load`, substitutos) fica em `lib/training/catalog/`; os modelos de plano em `lib/training/templates.ts`; a geração em `lib/training/plan.ts` (funções puras, testadas).
+- `npm run db:seed` baixa as fotos do [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) (domínio público) para `public/exercises` em WebP e grava o catálogo no banco. Já rodado; só repita se mudar o catálogo.
+- O plano de 5 dias é o modelo exato da seção 4.2 do escopo. **Os planos de 3 e 4 dias são uma proposta** (o escopo só define a divisão): revise as listas em `lib/training/templates.ts`.
+- Halteres (com banco) e peso do corpo são considerados disponíveis em toda academia e não são perguntados.
+- A restrição de lombar é guardada, mas o escopo não define regra para ela, então ainda não altera o plano.
 
 ## Metas (Etapa 2)
 
@@ -25,6 +34,7 @@ Requer Node.js 22 ou mais novo.
 npm install
 cp .env.example .env.local   # preencha as variáveis (veja abaixo)
 npm run db:migrate           # cria as tabelas no Neon
+npm run db:seed              # fotos e catálogo de exercícios
 npm run create-admin         # cria a primeira conta (administrador)
 npm run dev                  # http://localhost:3000
 ```
@@ -56,7 +66,7 @@ Os testes e2e sobem um servidor próprio na porta 3100 (não reaproveitam o `npm
 
 1. Importe o repositório no Vercel (as funções rodam em `gru1`, ver `vercel.json`).
 2. Cadastre as três variáveis de ambiente acima.
-3. Rode `npm run db:migrate` com a `DATABASE_URL` de produção antes do primeiro acesso.
+3. Rode `npm run db:migrate` e `npm run db:seed` com a `DATABASE_URL` de produção antes do primeiro acesso.
 4. O deploy de produção só acontece a partir da `main`, depois do CI verde.
 
 ## Backup, restauração e erros
