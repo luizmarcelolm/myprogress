@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { registerAction, type RegisterState } from "@/server/register-action";
 
@@ -22,10 +23,9 @@ export function RegisterForm({ token }: { token: string }) {
       </div>
       <div>
         <Label htmlFor="password">Senha (mínimo 8 caracteres)</Label>
-        <Input
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           autoComplete="new-password"
           required
           minLength={8}

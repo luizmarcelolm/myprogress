@@ -53,7 +53,7 @@ export async function seedInvite(createdByEmail: string, opts: { hoursAgo: numbe
 export async function login(page: Page, email: string, password = E2E_PASSWORD) {
   await page.goto("/login");
   await page.getByLabel("E-mail").fill(email);
-  await page.getByLabel("Senha").fill(password);
+  await page.getByLabel("Senha", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Entrar" }).click();
 }
 

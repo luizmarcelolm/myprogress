@@ -50,6 +50,17 @@ test.describe("convite, entrada e saída", () => {
     }
   });
 
+  test("o olhinho mostra e esconde a senha", async ({ page }) => {
+    await page.goto("/login");
+    const password = page.getByLabel("Senha", { exact: true });
+    await password.fill("abc12345");
+    await expect(password).toHaveAttribute("type", "password");
+    await page.getByRole("button", { name: "Mostrar senha" }).click();
+    await expect(password).toHaveAttribute("type", "text");
+    await page.getByRole("button", { name: "Ocultar senha" }).click();
+    await expect(password).toHaveAttribute("type", "password");
+  });
+
   test("visitante sem sessão é levado ao login", async ({ page }) => {
     await page.goto("/hoje");
     await expect(page).toHaveURL(/\/login$/);
@@ -102,7 +113,10 @@ test.describe("cadastro recusado", () => {
     await page.getByLabel(/^Senha/).fill(E2E_PASSWORD);
     // The admin cancels while the form is open.
     await admin.reload();
-    await admin.getByRole("button", { name: "Cancelar" }).first().click();
+    const cancel = admin.getByRole("button", { name: "Cancelar" });
+    const before = await cancel.count();
+    await cancel.first().click();
+    await expect(cancel).toHaveCount(before - 1); // the cancellation reached the server
     await page.getByRole("button", { name: "Criar conta" }).click();
     await expect(page.getByText(INVALID_INVITE)).toBeVisible();
     await expect(page).toHaveURL(/\/convite\//);
@@ -121,7 +135,8 @@ test.describe("usuário bloqueado", () => {
 
     await admin.goto("/perfil/administracao");
     const row = admin.getByTestId(`user-${email}`);
-    await row.getByRole("button", { name: "Bloquear" }).click();
+    await admin.getByLabel(`Selecionar ${email}`).check();
+    await admin.getByRole("button", { name: "Bloquear", exact: true }).click();
     await expect(row.getByText("(bloqueado)")).toBeVisible();
 
     await person.goto("/hoje");
@@ -132,7 +147,8 @@ test.describe("usuário bloqueado", () => {
     await expect(attempt.getByText("E-mail ou senha incorretos")).toBeVisible();
     await expect(attempt).toHaveURL(/\/login$/);
 
-    await row.getByRole("button", { name: "Desbloquear" }).click();
+    await admin.getByLabel(`Selecionar ${email}`).check();
+    await admin.getByRole("button", { name: "Desbloquear", exact: true }).click();
     await expect(row.getByText("(bloqueado)")).toHaveCount(0);
     await loginAndWait(attempt, email);
   });
@@ -142,9 +158,9 @@ test.describe("usuário bloqueado", () => {
     await seedUser(email);
     const admin = await newAdminPage(browser);
     await admin.goto("/perfil/administracao");
-    const row = admin.getByTestId(`user-${email}`);
-    await row.getByRole("button", { name: "Excluir" }).click();
-    await row.getByRole("button", { name: "Confirmar exclusão" }).click();
+    await admin.getByLabel(`Selecionar ${email}`).check();
+    await admin.getByRole("button", { name: "Excluir", exact: true }).click();
+    await admin.getByRole("button", { name: "Confirmar exclusão" }).click();
     await expect(admin.getByTestId(`user-${email}`)).toHaveCount(0);
 
     const attempt = await freshPage(browser);
