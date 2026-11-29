@@ -1,5 +1,5 @@
 /**
- * Exercise catalog seed: `npm run db:seed`.
+ * Catalog seed: `npm run db:seed` (exercises with photos, and foods with household measures).
  *
  * 1. Downloads the photos of the catalog exercises from the Free Exercise DB (public domain),
  *    shrinks them and saves them as WebP in public/exercises (skipped when already there).
@@ -51,6 +51,9 @@ async function main() {
   }
   const { seedExerciseRows } = await import("../db/seed/exercises");
   console.log(`Catálogo: ${await seedExerciseRows()} exercícios gravados no banco.`);
+  const { seedFoodRows } = await import("../db/seed/foods");
+  const foods = await seedFoodRows();
+  console.log(`Alimentos: ${foods.curated} do dia a dia e ${foods.others} da TACO para busca.`);
 }
 
 main()

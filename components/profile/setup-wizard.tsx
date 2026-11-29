@@ -13,7 +13,7 @@ import { RestrictionFields } from "./restriction-fields";
 import { RoutineFields } from "./routine-fields";
 
 // Step 5 (equipment) is rendered by the setup page once the profile is saved.
-const TOTAL_STEPS = 5;
+const TOTAL_STEPS = 6;
 
 const STEPS: { id: StepId | "goal"; title: string }[] = [
   { id: "body", title: "Seus dados" },

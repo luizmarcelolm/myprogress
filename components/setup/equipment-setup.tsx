@@ -2,30 +2,20 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { PlanDayItems } from "@/components/plan/plan-days";
-import type { Goal } from "@/lib/nutrition/constants";
 import type { Restriction } from "@/lib/schemas/profile";
 import { useHydrated } from "@/lib/use-hydrated";
 import { CATALOG_BY_SLUG } from "@/lib/training/catalog";
 import { EQUIPMENT_LABELS } from "@/lib/training/equipment";
 import { generatePlan, nextEquipmentToAsk } from "@/lib/training/plan";
-import { PROPOSED_SPLITS } from "@/lib/training/templates";
 import type { CatalogExercise, GeneratedPlan } from "@/lib/training/types";
-import { completeSetupAction, saveEquipmentAction } from "@/server/setup-actions";
+import { saveEquipmentAction } from "@/server/setup-actions";
 import { Button } from "@/components/ui/button";
 import { EquipmentQuestion } from "./equipment-question";
-import { SetupSummary } from "./setup-summary";
 
 type Answer = { equipment: string; available: boolean };
-type Props = {
-  trainingDays: 3 | 4 | 5;
-  restrictions: Restriction[];
-  goal: Goal;
-  kcal: number;
-  proteinG: number;
-};
+type Props = { trainingDays: 3 | 4 | 5; restrictions: Restriction[] };
 
-const TOTAL_STEPS = 5;
+const TOTAL_STEPS = 6;
 
 function buildPlan(props: Props, answers: Answer[]): GeneratedPlan {
   return generatePlan({
@@ -57,28 +47,12 @@ function describeSubstitutions(plan: GeneratedPlan, equipment: string): string[]
   return [...lines.values()];
 }
 
-const toItems = (plan: GeneratedPlan): PlanDayItems[] =>
-  plan.days.map((day) => ({
-    name: day.name,
-    exercises: day.exercises.map((e) => ({
-      slug: e.slug,
-      namePt: CATALOG_BY_SLUG.get(e.slug)?.namePt ?? e.slug,
-      sets: e.sets,
-      repMin: e.repMin,
-      repMax: e.repMax,
-      substituteForName: e.substituteFor
-        ? (CATALOG_BY_SLUG.get(e.substituteFor)?.namePt ?? null)
-        : null,
-    })),
-  }));
-
-/** Step 5 of the setup: which machines the gym has, then the summary (docs/escopo.md 3.2). */
+/** Step 5 of the setup: which machines the gym has (docs/escopo.md 3.2). Saves, then the page moves on. */
 export function EquipmentSetup(props: Props) {
   const router = useRouter();
   const hydrated = useHydrated();
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [notice, setNotice] = useState<string[]>([]);
-  const [summary, setSummary] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -97,59 +71,34 @@ export function EquipmentSetup(props: Props) {
       const result = await saveEquipmentAction(
         Object.fromEntries(updated.map((a) => [a.equipment, a.available])),
       );
-      if ("error" in result) setError(result.error);
-      else setSummary(true);
+      if ("error" in result) return setError(result.error);
+      router.refresh(); // the setup page now shows the diet step
     });
   }
 
   function back() {
     setAnswers((list) => list.slice(0, -1));
-    setSummary(false);
     setNotice([]);
     setError(null);
   }
 
-  function start() {
-    startTransition(async () => {
-      const result = await completeSetupAction();
-      if ("error" in result) return setError(result.error);
-      router.replace("/hoje");
-      router.refresh();
-    });
-  }
-
   if (next === null) {
-    // Last answer given: wait for the save, then show the summary.
-    if (!summary && answers.length > 0) {
-      return (
-        <div className="space-y-4">
-          {error ? (
-            <>
-              <p role="alert" className="text-destructive">
-                {error}
-              </p>
-              <Button size="full" variant="secondary" onClick={back}>
-                Voltar
-              </Button>
-            </>
-          ) : (
-            <p className="text-muted-foreground">Salvando...</p>
-          )}
-        </div>
-      );
-    }
+    // Last answer given: saving, then the page moves on.
     return (
-      <SetupSummary
-        goal={props.goal}
-        kcal={props.kcal}
-        proteinG={props.proteinG}
-        days={toItems(plan)}
-        proposal={PROPOSED_SPLITS.includes(plan.split)}
-        disabled={!hydrated || pending}
-        error={error}
-        onStart={start}
-        onBack={back}
-      />
+      <div className="space-y-4">
+        {error ? (
+          <>
+            <p role="alert" className="text-destructive">
+              {error}
+            </p>
+            <Button size="full" variant="secondary" onClick={back}>
+              Voltar
+            </Button>
+          </>
+        ) : (
+          <p className="text-muted-foreground">Salvando...</p>
+        )}
+      </div>
     );
   }
 

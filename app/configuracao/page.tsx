@@ -1,37 +1,57 @@
 import { redirect } from "next/navigation";
 import { LogoutButton } from "@/components/auth/logout-button";
+import { DietSetup } from "@/components/diet/diet-setup";
 import { SetupWizard } from "@/components/profile/setup-wizard";
 import { EquipmentSetup } from "@/components/setup/equipment-setup";
-import { computeTargets } from "@/lib/nutrition/targets";
-import { ageOn, todayInSaoPaulo } from "@/lib/profile/age";
+import { SetupSummary } from "@/components/setup/setup-summary";
+import { computeSuggestion } from "@/server/diet-suggestion";
+import { hasEquipmentAnswers } from "@/server/equipment";
+import { loadCommonFoods } from "@/server/foods";
+import { hasMenu } from "@/server/menus";
+import { previewPlan } from "@/server/plan-preview";
 import { getProfileInput, getSetupState } from "@/server/profile";
 import { requireUser } from "@/server/session";
 
 export const metadata = { title: "Configuração inicial" };
 
+/** First-time setup: steps 1-4 (wizard), 5 (equipment), 6 (current diet), then the summary. */
+async function SetupStep({ userId }: { userId: string }) {
+  const state = await getSetupState(userId);
+  if (state === "done") redirect("/hoje");
+  if (state === "none") return <SetupWizard />;
+
+  const [profile, equipmentDone, menuDone] = await Promise.all([
+    getProfileInput(userId),
+    hasEquipmentAnswers(userId),
+    hasMenu(userId),
+  ]);
+  if (!profile) return <SetupWizard />;
+  if (!equipmentDone) {
+    return (
+      <EquipmentSetup trainingDays={profile.trainingDays} restrictions={profile.restrictions} />
+    );
+  }
+  if (!menuDone) return <DietSetup mode="setup" commonFoods={await loadCommonFoods()} />;
+
+  const [suggestion, plan] = await Promise.all([computeSuggestion(userId), previewPlan(userId)]);
+  if (!suggestion || !plan) return <SetupWizard />;
+  return (
+    <SetupSummary
+      goal={profile.goal}
+      targets={suggestion.targets}
+      days={plan.days}
+      proposal={plan.proposal}
+      adjustment={suggestion.adjustment}
+      foods={[...suggestion.foods.values()]}
+    />
+  );
+}
+
 export default async function SetupPage() {
   const user = await requireUser();
-  const state = await getSetupState(user.id);
-  if (state === "done") redirect("/hoje");
-
-  const profile = state === "equipment" ? await getProfileInput(user.id) : null;
-  const targets = profile
-    ? computeTargets({ ...profile, age: ageOn(profile.birthDate, todayInSaoPaulo()) })
-    : null;
-
   return (
     <main className="mx-auto max-w-md space-y-8 p-5 pb-12">
-      {profile && targets ? (
-        <EquipmentSetup
-          trainingDays={profile.trainingDays}
-          restrictions={profile.restrictions}
-          goal={profile.goal}
-          kcal={targets.kcal}
-          proteinG={targets.proteinG}
-        />
-      ) : (
-        <SetupWizard />
-      )}
+      <SetupStep userId={user.id} />
       <LogoutButton />
     </main>
   );

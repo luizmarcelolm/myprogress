@@ -1,0 +1,2430 @@
+[
+  {
+    "slug": "arroz-branco",
+    "name": "Arroz branco cozido",
+    "group": "carb",
+    "source": "taco",
+    "sourceCode": "3",
+    "kcal": 128,
+    "protein": 2.5,
+    "carb": 28.1,
+    "fat": 0.2,
+    "pofCode": 6300101,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 25.0,
+        "ibge": "COLHER DE SOPA"
+      },
+      {
+        "labelOne": "colher de servir",
+        "labelMany": "colheres de servir",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 45.0,
+        "ibge": "COLHER DE ARROZ/SERVIR"
+      },
+      {
+        "labelOne": "prato raso",
+        "labelMany": "pratos rasos",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 100.0,
+        "ibge": "PRATO RASO"
+      }
+    ],
+    "commonPortionG": 125.0,
+    "proteinSource": false,
+    "isCommon": true,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "arroz-integral",
+    "name": "Arroz integral cozido",
+    "group": "carb",
+    "source": "taco",
+    "sourceCode": "1",
+    "kcal": 124,
+    "protein": 2.6,
+    "carb": 25.8,
+    "fat": 1.0,
+    "pofCode": 6300201,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 20.0,
+        "ibge": "COLHER DE SOPA"
+      },
+      {
+        "labelOne": "colher de servir",
+        "labelMany": "colheres de servir",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 63.0,
+        "ibge": "COLHER DE ARROZ/SERVIR"
+      },
+      {
+        "labelOne": "prato raso",
+        "labelMany": "pratos rasos",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 100.0,
+        "ibge": "PRATO RASO"
+      }
+    ],
+    "commonPortionG": 198.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "pao-de-forma",
+    "name": "Pão de forma",
+    "group": "carb",
+    "source": "taco",
+    "sourceCode": "52",
+    "kcal": 253,
+    "protein": 9.4,
+    "carb": 49.9,
+    "fat": 3.7,
+    "pofCode": 8000501,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "fatia",
+        "labelMany": "fatias",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 25.0,
+        "ibge": "FATIA"
+      }
+    ],
+    "commonPortionG": 25.0,
+    "proteinSource": false,
+    "isCommon": true,
+    "maxPerMealG": null,
+    "note": "A TACO só traz o pão de forma integral; é usado para qualquer pão de forma."
+  },
+  {
+    "slug": "pao-frances",
+    "name": "Pão francês",
+    "group": "carb",
+    "source": "taco",
+    "sourceCode": "53",
+    "kcal": 300,
+    "protein": 8.0,
+    "carb": 58.6,
+    "fat": 3.1,
+    "pofCode": 8000105,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "pão",
+        "labelMany": "pães",
+        "phraseOne": "pão francês",
+        "phraseMany": "pães franceses",
+        "grams": 50.0,
+        "ibge": "UNIDADE"
+      },
+      {
+        "labelOne": "fatia",
+        "labelMany": "fatias",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 25.0,
+        "ibge": "FATIA"
+      }
+    ],
+    "commonPortionG": 50.0,
+    "proteinSource": false,
+    "isCommon": true,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "aveia-flocos",
+    "name": "Aveia em flocos",
+    "group": "carb",
+    "source": "taco",
+    "sourceCode": "7",
+    "kcal": 394,
+    "protein": 13.9,
+    "carb": 66.6,
+    "fat": 8.5,
+    "pofCode": 6500401,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 15.0,
+        "ibge": "COLHER DE SOPA"
+      }
+    ],
+    "commonPortionG": 37.5,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "cuscuz-milho",
+    "name": "Cuscuz de milho",
+    "group": "carb",
+    "source": "taco",
+    "sourceCode": "533",
+    "kcal": 113,
+    "protein": 2.2,
+    "carb": 25.3,
+    "fat": 0.7,
+    "pofCode": 6902901,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "fatia",
+        "labelMany": "fatias",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 135.0,
+        "ibge": "FATIA"
+      },
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 12.0,
+        "ibge": "COLHER DE SOPA"
+      }
+    ],
+    "commonPortionG": 42.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "batata-inglesa-cozida",
+    "name": "Batata inglesa cozida",
+    "group": "carb",
+    "source": "taco",
+    "sourceCode": "91",
+    "kcal": 52,
+    "protein": 1.2,
+    "carb": 11.9,
+    "fat": 0,
+    "pofCode": 6400101,
+    "pofPreparation": "CROZIDO",
+    "measures": [
+      {
+        "labelOne": "batata pequena",
+        "labelMany": "batatas pequenas",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 70.0,
+        "ibge": "UNIDADE PEQUENA"
+      },
+      {
+        "labelOne": "batata",
+        "labelMany": "batatas",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 140.0,
+        "ibge": "UNIDADE"
+      },
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 30.0,
+        "ibge": "COLHER DE SOPA"
+      }
+    ],
+    "commonPortionG": 90.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "batata-doce-cozida",
+    "name": "Batata-doce cozida",
+    "group": "carb",
+    "source": "taco",
+    "sourceCode": "88",
+    "kcal": 77,
+    "protein": 0.6,
+    "carb": 18.4,
+    "fat": 0.1,
+    "pofCode": 6400401,
+    "pofPreparation": "CROZIDO",
+    "measures": [
+      {
+        "labelOne": "fatia",
+        "labelMany": "fatias",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 70.0,
+        "ibge": "FATIA"
+      },
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 42.0,
+        "ibge": "COLHER DE SOPA"
+      }
+    ],
+    "commonPortionG": 150.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "mandioca-cozida",
+    "name": "Mandioca cozida",
+    "group": "carb",
+    "source": "taco",
+    "sourceCode": "129",
+    "kcal": 125,
+    "protein": 0.6,
+    "carb": 30.1,
+    "fat": 0.3,
+    "pofCode": 6400601,
+    "pofPreparation": "CROZIDO",
+    "measures": [
+      {
+        "labelOne": "pedaço",
+        "labelMany": "pedaços",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 100.0,
+        "ibge": "PEDACO"
+      },
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 30.0,
+        "ibge": "COLHER DE SOPA"
+      }
+    ],
+    "commonPortionG": 128.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "biscoito-cream-cracker",
+    "name": "Biscoito cream cracker",
+    "group": "carb",
+    "source": "taco",
+    "sourceCode": "13",
+    "kcal": 432,
+    "protein": 10.1,
+    "carb": 68.7,
+    "fat": 14.4,
+    "pofCode": 8002201,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "biscoito",
+        "labelMany": "biscoitos",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 5.0,
+        "ibge": "UNIDADE"
+      }
+    ],
+    "commonPortionG": 32.5,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "torrada",
+    "name": "Torrada de pão francês",
+    "group": "carb",
+    "source": "taco",
+    "sourceCode": "63",
+    "kcal": 377,
+    "protein": 10.5,
+    "carb": 74.6,
+    "fat": 3.3,
+    "pofCode": 8001901,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "torrada",
+        "labelMany": "torradas",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 8.0,
+        "ibge": "UNIDADE"
+      }
+    ],
+    "commonPortionG": 40.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "feijao-carioca",
+    "name": "Feijão carioca cozido",
+    "group": "pulse",
+    "source": "taco",
+    "sourceCode": "561",
+    "kcal": 76,
+    "protein": 4.8,
+    "carb": 13.6,
+    "fat": 0.5,
+    "pofCode": 6303102,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "concha",
+        "labelMany": "conchas",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 140.0,
+        "ibge": "CONCHA"
+      },
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 17.0,
+        "ibge": "COLHER DE SOPA"
+      }
+    ],
+    "commonPortionG": 50.0,
+    "proteinSource": false,
+    "isCommon": true,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "feijao-preto",
+    "name": "Feijão preto cozido",
+    "group": "pulse",
+    "source": "taco",
+    "sourceCode": "567",
+    "kcal": 77,
+    "protein": 4.5,
+    "carb": 14.0,
+    "fat": 0.5,
+    "pofCode": 6303102,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "concha",
+        "labelMany": "conchas",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 140.0,
+        "ibge": "CONCHA"
+      },
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 17.0,
+        "ibge": "COLHER DE SOPA"
+      }
+    ],
+    "commonPortionG": 50.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "lentilha-cozida",
+    "name": "Lentilha cozida",
+    "group": "pulse",
+    "source": "taco",
+    "sourceCode": "577",
+    "kcal": 93,
+    "protein": 6.3,
+    "carb": 16.3,
+    "fat": 0.5,
+    "pofCode": 6302901,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "concha",
+        "labelMany": "conchas",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 160.0,
+        "ibge": "CONCHA"
+      },
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 18.0,
+        "ibge": "COLHER DE SOPA"
+      }
+    ],
+    "commonPortionG": 48.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "banana-prata",
+    "name": "Banana prata",
+    "group": "fruit",
+    "source": "taco",
+    "sourceCode": "182",
+    "kcal": 98,
+    "protein": 1.3,
+    "carb": 26.0,
+    "fat": 0.1,
+    "pofCode": 6801101,
+    "pofPreparation": "CRU",
+    "measures": [
+      {
+        "labelOne": "banana",
+        "labelMany": "bananas",
+        "phraseOne": "banana prata",
+        "phraseMany": "bananas prata",
+        "grams": 75.0,
+        "ibge": "UNIDADE"
+      },
+      {
+        "labelOne": "banana pequena",
+        "labelMany": "bananas pequenas",
+        "phraseOne": "banana prata pequena",
+        "phraseMany": "bananas prata pequenas",
+        "grams": 56.3,
+        "ibge": "UNIDADE PEQUENA"
+      }
+    ],
+    "commonPortionG": 86.0,
+    "proteinSource": false,
+    "isCommon": true,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "banana-nanica",
+    "name": "Banana nanica",
+    "group": "fruit",
+    "source": "taco",
+    "sourceCode": "179",
+    "kcal": 92,
+    "protein": 1.4,
+    "carb": 23.8,
+    "fat": 0.1,
+    "pofCode": 6801101,
+    "pofPreparation": "CRU",
+    "measures": [
+      {
+        "labelOne": "banana",
+        "labelMany": "bananas",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 75.0,
+        "ibge": "UNIDADE"
+      },
+      {
+        "labelOne": "banana pequena",
+        "labelMany": "bananas pequenas",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 56.3,
+        "ibge": "UNIDADE PEQUENA"
+      }
+    ],
+    "commonPortionG": 86.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "maca",
+    "name": "Maçã",
+    "group": "fruit",
+    "source": "taco",
+    "sourceCode": "222",
+    "kcal": 56,
+    "protein": 0.3,
+    "carb": 15.2,
+    "fat": 0,
+    "pofCode": 6803001,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "maçã",
+        "labelMany": "maçãs",
+        "phraseOne": "maçã",
+        "phraseMany": "maçãs",
+        "grams": 150.0,
+        "ibge": "UNIDADE"
+      },
+      {
+        "labelOne": "maçã pequena",
+        "labelMany": "maçãs pequenas",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 90.0,
+        "ibge": "UNIDADE PEQUENA"
+      }
+    ],
+    "commonPortionG": 130.0,
+    "proteinSource": false,
+    "isCommon": true,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "mamao-formosa",
+    "name": "Mamão formosa",
+    "group": "fruit",
+    "source": "taco",
+    "sourceCode": "225",
+    "kcal": 45,
+    "protein": 0.8,
+    "carb": 11.6,
+    "fat": 0.1,
+    "pofCode": 6803101,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "fatia",
+        "labelMany": "fatias",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 170.0,
+        "ibge": "FATIA"
+      },
+      {
+        "labelOne": "pedaço",
+        "labelMany": "pedaços",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 120.0,
+        "ibge": "PEDACO"
+      }
+    ],
+    "commonPortionG": 160.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "laranja",
+    "name": "Laranja",
+    "group": "fruit",
+    "source": "taco",
+    "sourceCode": "208",
+    "kcal": 45,
+    "protein": 1.0,
+    "carb": 11.5,
+    "fat": 0.1,
+    "pofCode": 6801801,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "laranja",
+        "labelMany": "laranjas",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 180.0,
+        "ibge": "UNIDADE"
+      },
+      {
+        "labelOne": "laranja pequena",
+        "labelMany": "laranjas pequenas",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 90.0,
+        "ibge": "UNIDADE PEQUENA"
+      }
+    ],
+    "commonPortionG": 144.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "manga",
+    "name": "Manga",
+    "group": "fruit",
+    "source": "taco",
+    "sourceCode": "231",
+    "kcal": 51,
+    "protein": 0.9,
+    "carb": 12.8,
+    "fat": 0.2,
+    "pofCode": 6803201,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "manga",
+        "labelMany": "mangas",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 140.0,
+        "ibge": "UNIDADE"
+      },
+      {
+        "labelOne": "banda",
+        "labelMany": "bandas",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 70.0,
+        "ibge": "BANDA"
+      }
+    ],
+    "commonPortionG": 110.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "morango",
+    "name": "Morango",
+    "group": "fruit",
+    "source": "taco",
+    "sourceCode": "239",
+    "kcal": 30,
+    "protein": 0.9,
+    "carb": 6.8,
+    "fat": 0.3,
+    "pofCode": 6805201,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "morango",
+        "labelMany": "morangos",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 12.0,
+        "ibge": "UNIDADE"
+      },
+      {
+        "labelOne": "xícara de chá",
+        "labelMany": "xícaras de chá",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 120.0,
+        "ibge": "XICARA DE CHA"
+      }
+    ],
+    "commonPortionG": 120.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "uva",
+    "name": "Uva",
+    "group": "fruit",
+    "source": "taco",
+    "sourceCode": "256",
+    "kcal": 53,
+    "protein": 0.7,
+    "carb": 13.6,
+    "fat": 0.2,
+    "pofCode": 6803901,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "cacho",
+        "labelMany": "cachos",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 170.0,
+        "ibge": "CACHO"
+      },
+      {
+        "labelOne": "uva",
+        "labelMany": "uvas",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 8.0,
+        "ibge": "UNIDADE"
+      }
+    ],
+    "commonPortionG": 99.2,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "abacaxi",
+    "name": "Abacaxi",
+    "group": "fruit",
+    "source": "taco",
+    "sourceCode": "164",
+    "kcal": 48,
+    "protein": 0.9,
+    "carb": 12.3,
+    "fat": 0.1,
+    "pofCode": 6802601,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "fatia",
+        "labelMany": "fatias",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 75.0,
+        "ibge": "FATIA"
+      }
+    ],
+    "commonPortionG": 130.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "melancia",
+    "name": "Melancia",
+    "group": "fruit",
+    "source": "taco",
+    "sourceCode": "235",
+    "kcal": 33,
+    "protein": 0.9,
+    "carb": 8.1,
+    "fat": 0,
+    "pofCode": 6803401,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "fatia",
+        "labelMany": "fatias",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 200.0,
+        "ibge": "FATIA"
+      },
+      {
+        "labelOne": "pedaço",
+        "labelMany": "pedaços",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 150.0,
+        "ibge": "PEDACO"
+      }
+    ],
+    "commonPortionG": 296.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "melao",
+    "name": "Melão",
+    "group": "fruit",
+    "source": "taco",
+    "sourceCode": "236",
+    "kcal": 29,
+    "protein": 0.7,
+    "carb": 7.5,
+    "fat": 0,
+    "pofCode": 6803501,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "fatia",
+        "labelMany": "fatias",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 90.0,
+        "ibge": "FATIA"
+      }
+    ],
+    "commonPortionG": 230.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "pera",
+    "name": "Pera",
+    "group": "fruit",
+    "source": "taco",
+    "sourceCode": "243",
+    "kcal": 53,
+    "protein": 0.6,
+    "carb": 14.0,
+    "fat": 0.1,
+    "pofCode": 6803601,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "pera",
+        "labelMany": "peras",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 130.0,
+        "ibge": "UNIDADE"
+      }
+    ],
+    "commonPortionG": 130.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "kiwi",
+    "name": "Kiwi",
+    "group": "fruit",
+    "source": "taco",
+    "sourceCode": "207",
+    "kcal": 51,
+    "protein": 1.3,
+    "carb": 11.5,
+    "fat": 0.6,
+    "pofCode": 6807801,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "kiwi",
+        "labelMany": "kiwis",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 94.0,
+        "ibge": "UNIDADE"
+      }
+    ],
+    "commonPortionG": 94.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "abacate",
+    "name": "Abacate",
+    "group": "fruit",
+    "source": "taco",
+    "sourceCode": "163",
+    "kcal": 96,
+    "protein": 1.2,
+    "carb": 6.0,
+    "fat": 8.4,
+    "pofCode": 6802701,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 45.0,
+        "ibge": "COLHER DE SOPA"
+      },
+      {
+        "labelOne": "metade",
+        "labelMany": "metades",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 215.0,
+        "ibge": "METADE"
+      }
+    ],
+    "commonPortionG": 45.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "mexerica",
+    "name": "Mexerica",
+    "group": "fruit",
+    "source": "taco",
+    "sourceCode": "238",
+    "kcal": 37,
+    "protein": 0.7,
+    "carb": 9.3,
+    "fat": 0.1,
+    "pofCode": 6802202,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "mexerica",
+        "labelMany": "mexericas",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 135.0,
+        "ibge": "UNIDADE"
+      }
+    ],
+    "commonPortionG": 135.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "goiaba",
+    "name": "Goiaba vermelha",
+    "group": "fruit",
+    "source": "taco",
+    "sourceCode": "200",
+    "kcal": 54,
+    "protein": 1.1,
+    "carb": 13.0,
+    "fat": 0.4,
+    "pofCode": 6804201,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "goiaba",
+        "labelMany": "goiabas",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 170.0,
+        "ibge": "UNIDADE"
+      }
+    ],
+    "commonPortionG": 170.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "ovo-cozido",
+    "name": "Ovo cozido",
+    "group": "protein",
+    "source": "taco",
+    "sourceCode": "488",
+    "kcal": 146,
+    "protein": 13.3,
+    "carb": 0.6,
+    "fat": 9.5,
+    "pofCode": 7803301,
+    "pofPreparation": "CROZIDO",
+    "measures": [
+      {
+        "labelOne": "ovo",
+        "labelMany": "ovos",
+        "phraseOne": "ovo cozido",
+        "phraseMany": "ovos cozidos",
+        "grams": 45.0,
+        "ibge": "UNIDADE"
+      }
+    ],
+    "commonPortionG": 90.0,
+    "proteinSource": true,
+    "isCommon": true,
+    "maxPerMealG": 135,
+    "note": null
+  },
+  {
+    "slug": "ovo-frito",
+    "name": "Ovo frito",
+    "group": "protein",
+    "source": "taco",
+    "sourceCode": "490",
+    "kcal": 240,
+    "protein": 15.6,
+    "carb": 1.2,
+    "fat": 18.6,
+    "pofCode": 7803301,
+    "pofPreparation": "FRITO",
+    "measures": [
+      {
+        "labelOne": "ovo",
+        "labelMany": "ovos",
+        "phraseOne": "ovo frito",
+        "phraseMany": "ovos fritos",
+        "grams": 50.0,
+        "ibge": "UNIDADE"
+      }
+    ],
+    "commonPortionG": 50.0,
+    "proteinSource": true,
+    "isCommon": true,
+    "maxPerMealG": 150,
+    "note": "O escopo cita ovos como fonte de proteína; a porção do IBGE (1 ovo frito) ficaria abaixo de 10 g."
+  },
+  {
+    "slug": "frango-file-grelhado",
+    "name": "Filé de frango grelhado",
+    "group": "protein",
+    "source": "taco",
+    "sourceCode": "410",
+    "kcal": 159,
+    "protein": 32.0,
+    "carb": 0.0,
+    "fat": 2.5,
+    "pofCode": 7800402,
+    "pofPreparation": "GRELHADO",
+    "measures": [
+      {
+        "labelOne": "filé",
+        "labelMany": "filés",
+        "phraseOne": "filé de frango grelhado",
+        "phraseMany": "filés de frango grelhado",
+        "grams": 100.0,
+        "ibge": "UNIDADE"
+      },
+      {
+        "labelOne": "filé pequeno",
+        "labelMany": "filés pequenos",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 70.0,
+        "ibge": "UNIDADE PEQUENA"
+      }
+    ],
+    "commonPortionG": 100.0,
+    "proteinSource": true,
+    "isCommon": true,
+    "maxPerMealG": 200,
+    "note": null
+  },
+  {
+    "slug": "frango-peito-cozido",
+    "name": "Frango cozido (peito)",
+    "group": "protein",
+    "source": "taco",
+    "sourceCode": "408",
+    "kcal": 163,
+    "protein": 31.5,
+    "carb": 0.0,
+    "fat": 3.2,
+    "pofCode": 7800302,
+    "pofPreparation": "CROZIDO",
+    "measures": [
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 20.0,
+        "ibge": "COLHER DE SOPA"
+      },
+      {
+        "labelOne": "porção",
+        "labelMany": "porções",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 100.0,
+        "ibge": "PORCAO"
+      }
+    ],
+    "commonPortionG": 100.0,
+    "proteinSource": true,
+    "isCommon": false,
+    "maxPerMealG": 200,
+    "note": null
+  },
+  {
+    "slug": "frango-coxa-cozida",
+    "name": "Coxa de frango cozida, sem pele",
+    "group": "protein",
+    "source": "taco",
+    "sourceCode": "398",
+    "kcal": 167,
+    "protein": 26.9,
+    "carb": 0.0,
+    "fat": 5.8,
+    "pofCode": 7800302,
+    "pofPreparation": "CROZIDO",
+    "measures": [
+      {
+        "labelOne": "coxa",
+        "labelMany": "coxas",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 55.0,
+        "ibge": "COXA"
+      }
+    ],
+    "commonPortionG": 100.0,
+    "proteinSource": true,
+    "isCommon": false,
+    "maxPerMealG": 200,
+    "note": null
+  },
+  {
+    "slug": "carne-patinho-grelhado",
+    "name": "Patinho grelhado",
+    "group": "protein",
+    "source": "taco",
+    "sourceCode": "377",
+    "kcal": 219,
+    "protein": 35.9,
+    "carb": 0.0,
+    "fat": 7.3,
+    "pofCode": 7100501,
+    "pofPreparation": "GRELHADO",
+    "measures": [
+      {
+        "labelOne": "bife",
+        "labelMany": "bifes",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 100.0,
+        "ibge": "BIFE"
+      },
+      {
+        "labelOne": "fatia",
+        "labelMany": "fatias",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 35.0,
+        "ibge": "FATIA"
+      }
+    ],
+    "commonPortionG": 100.0,
+    "proteinSource": true,
+    "isCommon": true,
+    "maxPerMealG": 200,
+    "note": null
+  },
+  {
+    "slug": "carne-alcatra-grelhada",
+    "name": "Alcatra grelhada",
+    "group": "protein",
+    "source": "taco",
+    "sourceCode": "370",
+    "kcal": 241,
+    "protein": 31.9,
+    "carb": 0.0,
+    "fat": 11.6,
+    "pofCode": 7100301,
+    "pofPreparation": "GRELHADO",
+    "measures": [
+      {
+        "labelOne": "bife",
+        "labelMany": "bifes",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 100.0,
+        "ibge": "BIFE"
+      },
+      {
+        "labelOne": "fatia",
+        "labelMany": "fatias",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 35.0,
+        "ibge": "FATIA"
+      }
+    ],
+    "commonPortionG": 75.0,
+    "proteinSource": true,
+    "isCommon": false,
+    "maxPerMealG": 200,
+    "note": null
+  },
+  {
+    "slug": "file-mignon-grelhado",
+    "name": "Filé mignon grelhado",
+    "group": "protein",
+    "source": "taco",
+    "sourceCode": "358",
+    "kcal": 220,
+    "protein": 32.8,
+    "carb": 0.0,
+    "fat": 8.8,
+    "pofCode": 7100101,
+    "pofPreparation": "GRELHADO",
+    "measures": [
+      {
+        "labelOne": "bife",
+        "labelMany": "bifes",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 100.0,
+        "ibge": "BIFE"
+      }
+    ],
+    "commonPortionG": 100.0,
+    "proteinSource": true,
+    "isCommon": false,
+    "maxPerMealG": 200,
+    "note": null
+  },
+  {
+    "slug": "carne-moida-cozida",
+    "name": "Carne moída cozida",
+    "group": "protein",
+    "source": "taco",
+    "sourceCode": "326",
+    "kcal": 212,
+    "protein": 26.7,
+    "carb": 0.0,
+    "fat": 10.9,
+    "pofCode": 7104301,
+    "pofPreparation": "CROZIDO",
+    "measures": [
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 25.0,
+        "ibge": "COLHER DE SOPA"
+      },
+      {
+        "labelOne": "colher de servir",
+        "labelMany": "colheres de servir",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 60.0,
+        "ibge": "COLHER DE ARROZ/SERVIR"
+      }
+    ],
+    "commonPortionG": 63.0,
+    "proteinSource": true,
+    "isCommon": false,
+    "maxPerMealG": 200,
+    "note": null
+  },
+  {
+    "slug": "merluza-assada",
+    "name": "Merluza assada",
+    "group": "protein",
+    "source": "taco",
+    "sourceCode": "301",
+    "kcal": 122,
+    "protein": 26.6,
+    "carb": 0.0,
+    "fat": 0.9,
+    "pofCode": 7200101,
+    "pofPreparation": "GRELHADO",
+    "measures": [
+      {
+        "labelOne": "filé",
+        "labelMany": "filés",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 120.0,
+        "ibge": "FILE"
+      }
+    ],
+    "commonPortionG": 75.0,
+    "proteinSource": true,
+    "isCommon": false,
+    "maxPerMealG": 200,
+    "note": null
+  },
+  {
+    "slug": "pintado-grelhado",
+    "name": "Pintado grelhado",
+    "group": "protein",
+    "source": "taco",
+    "sourceCode": "313",
+    "kcal": 152,
+    "protein": 30.8,
+    "carb": 0.0,
+    "fat": 2.3,
+    "pofCode": 7400101,
+    "pofPreparation": "GRELHADO",
+    "measures": [
+      {
+        "labelOne": "filé",
+        "labelMany": "filés",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 120.0,
+        "ibge": "FILE"
+      }
+    ],
+    "commonPortionG": 75.0,
+    "proteinSource": true,
+    "isCommon": false,
+    "maxPerMealG": 200,
+    "note": null
+  },
+  {
+    "slug": "salmao-grelhado",
+    "name": "Salmão grelhado",
+    "group": "protein",
+    "source": "taco",
+    "sourceCode": "317",
+    "kcal": 243,
+    "protein": 26.1,
+    "carb": 0.0,
+    "fat": 14.5,
+    "pofCode": 7200101,
+    "pofPreparation": "GRELHADO",
+    "measures": [
+      {
+        "labelOne": "filé",
+        "labelMany": "filés",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 120.0,
+        "ibge": "FILE"
+      }
+    ],
+    "commonPortionG": 75.0,
+    "proteinSource": true,
+    "isCommon": false,
+    "maxPerMealG": 200,
+    "note": null
+  },
+  {
+    "slug": "sardinha-conserva",
+    "name": "Sardinha em conserva",
+    "group": "protein",
+    "source": "taco",
+    "sourceCode": "319",
+    "kcal": 285,
+    "protein": 15.9,
+    "carb": 0.0,
+    "fat": 24.0,
+    "pofCode": 7703002,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "sardinha",
+        "labelMany": "sardinhas",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 41.5,
+        "ibge": "UNIDADE"
+      }
+    ],
+    "commonPortionG": 41.5,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": 125,
+    "note": null
+  },
+  {
+    "slug": "atum-conserva",
+    "name": "Atum em conserva",
+    "group": "protein",
+    "source": "taco",
+    "sourceCode": "277",
+    "kcal": 166,
+    "protein": 26.2,
+    "carb": 0.0,
+    "fat": 6.0,
+    "pofCode": 7703402,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 16.0,
+        "ibge": "COLHER DE SOPA"
+      },
+      {
+        "labelOne": "lata",
+        "labelMany": "latas",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 135.0,
+        "ibge": "LATA (N. E.)"
+      }
+    ],
+    "commonPortionG": 112.0,
+    "proteinSource": true,
+    "isCommon": false,
+    "maxPerMealG": 135,
+    "note": null
+  },
+  {
+    "slug": "presunto",
+    "name": "Presunto",
+    "group": "protein",
+    "source": "taco",
+    "sourceCode": "439",
+    "kcal": 94,
+    "protein": 14.3,
+    "carb": 2.1,
+    "fat": 2.7,
+    "pofCode": 8102901,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "fatia",
+        "labelMany": "fatias",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 15.0,
+        "ibge": "FATIA"
+      }
+    ],
+    "commonPortionG": 15.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": 90,
+    "note": null
+  },
+  {
+    "slug": "leite-integral",
+    "name": "Leite de vaca integral",
+    "group": "dairy",
+    "source": "usda",
+    "sourceCode": "172217",
+    "kcal": 61,
+    "protein": 3.15,
+    "carb": 4.78,
+    "fat": 3.27,
+    "pofCode": 7900101,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "copo",
+        "labelMany": "copos",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 150.0,
+        "ibge": "COPO AMERICANO"
+      },
+      {
+        "labelOne": "xícara",
+        "labelMany": "xícaras",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 200.0,
+        "ibge": "XICARA DE CHA"
+      },
+      {
+        "labelOne": "caneca",
+        "labelMany": "canecas",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 300.0,
+        "ibge": "CANECA"
+      }
+    ],
+    "commonPortionG": 182.0,
+    "proteinSource": false,
+    "isCommon": true,
+    "maxPerMealG": 400,
+    "note": "USDA FoodData Central 172217 (a TACO não traz valores para leite de vaca)."
+  },
+  {
+    "slug": "leite-desnatado",
+    "name": "Leite de vaca desnatado",
+    "group": "dairy",
+    "source": "usda",
+    "sourceCode": "173432",
+    "kcal": 35,
+    "protein": 3.37,
+    "carb": 4.86,
+    "fat": 0.18,
+    "pofCode": 7903601,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "copo",
+        "labelMany": "copos",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 150.0,
+        "ibge": "COPO AMERICANO"
+      },
+      {
+        "labelOne": "xícara",
+        "labelMany": "xícaras",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 200.0,
+        "ibge": "XICARA DE CHA"
+      },
+      {
+        "labelOne": "caneca",
+        "labelMany": "canecas",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 300.0,
+        "ibge": "CANECA"
+      }
+    ],
+    "commonPortionG": 270.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": 400,
+    "note": "USDA FoodData Central 173432 (a TACO não traz valores para leite de vaca)."
+  },
+  {
+    "slug": "kefir",
+    "name": "Kefir",
+    "group": "dairy",
+    "source": "usda",
+    "sourceCode": "170904",
+    "kcal": 43,
+    "protein": 3.79,
+    "carb": 4.77,
+    "fat": 1.02,
+    "pofCode": 7901204,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "copo",
+        "labelMany": "copos",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 150.0,
+        "ibge": "COPO AMERICANO"
+      },
+      {
+        "labelOne": "pote",
+        "labelMany": "potes",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 200.0,
+        "ibge": "POTE"
+      }
+    ],
+    "commonPortionG": 150.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": 300,
+    "note": "USDA FoodData Central 170904 (kefir não está na TACO); medidas do iogurte natural, pois o IBGE não traz kefir."
+  },
+  {
+    "slug": "iogurte-natural",
+    "name": "Iogurte natural",
+    "group": "dairy",
+    "source": "taco",
+    "sourceCode": "448",
+    "kcal": 51,
+    "protein": 4.1,
+    "carb": 1.9,
+    "fat": 3.0,
+    "pofCode": 7901204,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "pote",
+        "labelMany": "potes",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 200.0,
+        "ibge": "POTE"
+      },
+      {
+        "labelOne": "copo",
+        "labelMany": "copos",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 150.0,
+        "ibge": "COPO AMERICANO"
+      },
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 15.0,
+        "ibge": "COLHER DE SOPA"
+      }
+    ],
+    "commonPortionG": 200.0,
+    "proteinSource": false,
+    "isCommon": true,
+    "maxPerMealG": 400,
+    "note": null
+  },
+  {
+    "slug": "iogurte-desnatado",
+    "name": "Iogurte natural desnatado",
+    "group": "dairy",
+    "source": "taco",
+    "sourceCode": "449",
+    "kcal": 41,
+    "protein": 3.8,
+    "carb": 5.8,
+    "fat": 0.3,
+    "pofCode": 7901203,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "pote",
+        "labelMany": "potes",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 200.0,
+        "ibge": "POTE"
+      },
+      {
+        "labelOne": "copo",
+        "labelMany": "copos",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 150.0,
+        "ibge": "COPO AMERICANO"
+      }
+    ],
+    "commonPortionG": 200.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": 400,
+    "note": null
+  },
+  {
+    "slug": "leite-fermentado",
+    "name": "Leite fermentado",
+    "group": "dairy",
+    "source": "taco",
+    "sourceCode": "460",
+    "kcal": 70,
+    "protein": 1.9,
+    "carb": 15.7,
+    "fat": 0.1,
+    "pofCode": 7901304,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "frasco",
+        "labelMany": "frascos",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 80.0,
+        "ibge": "UNIDADE"
+      }
+    ],
+    "commonPortionG": 80.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "queijo-minas-frescal",
+    "name": "Queijo minas frescal",
+    "group": "dairy",
+    "source": "taco",
+    "sourceCode": "461",
+    "kcal": 264,
+    "protein": 17.4,
+    "carb": 3.2,
+    "fat": 20.2,
+    "pofCode": 7902001,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "fatia",
+        "labelMany": "fatias",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 45.0,
+        "ibge": "FATIA"
+      }
+    ],
+    "commonPortionG": 50.0,
+    "proteinSource": false,
+    "isCommon": true,
+    "maxPerMealG": 100,
+    "note": null
+  },
+  {
+    "slug": "queijo-mussarela",
+    "name": "Queijo mussarela",
+    "group": "dairy",
+    "source": "taco",
+    "sourceCode": "463",
+    "kcal": 330,
+    "protein": 22.6,
+    "carb": 3.0,
+    "fat": 25.2,
+    "pofCode": 7901801,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "fatia",
+        "labelMany": "fatias",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 20.0,
+        "ibge": "FATIA"
+      }
+    ],
+    "commonPortionG": 45.0,
+    "proteinSource": true,
+    "isCommon": false,
+    "maxPerMealG": 80,
+    "note": null
+  },
+  {
+    "slug": "queijo-ricota",
+    "name": "Ricota",
+    "group": "dairy",
+    "source": "taco",
+    "sourceCode": "469",
+    "kcal": 140,
+    "protein": 12.6,
+    "carb": 3.8,
+    "fat": 8.1,
+    "pofCode": 7902201,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "fatia",
+        "labelMany": "fatias",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 35.0,
+        "ibge": "FATIA"
+      },
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 44.0,
+        "ibge": "COLHER DE SOPA"
+      }
+    ],
+    "commonPortionG": 100.0,
+    "proteinSource": true,
+    "isCommon": false,
+    "maxPerMealG": 140,
+    "note": null
+  },
+  {
+    "slug": "requeijao-cremoso",
+    "name": "Requeijão cremoso",
+    "group": "dairy",
+    "source": "taco",
+    "sourceCode": "468",
+    "kcal": 257,
+    "protein": 9.6,
+    "carb": 2.4,
+    "fat": 23.4,
+    "pofCode": 7902901,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 30.0,
+        "ibge": "COLHER DE SOPA"
+      },
+      {
+        "labelOne": "colher de sobremesa",
+        "labelMany": "colheres de sobremesa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 15.0,
+        "ibge": "COLHER DE SOBREMESA"
+      }
+    ],
+    "commonPortionG": 45.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": 90,
+    "note": null
+  },
+  {
+    "slug": "queijo-prato",
+    "name": "Queijo prato",
+    "group": "dairy",
+    "source": "taco",
+    "sourceCode": "467",
+    "kcal": 360,
+    "protein": 22.7,
+    "carb": 1.9,
+    "fat": 29.1,
+    "pofCode": 7901701,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "fatia",
+        "labelMany": "fatias",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 15.0,
+        "ibge": "FATIA"
+      }
+    ],
+    "commonPortionG": 30.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": 60,
+    "note": null
+  },
+  {
+    "slug": "alface",
+    "name": "Alface",
+    "group": "vegetable",
+    "source": "taco",
+    "sourceCode": "78",
+    "kcal": 11,
+    "protein": 1.3,
+    "carb": 1.7,
+    "fat": 0.2,
+    "pofCode": 6700101,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "folha",
+        "labelMany": "folhas",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 10.0,
+        "ibge": "FOLHA"
+      },
+      {
+        "labelOne": "prato raso",
+        "labelMany": "pratos rasos",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 50.0,
+        "ibge": "PRATO RASO"
+      }
+    ],
+    "commonPortionG": 27.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "tomate",
+    "name": "Tomate",
+    "group": "vegetable",
+    "source": "taco",
+    "sourceCode": "157",
+    "kcal": 15,
+    "protein": 1.1,
+    "carb": 3.1,
+    "fat": 0.2,
+    "pofCode": 6705101,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "tomate",
+        "labelMany": "tomates",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 100.0,
+        "ibge": "UNIDADE"
+      },
+      {
+        "labelOne": "fatia",
+        "labelMany": "fatias",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 15.0,
+        "ibge": "FATIA"
+      }
+    ],
+    "commonPortionG": 80.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "cenoura-cozida",
+    "name": "Cenoura cozida",
+    "group": "vegetable",
+    "source": "taco",
+    "sourceCode": "109",
+    "kcal": 30,
+    "protein": 0.8,
+    "carb": 6.7,
+    "fat": 0.2,
+    "pofCode": 6401201,
+    "pofPreparation": "CROZIDO",
+    "measures": [
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 25.0,
+        "ibge": "COLHER DE SOPA"
+      },
+      {
+        "labelOne": "cenoura",
+        "labelMany": "cenouras",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 100.0,
+        "ibge": "UNIDADE"
+      }
+    ],
+    "commonPortionG": 35.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "cenoura-crua",
+    "name": "Cenoura crua",
+    "group": "vegetable",
+    "source": "taco",
+    "sourceCode": "110",
+    "kcal": 34,
+    "protein": 1.3,
+    "carb": 7.7,
+    "fat": 0.2,
+    "pofCode": 6401201,
+    "pofPreparation": "CRU",
+    "measures": [
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 12.0,
+        "ibge": "COLHER DE SOPA"
+      },
+      {
+        "labelOne": "cenoura",
+        "labelMany": "cenouras",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 120.0,
+        "ibge": "UNIDADE"
+      }
+    ],
+    "commonPortionG": 38.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "brocolis-cozido",
+    "name": "Brócolis cozido",
+    "group": "vegetable",
+    "source": "taco",
+    "sourceCode": "100",
+    "kcal": 25,
+    "protein": 2.1,
+    "carb": 4.4,
+    "fat": 0.5,
+    "pofCode": 6701704,
+    "pofPreparation": "CROZIDO",
+    "measures": [
+      {
+        "labelOne": "ramo",
+        "labelMany": "ramos",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 60.0,
+        "ibge": "RAMO"
+      },
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 10.0,
+        "ibge": "COLHER DE SOPA"
+      }
+    ],
+    "commonPortionG": 60.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "abobrinha-refogada",
+    "name": "Abobrinha refogada",
+    "group": "vegetable",
+    "source": "taco",
+    "sourceCode": "72",
+    "kcal": 24,
+    "protein": 1.1,
+    "carb": 4.2,
+    "fat": 0.8,
+    "pofCode": 6703701,
+    "pofPreparation": "REFOGADO",
+    "measures": [
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 30.0,
+        "ibge": "COLHER DE SOPA"
+      },
+      {
+        "labelOne": "colher de servir",
+        "labelMany": "colheres de servir",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 70.0,
+        "ibge": "COLHER DE ARROZ/SERVIR"
+      }
+    ],
+    "commonPortionG": 57.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "couve-refogada",
+    "name": "Couve refogada",
+    "group": "vegetable",
+    "source": "taco",
+    "sourceCode": "116",
+    "kcal": 90,
+    "protein": 1.7,
+    "carb": 8.7,
+    "fat": 6.6,
+    "pofCode": 6700501,
+    "pofPreparation": "REFOGADO",
+    "measures": [
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 20.0,
+        "ibge": "COLHER DE SOPA"
+      },
+      {
+        "labelOne": "folha",
+        "labelMany": "folhas",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 25.0,
+        "ibge": "FOLHA"
+      }
+    ],
+    "commonPortionG": 42.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "beterraba-cozida",
+    "name": "Beterraba cozida",
+    "group": "vegetable",
+    "source": "taco",
+    "sourceCode": "97",
+    "kcal": 32,
+    "protein": 1.3,
+    "carb": 7.2,
+    "fat": 0.1,
+    "pofCode": 6401101,
+    "pofPreparation": "CROZIDO",
+    "measures": [
+      {
+        "labelOne": "fatia",
+        "labelMany": "fatias",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 12.0,
+        "ibge": "FATIA"
+      },
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 20.0,
+        "ibge": "COLHER DE SOPA"
+      }
+    ],
+    "commonPortionG": 43.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "pepino",
+    "name": "Pepino",
+    "group": "vegetable",
+    "source": "taco",
+    "sourceCode": "142",
+    "kcal": 10,
+    "protein": 0.9,
+    "carb": 2.0,
+    "fat": 0,
+    "pofCode": 6704001,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "pepino",
+        "labelMany": "pepinos",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 100.0,
+        "ibge": "UNIDADE"
+      },
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 18.0,
+        "ibge": "COLHER DE SOPA"
+      }
+    ],
+    "commonPortionG": 36.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "azeite-oliva",
+    "name": "Azeite de oliva",
+    "group": "fat",
+    "source": "taco",
+    "sourceCode": "260",
+    "kcal": 884,
+    "protein": 0,
+    "carb": 0,
+    "fat": 100.0,
+    "pofCode": 8400101,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 8.0,
+        "ibge": "COLHER DE SOPA"
+      },
+      {
+        "labelOne": "colher de chá",
+        "labelMany": "colheres de chá",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 2.0,
+        "ibge": "COLHER DE CHA"
+      }
+    ],
+    "commonPortionG": 7.6,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "manteiga",
+    "name": "Manteiga",
+    "group": "fat",
+    "source": "taco",
+    "sourceCode": "261",
+    "kcal": 726,
+    "protein": 0.4,
+    "carb": 0.1,
+    "fat": 82.4,
+    "pofCode": 7901501,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "colher de chá",
+        "labelMany": "colheres de chá",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 8.0,
+        "ibge": "COLHER DE CHA"
+      },
+      {
+        "labelOne": "ponta de faca",
+        "labelMany": "pontas de faca",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 5.0,
+        "ibge": "PONTA DE FACA"
+      }
+    ],
+    "commonPortionG": 9.8,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "margarina",
+    "name": "Margarina",
+    "group": "fat",
+    "source": "taco",
+    "sourceCode": "263",
+    "kcal": 596,
+    "protein": 0,
+    "carb": 0.0,
+    "fat": 67.4,
+    "pofCode": 7901602,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "colher de chá",
+        "labelMany": "colheres de chá",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 8.0,
+        "ibge": "COLHER DE CHA"
+      },
+      {
+        "labelOne": "ponta de faca",
+        "labelMany": "pontas de faca",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 5.0,
+        "ibge": "PONTA DE FACA"
+      }
+    ],
+    "commonPortionG": 9.8,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "cafe",
+    "name": "Café (sem açúcar)",
+    "group": "other",
+    "source": "taco",
+    "sourceCode": "471",
+    "kcal": 9,
+    "protein": 0.7,
+    "carb": 1.5,
+    "fat": 0.1,
+    "pofCode": 8501302,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "xícara de café",
+        "labelMany": "xícaras de café",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 50.0,
+        "ibge": "XICARA DE CAFE"
+      },
+      {
+        "labelOne": "copo",
+        "labelMany": "copos",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 150.0,
+        "ibge": "COPO AMERICANO"
+      },
+      {
+        "labelOne": "caneca",
+        "labelMany": "canecas",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 300.0,
+        "ibge": "CANECA"
+      }
+    ],
+    "commonPortionG": 50.0,
+    "proteinSource": false,
+    "isCommon": true,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "acucar",
+    "name": "Açúcar",
+    "group": "other",
+    "source": "taco",
+    "sourceCode": "494",
+    "kcal": 387,
+    "protein": 0.3,
+    "carb": 99.5,
+    "fat": 0,
+    "pofCode": 6906602,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "colher de chá",
+        "labelMany": "colheres de chá",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 5.0,
+        "ibge": "COLHER DE CHA"
+      },
+      {
+        "labelOne": "colher de sobremesa",
+        "labelMany": "colheres de sobremesa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 16.0,
+        "ibge": "COLHER DE SOBREMESA"
+      }
+    ],
+    "commonPortionG": 28.0,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  },
+  {
+    "slug": "mel",
+    "name": "Mel",
+    "group": "other",
+    "source": "taco",
+    "sourceCode": "507",
+    "kcal": 309,
+    "protein": 0.0,
+    "carb": 84.0,
+    "fat": 0.0,
+    "pofCode": 6901602,
+    "pofPreparation": "NAO SE APLICA",
+    "measures": [
+      {
+        "labelOne": "colher de chá",
+        "labelMany": "colheres de chá",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 3.0,
+        "ibge": "COLHER DE CHA"
+      },
+      {
+        "labelOne": "colher de sopa",
+        "labelMany": "colheres de sopa",
+        "phraseOne": null,
+        "phraseMany": null,
+        "grams": 15.0,
+        "ibge": "COLHER DE SOPA"
+      }
+    ],
+    "commonPortionG": 37.5,
+    "proteinSource": false,
+    "isCommon": false,
+    "maxPerMealG": null,
+    "note": null
+  }
+]

@@ -5,6 +5,8 @@ import { BASE_URL } from "./config";
 import { invite, user } from "@/db/schema";
 import { generateInviteToken, hashInviteToken } from "@/lib/invite/token";
 import { todayInSaoPaulo } from "@/lib/profile/age";
+import { CATALOG } from "@/lib/training/catalog";
+import { isAlwaysAvailable } from "@/lib/training/equipment";
 import { saveEquipmentAnswers } from "@/server/equipment";
 import { completeSetup, saveProfile } from "@/server/profile";
 import { createCredentialUser } from "@/server/users";
@@ -40,8 +42,11 @@ export const OWNER = {
 };
 
 export type SeedOptions = {
-  /** "done" (default): finished setup. "equipment": profile saved, equipment step pending. "none": brand new. */
-  setup?: "done" | "equipment" | "none";
+  /**
+   * "done" (default): finished setup. "diet": equipment answered, diet step pending.
+   * "equipment": profile saved, equipment step pending. "none": brand new.
+   */
+  setup?: "done" | "diet" | "equipment" | "none";
   trainingDays?: 3 | 4 | 5;
   minutes?: number;
   /** Equipment the gym does not have, answered during the setup. */
@@ -75,6 +80,13 @@ export async function seedUser(
     goal: "recomposition",
   });
   if (setup === "equipment") return userId;
+  if (setup === "diet") {
+    const askable = [...new Set(CATALOG.map((e) => e.equipment))].filter(
+      (e) => !isAlwaysAvailable(e),
+    );
+    await saveEquipmentAnswers(userId, Object.fromEntries(askable.map((e) => [e, true])));
+    return userId;
+  }
   if (options.unavailable?.length) {
     await saveEquipmentAnswers(
       userId,
@@ -86,29 +98,69 @@ export async function seedUser(
 }
 
 /**
- * Answers the equipment questions (step 5) until the summary shows up.
+ * Answers the equipment questions (step 5) until the diet step (step 6) shows up.
  * Equipment whose label contains one of `noFor` gets "Não", everything else "Sim".
  */
 export async function answerEquipment(page: Page, noFor: string[] = []) {
   const question = page.getByTestId("equipment-question");
-  const summary = page.getByRole("button", { name: "Começar" });
+  const dietStep = page.getByText("Refeição 1 de 4");
   for (;;) {
-    await expect(question.or(summary)).toBeVisible();
-    if (await summary.isVisible()) return;
+    await expect(question.or(dietStep)).toBeVisible();
+    if (await dietStep.isVisible()) return;
     const text = await question.innerText();
     const no = noFor.some((label) => text.includes(label));
     await page.getByRole("button", { name: no ? "Não" : "Sim", exact: true }).click();
     await expect(async () => {
       const now = (await question.count()) > 0 ? await question.innerText() : null;
-      expect(now !== text || (await summary.isVisible())).toBe(true);
+      expect(now !== text || (await dietStep.isVisible())).toBe(true);
     }).toPass();
   }
 }
 
+/** Adds foods to the meal on screen, by the name on the "common foods" buttons. */
+export async function addFoods(page: Page, names: string[]) {
+  for (const name of names) {
+    await page.getByRole("button", { name: "Adicionar alimento" }).click();
+    await page.getByRole("button", { name: name, exact: true }).click();
+  }
+}
+
+/** Step 6 with a simple day; the breakfast is the owner's (1 ovo, 1 pão de forma, 1 fruta, café com leite). */
+export async function registerSimpleDiet(page: Page) {
+  await expect(page.getByText("Refeição 1 de 4")).toBeVisible();
+  await addFoods(page, [
+    "Ovo cozido",
+    "Pão de forma",
+    "Banana prata",
+    "Café (sem açúcar)",
+    "Leite de vaca integral",
+  ]);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await expect(page.getByText("Refeição 2 de 4")).toBeVisible();
+  await addFoods(page, ["Arroz branco cozido", "Feijão carioca cozido", "Filé de frango grelhado"]);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await expect(page.getByText("Refeição 3 de 4")).toBeVisible();
+  await addFoods(page, ["Iogurte natural"]);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await expect(page.getByText("Refeição 4 de 4")).toBeVisible();
+  await addFoods(page, ["Arroz branco cozido", "Ovo frito"]);
+  await page.getByRole("button", { name: "Salvar" }).click();
+  await expect(page.getByRole("heading", { name: "Seu plano" })).toBeVisible();
+}
+
+/** The summary's "Começar" (with the suggested menu when there is one). */
+export async function startFromSummary(page: Page) {
+  await page
+    .getByRole("button", { name: /^Começar/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/hoje$/);
+}
+
 export async function finishSetup(page: Page, noFor: string[] = []) {
   await answerEquipment(page, noFor);
-  await page.getByRole("button", { name: "Começar" }).click();
-  await expect(page).toHaveURL(/\/hoje$/);
+  await registerSimpleDiet(page);
+  await startFromSummary(page);
 }
 
 /** Walks the first-time setup (steps 1 to 4) and stops on the profile recommendation. */

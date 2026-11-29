@@ -5,6 +5,7 @@ import {
   date,
   index,
   integer,
+  jsonb,
   numeric,
   pgTable,
   text,
@@ -321,4 +322,108 @@ export const setLog = pgTable(
     index("set_log_exercise_idx").on(t.exerciseId),
     uniqueIndex("set_log_slot_set_idx").on(t.sessionId, t.planExerciseId, t.setNumber),
   ],
+);
+
+// ---- Foods and menus (docs/escopo.md 5 and 7) ----
+
+/** Curated everyday foods (with household measures) plus every other TACO food, for searching. */
+export const food = pgTable(
+  "food",
+  {
+    id: text("id").primaryKey(),
+    slug: text("slug").notNull(),
+    name: text("name").notNull(),
+    /** Lowercase, no accents: what the search looks at. */
+    nameSearch: text("name_search").notNull(),
+    source: text("source", { enum: ["taco", "usda"] }).notNull(),
+    /** TACO 4 food number, or the USDA FoodData Central id. */
+    sourceCode: text("source_code").notNull(),
+    kcal100: numeric("kcal_100g", { precision: 7, scale: 2, mode: "number" }).notNull(),
+    protein100: numeric("protein_100g", { precision: 6, scale: 2, mode: "number" }).notNull(),
+    carb100: numeric("carb_100g", { precision: 6, scale: 2, mode: "number" }).notNull(),
+    fat100: numeric("fat_100g", { precision: 6, scale: 2, mode: "number" }).notNull(),
+    group: text("group", {
+      enum: ["protein", "carb", "fruit", "dairy", "vegetable", "fat", "pulse", "other"],
+    }).notNull(),
+    proteinSource: boolean("protein_source").notNull(),
+    isCommon: boolean("is_common").notNull().default(false),
+    isCurated: boolean("is_curated").notNull().default(false),
+    maxPerMealG: numeric("max_per_meal_g", { precision: 6, scale: 1, mode: "number" }),
+  },
+  (t) => [
+    uniqueIndex("food_slug_idx").on(t.slug),
+    index("food_group_idx").on(t.group),
+    // A trigram index on name_search is created in the migration (pg_trgm).
+  ],
+);
+
+export const householdMeasure = pgTable(
+  "household_measure",
+  {
+    id: text("id").primaryKey(),
+    foodId: text("food_id")
+      .notNull()
+      .references(() => food.id, { onDelete: "cascade" }),
+    labelOne: text("label_one").notNull(),
+    labelMany: text("label_many").notNull(),
+    phraseOne: text("phrase_one"),
+    phraseMany: text("phrase_many"),
+    grams: numeric("grams", { precision: 7, scale: 2, mode: "number" }).notNull(),
+    /** 0 is the default measure. */
+    sort: integer("sort").notNull(),
+  },
+  (t) => [uniqueIndex("household_measure_food_sort_idx").on(t.foodId, t.sort)],
+);
+
+const mealEnum = ["breakfast", "lunch", "snack", "dinner"] as const;
+
+/** One row per meal and version; the active menu is the highest version of the person. */
+export const mealTemplate = pgTable(
+  "meal_template",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    meal: text("meal", { enum: mealEnum }).notNull(),
+    version: integer("version").notNull(),
+  },
+  (t) => [uniqueIndex("meal_template_user_meal_version_idx").on(t.userId, t.meal, t.version)],
+);
+
+export const mealItem = pgTable(
+  "meal_item",
+  {
+    id: text("id").primaryKey(),
+    mealTemplateId: text("meal_template_id")
+      .notNull()
+      .references(() => mealTemplate.id, { onDelete: "cascade" }),
+    foodId: text("food_id")
+      .notNull()
+      .references(() => food.id),
+    measureId: text("measure_id")
+      .notNull()
+      .references(() => householdMeasure.id),
+    quantity: integer("quantity").notNull(),
+    position: integer("position").notNull(),
+  },
+  (t) => [index("meal_item_template_idx").on(t.mealTemplateId, t.position)],
+);
+
+export type MealLogItem = { foodId: string; measureId: string; quantity: number };
+
+export const mealLog = pgTable(
+  "meal_log",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    date: date("date", { mode: "string" }).notNull(),
+    meal: text("meal", { enum: mealEnum }).notNull(),
+    status: text("status", { enum: ["done", "changed", "skipped"] }).notNull(),
+    /** The meal as eaten, when it differs from the menu. */
+    itemsOverride: jsonb("items_override").$type<MealLogItem[]>(),
+  },
+  (t) => [uniqueIndex("meal_log_user_date_meal_idx").on(t.userId, t.date, t.meal)],
 );

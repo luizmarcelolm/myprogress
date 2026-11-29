@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
   answerEquipment,
+  registerSimpleDiet,
+  startFromSummary,
   finishSetup,
   fillSetupUntilGoal,
   freshPage,
@@ -122,7 +124,7 @@ test.describe("passo 5: equipamentos", () => {
     await fillSetupUntilGoal(page);
     await page.getByRole("button", { name: "Concordo" }).click();
 
-    await expect(page.getByText("Passo 5 de 5")).toBeVisible();
+    await expect(page.getByText("Passo 5 de 6")).toBeVisible();
     await expect(page.getByTestId("equipment-question")).toContainText("Tem ");
     // The question comes with the photo of an exercise that uses the machine.
     await expect(page.locator("main img").first()).toBeVisible();
@@ -142,11 +144,11 @@ test.describe("passo 5: equipamentos", () => {
     );
 
     await answerEquipment(page);
+    await registerSimpleDiet(page);
     await expect(
       page.getByText("Substitui: Leg press com amplitude parcial").first(),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Começar" }).click();
-    await expect(page).toHaveURL(/\/hoje$/);
+    await startFromSummary(page);
 
     await openPlan(page);
     await expect(page.getByText("Agachamento goblet com amplitude parcial").first()).toBeVisible();
@@ -159,7 +161,7 @@ test.describe("passo 5: equipamentos", () => {
     const page = await freshPage(browser);
     await login(page, email);
     await expect(page).toHaveURL(/\/configuracao$/);
-    await expect(page.getByText("Passo 5 de 5")).toBeVisible();
+    await expect(page.getByText("Passo 5 de 6")).toBeVisible();
     await page.goto("/plano");
     await expect(page).toHaveURL(/\/configuracao$/);
     await finishSetup(page);

@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, count, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { userEquipment } from "@/db/schema";
 
@@ -30,4 +30,13 @@ export async function saveEquipmentAnswers(
       target: [userEquipment.userId, userEquipment.equipment],
       set: { available: sql`excluded.available` },
     });
+}
+
+/** True once the person went through the equipment questions of the setup. */
+export async function hasEquipmentAnswers(userId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ total: count() })
+    .from(userEquipment)
+    .where(eq(userEquipment.userId, userId));
+  return (row?.total ?? 0) > 0;
 }

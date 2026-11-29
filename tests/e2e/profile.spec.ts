@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import {
   answerEquipment,
+  registerSimpleDiet,
+  startFromSummary,
   fillSetupUntilGoal,
   freshPage,
   loginAndWait,
@@ -18,24 +20,24 @@ test.describe("configuração inicial (passos 1 a 4)", () => {
     await expect(page).toHaveURL(/\/configuracao$/);
 
     // Step 1 refuses empty data, with a clear message.
-    await expect(page.getByText("Passo 1 de 5")).toBeVisible();
+    await expect(page.getByText("Passo 1 de 6")).toBeVisible();
     await page.getByRole("button", { name: "Continuar" }).click();
     await expect(page.getByText("Escolha o sexo.")).toBeVisible();
 
     await fillSetupUntilGoal(page);
-    await expect(page.getByText("Passo 4 de 5")).toBeVisible();
+    await expect(page.getByText("Passo 4 de 6")).toBeVisible();
     await expect(page.getByTestId("recommendation")).toHaveText(
       "Sua cintura está 8,5 cm acima do ideal (82,5 cm para 1,65 m). Recomendamos Recomposição.",
     );
     await page.getByRole("button", { name: "Concordo" }).click();
 
     // Step 5 (equipment), then the summary with the targets.
-    await expect(page.getByText("Passo 5 de 5")).toBeVisible();
+    await expect(page.getByText("Passo 5 de 6")).toBeVisible();
     await answerEquipment(page);
+    await registerSimpleDiet(page);
     await expect(page.getByTestId("target-kcal")).toHaveText("≈2.060 kcal");
     await expect(page.getByTestId("target-protein")).toHaveText("≈104 g");
-    await page.getByRole("button", { name: "Começar" }).click();
-    await expect(page).toHaveURL(/\/hoje$/);
+    await startFromSummary(page);
 
     // The same numbers on the Perfil tab, and the setup is not offered again.
     await page.getByRole("link", { name: "Perfil" }).click();
@@ -59,6 +61,7 @@ test.describe("configuração inicial (passos 1 a 4)", () => {
     );
     await page.getByRole("button", { name: "Prefiro outro (Recomposição)" }).click();
     await answerEquipment(page);
+    await registerSimpleDiet(page);
     await expect(page.getByTestId("targets")).toContainText("Recomposição");
   });
 

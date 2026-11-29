@@ -1,4 +1,5 @@
 import { seedExerciseRows } from "@/db/seed/exercises";
+import { seedFoodRows } from "@/db/seed/foods";
 import { cleanupE2eData, seedUser, uniqueEmail } from "./helpers";
 
 export default async function globalSetup() {
@@ -8,6 +9,7 @@ export default async function globalSetup() {
     );
   }
   await seedExerciseRows(); // the catalog the plan points to (idempotent)
+  await seedFoodRows(); // foods and household measures (idempotent)
   await cleanupE2eData();
   const email = uniqueEmail("admin");
   await seedUser(email, "admin");

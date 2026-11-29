@@ -2,13 +2,24 @@
 
 App web particular (no máximo 2 pessoas) que guia o treino e a dieta dia a dia e se ajusta toda semana. Escopo completo em [`docs/escopo.md`](docs/escopo.md). Regras para a IA em [`CLAUDE.md`](CLAUDE.md).
 
-**Estado atual:** Etapas 1, 2, 3 e 4 prontas.
+**Estado atual:** Etapas 1 a 5 prontas.
 
 - Etapa 1: Next.js + Tailwind, Neon + Drizzle, Better Auth com cadastro só por convite, Administração (convites e usuários) e as 4 abas.
 - Etapa 2: configuração inicial (passos 1 a 4: dados, restrições, rotina, perfil), cálculo das metas e tela Perfil com edição dos dados.
 - Etapa 3: catálogo de exercícios (34, com foto e instruções em português), passo 5 da configuração (equipamentos com substituição na hora), geração do plano por dias e restrições e tela Plano.
 
 - Etapa 4: tela Hoje com o treino do dia, modo treino guiado (séries, descanso com vibração, próximo exercício, Trocar, instruções, resumo), progressão dupla e tela sempre acesa.
+
+- Etapa 5: dieta. Passo 6 da configuração (registrar o dia atual), algoritmo de ajuste do cardápio (seção 5.3), refeições na tela Hoje com ✓ Comi / Alterei, cardápio na tela Plano.
+
+## Dieta (Etapa 5)
+
+- **Fontes dos números:** valores por 100 g da TACO 4ª edição (NEPA/Unicamp, 2011, reprodução permitida citando a fonte) e peso das medidas caseiras da tabela do IBGE (POF 2008-2009). A lista de ~70 alimentos do dia a dia e o mapeamento TACO + IBGE ficam em `scripts/data/foods_curated.py`; `scripts/data/build_foods.py` baixa as duas fontes e gera `db/seed/data/*.json` (já gerados e versionados). Os outros ~520 alimentos da TACO entram só para a busca, com porção de 10 g.
+- **Exceção:** a TACO 4 não traz valores para leite de vaca ("em reavaliação") nem kefir; leite integral, leite desnatado e kefir vêm do USDA FoodData Central (ids no código).
+- **Pão de forma:** a TACO só tem o pão de forma integral; ele vale para qualquer pão de forma.
+- **Fonte de proteína:** 10 g ou mais de proteína por "porção" do IBGE, mais o ovo (o escopo cita ovos). Os limites por refeição (3 ovos, 200 g de carne etc.) são convenção em `db/seed/data/foods.json` (`maxPerMealG`).
+- **Ajuste do cardápio** (`lib/nutrition/menu-adjust.ts`, testado): (1) aumenta fontes de proteína que a pessoa já come, começando pela refeição mais pobre; (2) se ainda faltar, sugere um acréscimo de uma lista curta (iogurte natural, kefir, leite, queijo minas, atum, ovo); (3) calorias fora de ±5% mexem só em carboidrato e fruta, em medidas inteiras, no máximo até o dobro do registrado (convenção minha). A pessoa confirma: usar o sugerido ou manter o dela.
+- `npm run db:seed` também grava os alimentos e as medidas.
 
 ## Modo treino (Etapa 4)
 
