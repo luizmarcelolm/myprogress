@@ -129,7 +129,7 @@ test.describe("usuário bloqueado", () => {
 
     const attempt = await freshPage(browser);
     await login(attempt, email);
-    await expect(attempt.getByRole("alert")).toBeVisible();
+    await expect(attempt.getByText("E-mail ou senha incorretos")).toBeVisible();
     await expect(attempt).toHaveURL(/\/login$/);
 
     await row.getByRole("button", { name: "Desbloquear" }).click();
@@ -149,7 +149,7 @@ test.describe("usuário bloqueado", () => {
 
     const attempt = await freshPage(browser);
     await login(attempt, email);
-    await expect(attempt.getByRole("alert")).toBeVisible();
+    await expect(attempt.getByText("E-mail ou senha incorretos")).toBeVisible();
   });
 });
 
