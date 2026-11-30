@@ -313,10 +313,17 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     await page.getByRole("link", { name: "Progresso" }).click();
 
     const section = page.getByTestId("measurements-section");
-    await expect(section.getByTestId("status-weight")).toHaveText("Pendente");
-    await expect(section.getByTestId("status-waist")).toHaveText("Pendente");
+    // One item for the week: weight and waist are measured together, on Sunday.
+    await expect(section.getByTestId("status-week")).toHaveText("Pendente");
+    await expect(section.getByText("Medidas da semana")).toBeVisible();
+    await expect(section.getByText("Peso da semana")).toHaveCount(0);
+    await expect(section.getByText("Cintura da semana")).toHaveCount(0);
     await expect(section).toContainText("uma vez por semana, no domingo");
-    await expect(section).toContainText("Altura não precisa ser medida de novo");
+    // No long explanation: only the button to change the height.
+    await expect(
+      section.getByRole("link", { name: "Mudar a altura (Editar dados)" }),
+    ).toBeVisible();
+    await expect(section).not.toContainText("depois do banheiro");
     // The week is missing: the form is the point of the section, so there is nothing to cancel.
     await expect(section.getByRole("button", { name: "Cancelar" })).toHaveCount(0);
 
@@ -330,7 +337,7 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
       "65,4 kg · cintura 90 cm",
     );
     expect(await measurementOn(userId, earlier)).toMatchObject({ weightKg: 65.4, waistCm: 90 });
-    await expect(section.getByTestId("status-weight")).toHaveText("Pendente"); // today is still missing
+    await expect(section.getByTestId("status-week")).toHaveText("Pendente"); // this week is still missing
 
     // Typo: tap the day in the list, fix the weight.
     await section.getByTestId("measurement-history").getByRole("button").first().click();
@@ -351,11 +358,15 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     await section.getByRole("button", { name: "Salvar medidas" }).click();
     await expect(section.getByRole("alert")).toContainText("ainda não tem peso");
 
-    // Today's weight turns the status green.
+    // Weight alone does not complete the week; weight and waist together do.
     await section.getByLabel("Dia").fill(today);
     await section.getByLabel("Peso (kg)").fill("64,9");
     await section.getByRole("button", { name: "Salvar medidas" }).click();
-    await expect(section.getByTestId("status-weight")).toHaveText("✓ Registrado");
+    await expect(section.getByText("Medidas salvas.")).toBeVisible();
+    await expect(section.getByTestId("status-week")).toHaveText("Pendente");
+    await section.getByLabel("Cintura (cm)").fill("90");
+    await section.getByRole("button", { name: "Salvar medidas" }).click();
+    await expect(section.getByTestId("status-week")).toHaveText("✓ Registrado");
   });
 
   test('Medidas com a semana em dia: só os status e a lista; o formulário abre em "Corrigir ou registrar outro dia"', async ({
@@ -369,8 +380,7 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     await page.getByRole("link", { name: "Progresso" }).click();
 
     const section = page.getByTestId("measurements-section");
-    await expect(section.getByTestId("status-weight")).toHaveText("✓ Registrado");
-    await expect(section.getByTestId("status-waist")).toHaveText("✓ Registrado");
+    await expect(section.getByTestId("status-week")).toHaveText("✓ Registrado");
     await expect(section.getByTestId("measurement-history")).toBeVisible();
     await expect(section.getByLabel("Peso (kg)")).toHaveCount(0);
     await expect(section.getByRole("button", { name: "Salvar medidas" })).toHaveCount(0);

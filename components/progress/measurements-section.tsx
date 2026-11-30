@@ -92,8 +92,7 @@ export function MeasurementsSection({ rows, today, needWeight, needWaist }: Prop
       title="Medidas"
       summary="Peso e cintura, uma vez por semana, no domingo"
     >
-      <Status label="Peso da semana" pending={needWeight} testId="status-weight" />
-      <Status label="Cintura da semana" pending={needWaist} testId="status-waist" />
+      <Status label="Medidas da semana" pending={needWeight || needWaist} testId="status-week" />
 
       {message && (
         <p
@@ -175,11 +174,6 @@ export function MeasurementsSection({ rows, today, needWeight, needWaist }: Prop
         onPick={(row) => fillFrom(row.date)}
       />
 
-      <p className="text-sm text-muted-foreground">
-        Peso e cintura: uma vez por semana, no domingo de manhã. Peso: depois do banheiro e antes de
-        comer. Cintura: na altura do umbigo, no fim de uma expiração normal, com a mesma fita. Se
-        esquecer o domingo, registre o dia aqui. Altura não precisa ser medida de novo.
-      </p>
       <Button asChild size="full" variant="secondary">
         <Link href="/perfil/dados">Mudar a altura (Editar dados)</Link>
       </Button>
