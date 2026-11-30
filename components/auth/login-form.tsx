@@ -7,8 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
+import { NoticeDialog } from "@/components/ui/notice-dialog";
 import { authClient } from "@/lib/auth-client";
 import { signInFailureMessage } from "@/lib/auth/passkey-messages";
+import { hasPasskeyHere, rememberPasskeyHere } from "@/lib/auth/passkey-device";
 import { loginSchema } from "@/lib/schemas/auth";
 import { usePasskeySupport } from "@/lib/use-passkey-support";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -18,6 +20,7 @@ export function LoginForm() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [notActivated, setNotActivated] = useState(false);
   const hydrated = useHydrated();
   const passkeys = usePasskeySupport();
 
@@ -53,7 +56,7 @@ export function LoginForm() {
     enter();
   }
 
-  async function onFingerprint() {
+  async function signInWithFingerprint() {
     setPending(true);
     setError(null);
     const { error: passkeyError } = await authClient.signIn.passkey();
@@ -62,7 +65,17 @@ export function LoginForm() {
       setPending(false);
       return;
     }
+    rememberPasskeyHere();
     enter();
+  }
+
+  /** Without a fingerprint activated on this phone the browser would only say "no passkey available". */
+  function onFingerprint() {
+    if (!hasPasskeyHere()) {
+      setNotActivated(true);
+      return;
+    }
+    void signInWithFingerprint();
   }
 
   return (
@@ -101,6 +114,22 @@ export function LoginForm() {
             Entrar com digital
           </Button>
         </>
+      )}
+      {notActivated && (
+        <NoticeDialog
+          icon={<Fingerprint className="size-9" />}
+          title="Ative a digital primeiro"
+          primaryLabel="Entendi"
+          onPrimary={() => setNotActivated(false)}
+          secondaryLabel="Já ativei, tentar assim mesmo"
+          onSecondary={() => {
+            setNotActivated(false);
+            void signInWithFingerprint();
+          }}
+        >
+          Este celular ainda não tem a digital ativada. Entre com e-mail e senha e ative em{" "}
+          <strong className="text-foreground">Perfil › Desbloqueio por digital</strong>.
+        </NoticeDialog>
       )}
     </form>
   );

@@ -92,7 +92,7 @@ Regras:
 Tema escuro, fonte grande, botões com no mínimo 48 px de altura. Barra fixa embaixo com quatro abas: **Hoje · Progresso · Plano · Perfil**.
 
 **3.1 Login**
-E-mail e senha. Não existe cadastro aberto: criar conta só pelo link de convite. Usuário bloqueado não consegue entrar. Abaixo do botão **Entrar**, um **ou** e o botão **Entrar com digital** (como em apps de Android): ele só aparece onde o navegador aceita passkey e só entra quem ativou a digital em Perfil › Desbloqueio por digital. A senha continua valendo sempre.
+E-mail e senha. Não existe cadastro aberto: criar conta só pelo link de convite. Usuário bloqueado não consegue entrar. Abaixo do botão **Entrar**, um **ou** e o botão **Entrar com digital** (como em apps de Android): ele só aparece onde o navegador aceita passkey e só entra quem ativou a digital em Perfil › Desbloqueio por digital. Como o navegador não diz se existe uma digital cadastrada, o app guarda no próprio celular a marca de que a digital foi ativada ali. Sem essa marca, o toque no botão mostra uma caixa direta ("Ative a digital primeiro": entre com e-mail e senha e ative em Perfil › Desbloqueio por digital), em vez da caixa do Android "nenhuma chave de acesso disponível"; a caixa tem **Entendi** e **Já ativei, tentar assim mesmo** (para quem tem a digital sincronizada ou limpou os dados do navegador). A senha continua valendo sempre.
 
 **3.2 Configuração inicial (uma vez, em passos curtos)**
 

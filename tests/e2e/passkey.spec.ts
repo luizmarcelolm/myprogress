@@ -79,6 +79,55 @@ test.describe("desbloqueio por digital", () => {
     await loginAndWait(page, email);
   });
 
+  test("sem a digital ativada neste celular, o toque mostra um aviso direto para ativar no Perfil", async ({
+    browser,
+  }) => {
+    const page = await freshPage(browser);
+    await page.goto("/login");
+    await page.getByRole("button", { name: "Entrar com digital" }).click();
+
+    const notice = page.getByRole("dialog", { name: "Ative a digital primeiro" });
+    await expect(notice).toBeVisible();
+    await expect(notice).toContainText("Este celular ainda não tem a digital ativada");
+    await expect(notice).toContainText("Perfil › Desbloqueio por digital");
+    // Big buttons, and no phone prompt and no error behind the notice.
+    for (const name of ["Entendi", "Já ativei, tentar assim mesmo"]) {
+      const box = await notice.getByRole("button", { name }).boundingBox();
+      expect(box?.height, name).toBeGreaterThanOrEqual(48);
+    }
+    await expect(page.locator("form").getByRole("alert")).toHaveCount(0);
+    await expect(page).toHaveURL(/\/login$/);
+
+    await notice.getByRole("button", { name: "Entendi" }).click();
+    await expect(notice).toHaveCount(0);
+    await page.getByRole("button", { name: "Entrar com digital" }).click();
+    await expect(notice).toBeVisible();
+    await page.keyboard.press("Escape"); // Esc also closes it
+    await expect(notice).toHaveCount(0);
+  });
+
+  test('se a marca do celular se perdeu mas a digital existe, "tentar assim mesmo" entra e a marca volta', async ({
+    browser,
+  }) => {
+    const email = uniqueEmail("fingermark");
+    await seedUser(email);
+    const page = await freshPage(browser);
+    await enableFingerprint(page, email);
+    await logout(page);
+
+    // Browser data was cleared: the mark is gone, the phone still holds the key.
+    await page.evaluate(() => localStorage.removeItem("myprogress:passkey-on-this-phone"));
+    await page.reload();
+    await page.getByRole("button", { name: "Entrar com digital" }).click();
+    await page.getByRole("button", { name: "Já ativei, tentar assim mesmo" }).click();
+    await expect(page).toHaveURL(/\/hoje$/);
+
+    // Remembered again: the next time goes straight to the phone, with no notice.
+    await logout(page);
+    await page.getByRole("button", { name: "Entrar com digital" }).click();
+    await expect(page).toHaveURL(/\/hoje$/);
+  });
+
   test("usuário bloqueado não entra nem com a digital", async ({ browser }) => {
     const email = uniqueEmail("blockedfinger");
     const userId = await seedUser(email);
@@ -119,11 +168,16 @@ test.describe("desbloqueio por digital", () => {
     await expect(page.getByTestId("passkey-empty")).toBeVisible();
     await expect.poll(async () => (await passkeysOf(userId)).length).toBe(0);
 
+    // No key left: the login explains how to activate it again instead of asking the phone.
     await logout(page);
     await page.getByRole("button", { name: "Entrar com digital" }).click();
+    await expect(page.getByRole("dialog", { name: "Ative a digital primeiro" })).toBeVisible();
+    // Trying anyway: the phone still holds the key, but the server no longer knows it.
+    await page.getByRole("button", { name: "Já ativei, tentar assim mesmo" }).click();
     await expect(page.locator("form").getByRole("alert")).toContainText(
       "Não deu para entrar com a digital",
     );
+    await expect(page).toHaveURL(/\/login$/);
   });
 
   test("uma pessoa não vê nem remove a digital de outra", async ({ browser }) => {

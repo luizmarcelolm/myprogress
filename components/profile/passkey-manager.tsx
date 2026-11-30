@@ -6,6 +6,7 @@ import { Fingerprint } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { authClient } from "@/lib/auth-client";
+import { forgetPasskeyHere, rememberPasskeyHere } from "@/lib/auth/passkey-device";
 import { registerFailureMessage } from "@/lib/auth/passkey-messages";
 import { formatDate } from "@/lib/format";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -31,7 +32,14 @@ export function PasskeyManager({ keys, email }: { keys: PasskeyRow[]; email: str
         name: email,
         authenticatorAttachment: "platform",
       });
-      if (error) return setMessage({ text: registerFailureMessage(error), error: true });
+      if (error) {
+        // This phone already has a key for the account: it is activated here too.
+        if ("code" in error && error.code === "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED") {
+          rememberPasskeyHere();
+        }
+        return setMessage({ text: registerFailureMessage(error), error: true });
+      }
+      rememberPasskeyHere();
       setMessage({
         text: "Digital ativada. Na próxima vez, toque em Entrar com digital.",
         error: false,
@@ -46,6 +54,7 @@ export function PasskeyManager({ keys, email }: { keys: PasskeyRow[]; email: str
       const { error } = await authClient.passkey.deletePasskey({ id });
       setRemoving(null);
       if (error) return setMessage({ text: "Não deu para remover. Tente de novo.", error: true });
+      if (keys.length <= 1) forgetPasskeyHere(); // no key left: nothing to unlock with on this phone
       setMessage({ text: "Digital removida.", error: false });
       router.refresh();
     });
