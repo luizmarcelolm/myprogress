@@ -17,7 +17,7 @@ export function AcceptSuggestion({ hasChanges }: { hasChanges: boolean }) {
     startTransition(async () => {
       const result = await acceptSuggestionAction();
       if ("error" in result) return setError(result.error);
-      router.push("/plano");
+      router.push("/plano?aba=cardapio");
       router.refresh();
     });
   }
@@ -38,7 +38,7 @@ export function AcceptSuggestion({ hasChanges }: { hasChanges: boolean }) {
         size="full"
         variant="secondary"
         disabled={!hydrated || pending}
-        onClick={() => router.push("/plano")}
+        onClick={() => router.push("/plano?aba=cardapio")}
       >
         {hasChanges ? "Manter o meu" : "Voltar para o Plano"}
       </Button>

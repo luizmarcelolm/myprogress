@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { applyAdjustment } from "@/server/report-decisions";
 import { OWNER_MENU, seedMenu } from "./diet-helpers";
-import { freshPage, loginAndWait, seedUser, uniqueEmail } from "./helpers";
+import { freshPage, loginAndWait, openCard, openMenuTab, seedUser, uniqueEmail } from "./helpers";
 import {
   backdateProfile,
   deleteTodayMeasurement,
@@ -76,7 +76,7 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
 
     const page = await freshPage(browser);
     await loginAndWait(page, email);
-    const card = page.getByTestId("report-card");
+    const card = await openCard(page.getByTestId("report-card"));
     await expect(card).toBeVisible();
     await expect(card).toContainText(
       "Peso médio: 65,2 kg (−0,6 kg, −0,9%). Cintura: 90 cm (−1 cm).",
@@ -93,6 +93,7 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     await page.getByRole("link", { name: "Perfil" }).click();
     await expect(page.getByTestId("target-kcal")).toHaveText("≈2.210 kcal");
     await page.getByRole("link", { name: "Plano", exact: true }).click();
+    await openMenuTab(page);
     await expect(page.getByTestId("menu-day-total")).toBeVisible();
 
     // The report is made once, kept, and listed in Progresso.
@@ -112,7 +113,11 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     await seedMealsDone(userId, w2, 25);
     const page = await freshPage(browser);
     await loginAndWait(page, email);
-    await page.getByTestId("report-card").getByRole("button", { name: "Agora não" }).click();
+    await (
+      await openCard(page.getByTestId("report-card"))
+    )
+      .getByRole("button", { name: "Agora não" })
+      .click();
     await expect(page.getByRole("button", { name: "Aplicar ajuste" })).toHaveCount(0);
     expect((await latestTarget(userId))?.kcal).toBe(2060);
     expect((await reportsOf(userId))[0]?.adjustmentStatus).toBe("dismissed");
@@ -137,7 +142,7 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     await seedMealsDone(userId, w2, 24);
     const page = await freshPage(browser);
     await loginAndWait(page, email);
-    const card = page.getByTestId("report-card");
+    const card = await openCard(page.getByTestId("report-card"));
     await expect(card).toContainText("Força: 2 exercícios caíram pela 2ª semana.");
     await expect(card).toContainText("Ajuste: +150 kcal");
     expect((await reportsOf(userId))[0]?.rule).toBe("strength_declining");
@@ -152,7 +157,7 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     await seedMealsDone(userId, w2, 24);
     const page = await freshPage(browser);
     await loginAndWait(page, email);
-    const card = page.getByTestId("report-card");
+    const card = await openCard(page.getByTestId("report-card"));
     await expect(card).toContainText(
       "Poucas pesagens nesta semana (3 de 4). Nenhum ajuste desta vez.",
     );
@@ -169,7 +174,7 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     await seedMealsDone(userId, w2, 17); // 61%
     const page = await freshPage(browser);
     await loginAndWait(page, email);
-    await expect(page.getByTestId("report-card")).toContainText(
+    await expect(await openCard(page.getByTestId("report-card"))).toContainText(
       "Ajuste: nenhum. O foco desta semana é seguir o plano.",
     );
     await expect(page.getByRole("button", { name: "Aplicar ajuste" })).toHaveCount(0);
@@ -186,6 +191,7 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     await seedMealsDone(userId, w2, 24);
     const page = await freshPage(browser);
     await loginAndWait(page, email);
+    await openCard(page.getByTestId("report-card"));
     const suggestion = page.getByTestId("goal-suggestion");
     await expect(suggestion).toContainText("Ganho de massa");
     await suggestion.getByRole("button", { name: "Concordo" }).click();

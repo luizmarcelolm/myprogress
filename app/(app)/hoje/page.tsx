@@ -40,8 +40,8 @@ export default async function TodayPage() {
     ensureWeeklyReport(user.id),
   ]);
   return (
-    <div className="space-y-4">
-      <h1 className="text-3xl font-bold" data-testid="today-header">
+    <div className="space-y-2">
+      <h1 className="text-2xl font-bold" data-testid="today-header">
         {headerDate()}
       </h1>
       {report && <ReportCard report={report} />}

@@ -8,6 +8,7 @@ import {
   freshPage,
   login,
   loginAndWait,
+  openAllCards,
   seedUser,
   uniqueEmail,
 } from "./helpers";
@@ -26,6 +27,7 @@ const FORBIDDEN = [
 async function openPlan(page: Page) {
   await page.getByRole("link", { name: "Plano", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Plano" })).toBeVisible();
+  await openAllCards(page.getByTestId("plan-day"));
 }
 
 test.describe("plano de treino (Etapa 3)", () => {
@@ -39,8 +41,8 @@ test.describe("plano de treino (Etapa 3)", () => {
     await openPlan(page);
 
     await expect(page.getByTestId("plan-day")).toHaveCount(5);
-    await expect(page.getByRole("heading", { name: /1\. Superior/ })).toBeVisible();
-    await expect(page.getByRole("heading", { name: /5\. Pernas/ })).toBeVisible();
+    await expect(page.getByTestId("card-title").filter({ hasText: /1\. Superior/ })).toBeVisible();
+    await expect(page.getByTestId("card-title").filter({ hasText: /5\. Pernas/ })).toBeVisible();
     await expect(page.getByTestId("plan-exercise")).toHaveCount(26);
     await expect(page.getByText("Supino com halteres")).toBeVisible();
     await expect(page.getByText("3 × 8–12").first()).toBeVisible();
@@ -74,7 +76,7 @@ test.describe("plano de treino (Etapa 3)", () => {
       const page = await freshPage(browser);
       await loginAndWait(page, email);
       await openPlan(page);
-      const titles = await page.getByTestId("plan-day").getByRole("heading").allInnerTexts();
+      const titles = await page.getByTestId("plan-day").getByTestId("card-title").allInnerTexts();
       expect(titles.map((t) => t.replace(/^\d+\.\s*/, ""))).toEqual([...names]);
       await expect(page.getByText(`plano de ${days} dias é uma proposta`)).toBeVisible();
     }
@@ -145,6 +147,7 @@ test.describe("passo 5: equipamentos", () => {
 
     await answerEquipment(page);
     await registerSimpleDiet(page);
+    await openAllCards(page.getByTestId("plan-day"));
     await expect(
       page.getByText("Substitui: Leg press com amplitude parcial").first(),
     ).toBeVisible();

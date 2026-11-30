@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
+import { CollapsibleCard } from "@/components/ui/collapsible-card";
 import { GOAL_LABELS, type Goal } from "@/lib/nutrition/constants";
 import { useHydrated } from "@/lib/use-hydrated";
 import { decideReportAction } from "@/server/progress-actions";
@@ -38,8 +38,13 @@ export function ReportCard({ report }: { report: ReportCardData }) {
   const adjustmentPending = report.adjustmentStatus === "pending";
   const goalPending = report.goalSuggestionStatus === "pending" && report.goalSuggestion;
   return (
-    <Card data-testid="report-card" className="space-y-3">
-      <CardTitle className="mb-0">Relatório da semana</CardTitle>
+    <CollapsibleCard
+      data-testid="report-card"
+      title="Relatório da semana"
+      summary={
+        adjustmentPending || goalPending ? "Há uma decisão para você" : "Veja como foi a semana"
+      }
+    >
       <ul className="space-y-1">
         {report.lines.map((line) => (
           <li key={line}>{line}</li>
@@ -92,6 +97,6 @@ export function ReportCard({ report }: { report: ReportCardData }) {
           {error}
         </p>
       )}
-    </Card>
+    </CollapsibleCard>
   );
 }

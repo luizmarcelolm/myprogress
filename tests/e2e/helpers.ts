@@ -1,4 +1,4 @@
-import { devices, expect, type Browser, type Page } from "@playwright/test";
+import { devices, expect, type Browser, type Locator, type Page } from "@playwright/test";
 import { like } from "drizzle-orm";
 import { db } from "@/db";
 import { BASE_URL } from "./config";
@@ -249,3 +249,25 @@ export async function newAdminPage(browser: Browser): Promise<Page> {
 }
 
 export const INVALID_INVITE = "Convite inválido ou expirado. Peça um novo ao administrador.";
+
+/** Opens a collapsible card (the ones with the arrow) if it is closed, and returns it. */
+export async function openCard(card: Locator): Promise<Locator> {
+  const header = card.locator("button[aria-expanded]").first();
+  if ((await header.getAttribute("aria-expanded")) === "false") await header.click();
+  return card;
+}
+
+/** Opens every closed collapsible card inside `scope`. */
+export async function openAllCards(scope: Locator): Promise<void> {
+  const closed = scope.locator('button[aria-expanded="false"]');
+  while ((await closed.count()) > 0) await closed.first().click();
+}
+
+/** On Plano: switches to the "Cardápio" tab. */
+export async function openMenuTab(page: Page): Promise<void> {
+  await page
+    .getByRole("navigation", { name: "Seções do plano" })
+    .getByRole("link", { name: "Cardápio" })
+    .click();
+  await expect(page).toHaveURL(/aba=cardapio/);
+}

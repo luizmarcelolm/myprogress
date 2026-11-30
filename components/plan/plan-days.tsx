@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Card, CardTitle } from "@/components/ui/card";
+import { CollapsibleCard } from "@/components/ui/collapsible-card";
 import { exerciseImage } from "@/lib/training/images";
 
 export type PlanDayItem = {
@@ -15,12 +15,14 @@ export type PlanDayItems = { name: string; exercises: PlanDayItem[] };
 /** The week of training: day -> exercises with photo, sets x repetitions and substitutions. */
 export function PlanDays({ days }: { days: PlanDayItems[] }) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       {days.map((day, index) => (
-        <Card key={`${day.name}-${index}`} data-testid="plan-day">
-          <CardTitle>
-            {index + 1}. {day.name}
-          </CardTitle>
+        <CollapsibleCard
+          key={`${day.name}-${index}`}
+          data-testid="plan-day"
+          title={`${index + 1}. ${day.name}`}
+          summary={`${day.exercises.length} exercícios`}
+        >
           <ul className="space-y-3" aria-label={day.name}>
             {day.exercises.map((e, position) => (
               <li
@@ -50,7 +52,7 @@ export function PlanDays({ days }: { days: PlanDayItems[] }) {
               </li>
             ))}
           </ul>
-        </Card>
+        </CollapsibleCard>
       ))}
     </div>
   );

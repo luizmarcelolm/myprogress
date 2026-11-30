@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { MealEditor } from "@/components/diet/meal-editor";
 import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
+import { CollapsibleCard } from "@/components/ui/collapsible-card";
 import { formatNumber } from "@/lib/format";
 import {
   MEAL_LABELS,
@@ -84,17 +84,26 @@ export function MealCard({
     });
   }
 
+  const kcal = `${formatNumber(totals.kcal, 0)} kcal · ${formatNumber(totals.protein, 0)} g de proteína`;
   return (
-    <Card data-testid={`today-${meal}`} data-status={status}>
-      <div className="mb-2 flex items-start justify-between gap-2">
-        <CardTitle className="mb-0">{MEAL_LABELS[meal]}</CardTitle>
-        {status !== "pending" && (
-          <span className="text-primary" data-testid="meal-status">
+    <CollapsibleCard
+      data-testid={`today-${meal}`}
+      data-status={status}
+      title={MEAL_LABELS[meal]}
+      summary={kcal}
+      open={editing ? true : undefined}
+      action={
+        status === "pending" ? (
+          <Button className="min-h-12 px-4" disabled={!hydrated} onClick={ate}>
+            ✓ Comi
+          </Button>
+        ) : (
+          <span className="shrink-0 font-semibold text-primary" data-testid="meal-status">
             {status === "done" ? "✓ Comi" : "✓ Alterado"}
           </span>
-        )}
-      </div>
-
+        )
+      }
+    >
       {editing ? (
         <div className="space-y-3">
           <MealEditor
@@ -122,14 +131,9 @@ export function MealCard({
               ))}
             </ul>
           )}
-          <p className="mt-2 text-sm text-muted-foreground">
-            {formatNumber(totals.kcal, 0)} kcal · {formatNumber(totals.protein, 0)} g de proteína
-          </p>
-          <div className="mt-3 grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             {status === "pending" ? (
-              <Button disabled={!hydrated} onClick={ate}>
-                ✓ Comi
-              </Button>
+              <span />
             ) : (
               <Button variant="secondary" disabled={!hydrated} onClick={undo}>
                 Desfazer
@@ -142,10 +146,10 @@ export function MealCard({
         </>
       )}
       {error && (
-        <p role="alert" className="mt-2 text-destructive">
+        <p role="alert" className="text-destructive">
           {error}
         </p>
       )}
-    </Card>
+    </CollapsibleCard>
   );
 }

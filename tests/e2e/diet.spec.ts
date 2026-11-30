@@ -4,7 +4,16 @@ import { describeItem, emptyMenu, type Menu } from "@/lib/nutrition/foods";
 import { adjustMenu, describeChange } from "@/lib/nutrition/menu-adjust";
 import { assertItemsValid, getCurrentMenu } from "@/server/menus";
 import { OWNER_MENU, mealLogRows, seedMenu } from "./diet-helpers";
-import { addFoods, freshPage, login, loginAndWait, seedUser, uniqueEmail } from "./helpers";
+import {
+  addFoods,
+  freshPage,
+  login,
+  loginAndWait,
+  openCard,
+  openMenuTab,
+  seedUser,
+  uniqueEmail,
+} from "./helpers";
 
 // What registerSimpleDiet types in, as items by slug (every food at 1 of its default measure).
 const REGISTERED: Menu = {
@@ -91,6 +100,7 @@ test.describe("dieta (Etapa 5)", () => {
     // The person confirms: the suggested menu becomes the menu of the day.
     await page.getByRole("button", { name: "Começar com o cardápio sugerido" }).click();
     await expect(page).toHaveURL(/\/hoje$/);
+    await openCard(page.getByTestId("today-breakfast"));
     const breakfast = page.getByTestId("today-breakfast").getByTestId("meal-items").locator("li");
     await expect(breakfast).toHaveText(expected.menu.breakfast.map((i) => describeItem(i, foods)));
   });
@@ -117,12 +127,16 @@ test.describe("dieta (Etapa 5)", () => {
     await expect(page.getByTestId("today-breakfast")).toHaveAttribute("data-status", "done");
 
     // Undo.
-    await page.getByTestId("today-breakfast").getByRole("button", { name: "Desfazer" }).click();
+    await (
+      await openCard(page.getByTestId("today-breakfast"))
+    )
+      .getByRole("button", { name: "Desfazer" })
+      .click();
     await expect(page.getByTestId("today-breakfast")).toHaveAttribute("data-status", "pending");
     await expect.poll(async () => (await mealLogRows(userId)).length).toBe(0);
 
     // Alterei: swap the chicken for an equivalent protein food, change a portion, save.
-    const lunch = page.getByTestId("today-lunch");
+    const lunch = await openCard(page.getByTestId("today-lunch"));
     await lunch.getByRole("button", { name: "Alterei" }).click();
     // Lunch: rice (swappable), beans (not swappable), chicken (swappable): the second "Trocar" is the chicken.
     await lunch.getByRole("button", { name: "Trocar" }).nth(1).click();
@@ -135,9 +149,9 @@ test.describe("dieta (Etapa 5)", () => {
       .poll(async () => (await mealLogRows(userId)).map((r) => r.status))
       .toEqual(["changed"]);
     await page.reload();
-    await expect(page.getByTestId("today-lunch").getByTestId("meal-items")).toContainText(
-      "patinho grelhado",
-    );
+    await expect(
+      (await openCard(page.getByTestId("today-lunch"))).getByTestId("meal-items"),
+    ).toContainText("patinho grelhado");
   });
 
   test("a busca acha qualquer alimento da TACO, sem acento, e usa porções de 10 g quando não há medida caseira", async ({
@@ -149,7 +163,7 @@ test.describe("dieta (Etapa 5)", () => {
     const page = await freshPage(browser);
     await loginAndWait(page, email);
 
-    const snack = page.getByTestId("today-snack");
+    const snack = await openCard(page.getByTestId("today-snack"));
     await snack.getByRole("button", { name: "Alterei" }).click();
     await snack.getByRole("button", { name: "Adicionar alimento" }).click();
     await page.getByLabel("Buscar alimento").fill("camarao");
@@ -174,6 +188,7 @@ test.describe("dieta (Etapa 5)", () => {
     const page = await freshPage(browser);
     await loginAndWait(page, email);
     await page.getByRole("link", { name: "Plano", exact: true }).click();
+    await openMenuTab(page);
     await expect(page.getByTestId("menu-day-total")).toBeVisible();
     await page.getByRole("link", { name: "Refazer meu cardápio" }).click();
     await expect(page.getByText("Refeição 1 de 4")).toBeVisible();
@@ -184,7 +199,7 @@ test.describe("dieta (Etapa 5)", () => {
     await expect(page).toHaveURL(/\/plano\/ajuste$/);
     await expect(page.getByTestId("menu-changes")).toBeVisible();
     await page.getByRole("button", { name: "Usar cardápio sugerido" }).click();
-    await expect(page).toHaveURL(/\/plano$/);
+    await expect(page).toHaveURL(/\/plano\?aba=cardapio$/);
     await expect(page.getByTestId("menu-day-total")).toBeVisible();
   });
 

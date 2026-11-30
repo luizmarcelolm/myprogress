@@ -13,6 +13,7 @@ import {
   freshPage,
   login,
   loginAndWait,
+  openCard,
   newAdminPage,
   registerSimpleDiet,
   seedUser,
@@ -157,8 +158,9 @@ test.describe("isolamento entre usuários (Etapa 7)", () => {
 
     const pageB = await freshPage(browser);
     await loginAndWait(pageB, b.email);
+    const reportB = await openCard(pageB.getByTestId("report-card"));
     const decide = await captureAction(pageB, () =>
-      pageB.getByTestId("report-card").getByRole("button", { name: "Agora não" }).click(),
+      reportB.getByRole("button", { name: "Agora não" }).click(),
     );
     const reply = await replayAction(pageB, decide, [reportA?.id, "applyAdjustment"]);
     expect(reply.body).toContain("Essa decisão não está mais disponível");

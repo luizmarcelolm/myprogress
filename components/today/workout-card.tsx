@@ -1,34 +1,40 @@
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { CollapsibleCard } from "@/components/ui/collapsible-card";
 import type { TodayWorkout } from "@/server/workouts";
 import { startWorkoutAction } from "@/server/workout-actions";
 
-/** Today's workout and the big "Iniciar treino" button (docs/escopo.md 3.3). */
+/** Today's workout in one line, with "Iniciar treino" always one tap away (docs/escopo.md 3.3). */
 export function WorkoutCard({ workout }: { workout: TodayWorkout }) {
+  const summary = workout.finishedToday ? (
+    <span className="text-primary" data-testid="finished-today">
+      Treino de hoje concluído ✓
+    </span>
+  ) : workout.resume ? (
+    "Você começou este treino e não terminou."
+  ) : (
+    `${workout.exerciseCount} exercícios · ~${workout.minutes} min`
+  );
   return (
-    <Card data-testid="workout-card" className="space-y-3">
-      {workout.finishedToday && (
-        <p className="text-primary" data-testid="finished-today">
-          Treino de hoje concluído ✓
-        </p>
-      )}
-      <div>
-        {workout.finishedToday && <p className="text-muted-foreground">Próximo treino</p>}
-        <p className="text-2xl font-bold" data-testid="workout-title">
-          {workout.dayName}
-        </p>
-        <p className="text-muted-foreground">
-          {workout.exerciseCount} exercícios · ~{workout.minutes} min
-        </p>
-        {workout.resume && (
-          <p className="text-muted-foreground">Você começou este treino e não terminou.</p>
-        )}
-      </div>
-      <form action={startWorkoutAction}>
-        <Button size="full" className="min-h-16 text-xl" type="submit">
-          {workout.resume ? "Continuar treino" : "Iniciar treino"}
-        </Button>
-      </form>
-    </Card>
+    <CollapsibleCard
+      data-testid="workout-card"
+      title={
+        <>
+          {workout.finishedToday && <span className="font-normal">Próximo: </span>}
+          <span data-testid="workout-title">{workout.dayName}</span>
+        </>
+      }
+      summary={summary}
+      action={
+        <form action={startWorkoutAction}>
+          <Button type="submit" className="min-h-12">
+            {workout.resume ? "Continuar treino" : "Iniciar treino"}
+          </Button>
+        </form>
+      }
+    >
+      <p>
+        {workout.exerciseCount} exercícios · ~{workout.minutes} min
+      </p>
+    </CollapsibleCard>
   );
 }

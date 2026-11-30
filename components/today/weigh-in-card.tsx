@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { parseDecimal } from "@/lib/profile/decimal";
@@ -48,48 +48,48 @@ export function WeighInCard({ needWeight, needWaist }: Props) {
   }
 
   return (
-    <Card data-testid="weigh-in-card" className="space-y-3">
-      <CardTitle className="mb-0">{needWeight ? "Peso de hoje" : "Cintura da semana"}</CardTitle>
-      {needWeight && (
-        <div>
-          <Label htmlFor="weight-today">Peso (kg)</Label>
-          <Input
-            id="weight-today"
-            inputMode="decimal"
-            placeholder="65,4"
-            autoComplete="off"
-            value={weight}
-            onChange={(e) => setWeight(e.target.value)}
-          />
-          <p className="mt-1 text-sm text-muted-foreground">
-            De manhã, depois do banheiro e antes de comer.
-          </p>
-        </div>
-      )}
-      {needWaist && (
-        <div>
-          <Label htmlFor="waist-today">Cintura (cm)</Label>
-          <Input
-            id="waist-today"
-            inputMode="decimal"
-            placeholder="90"
-            autoComplete="off"
-            value={waist}
-            onChange={(e) => setWaist(e.target.value)}
-          />
-          <p className="mt-1 text-sm text-muted-foreground">
-            Na altura do umbigo, no fim de uma expiração normal, com a mesma fita.
-          </p>
-        </div>
-      )}
+    <Card data-testid="weigh-in-card" className="space-y-2 p-4">
+      <div className="flex items-end gap-2">
+        {needWeight && (
+          <div className="min-w-0 flex-1">
+            <Label htmlFor="weight-today">Peso (kg)</Label>
+            <Input
+              id="weight-today"
+              inputMode="decimal"
+              placeholder="65,4"
+              autoComplete="off"
+              value={weight}
+              onChange={(e) => setWeight(e.target.value)}
+            />
+          </div>
+        )}
+        {needWaist && (
+          <div className="min-w-0 flex-1">
+            <Label htmlFor="waist-today">Cintura (cm)</Label>
+            <Input
+              id="waist-today"
+              inputMode="decimal"
+              placeholder="90"
+              autoComplete="off"
+              value={waist}
+              onChange={(e) => setWaist(e.target.value)}
+            />
+          </div>
+        )}
+        <Button disabled={!hydrated} onClick={save}>
+          Salvar
+        </Button>
+      </div>
+      <p className="text-sm text-muted-foreground">
+        {needWeight
+          ? "Peso de hoje: de manhã, depois do banheiro e antes de comer."
+          : "Cintura da semana: na altura do umbigo, no fim de uma expiração normal, com a mesma fita."}
+      </p>
       {error && (
         <p role="alert" className="text-destructive">
           {error}
         </p>
       )}
-      <Button size="full" disabled={!hydrated} onClick={save}>
-        Salvar
-      </Button>
     </Card>
   );
 }

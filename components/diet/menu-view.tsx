@@ -1,4 +1,5 @@
-import { Card, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
+import { CollapsibleCard } from "@/components/ui/collapsible-card";
 import { formatNumber } from "@/lib/format";
 import {
   MEALS,
@@ -22,12 +23,16 @@ export function MenuView({
 }) {
   const day = dayTotals(menu, foods);
   return (
-    <div className="space-y-3" data-testid="menu-view">
+    <div className="space-y-2" data-testid="menu-view">
       {MEALS.map((meal) => {
         const t = sumTotals(menu[meal], foods);
         return (
-          <Card key={meal} data-testid={`menu-${meal}`}>
-            <CardTitle>{MEAL_LABELS[meal]}</CardTitle>
+          <CollapsibleCard
+            key={meal}
+            data-testid={`menu-${meal}`}
+            title={MEAL_LABELS[meal]}
+            summary={`${formatNumber(t.kcal, 0)} kcal · ${formatNumber(t.protein, 0)} g de proteína`}
+          >
             {menu[meal].length === 0 ? (
               <p className="text-muted-foreground">Sem alimentos.</p>
             ) : (
@@ -37,10 +42,7 @@ export function MenuView({
                 ))}
               </ul>
             )}
-            <p className="mt-2 text-sm text-muted-foreground">
-              {formatNumber(t.kcal, 0)} kcal · {formatNumber(t.protein, 0)} g de proteína
-            </p>
-          </Card>
+          </CollapsibleCard>
         );
       })}
       <Card>

@@ -4,6 +4,7 @@ import { PlanDays } from "@/components/plan/plan-days";
 import { TargetSummary } from "@/components/profile/target-summary";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { TabLinks } from "@/components/ui/tab-links";
 import { PROPOSED_SPLITS } from "@/lib/training/templates";
 import type { Split } from "@/lib/training/types";
 import { loadFoods } from "@/server/foods";
@@ -27,7 +28,13 @@ function minutesNote(minutes: number): string | null {
   return null;
 }
 
-export default async function PlanPage() {
+export default async function PlanPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ aba?: string }>;
+}) {
+  const { aba } = await searchParams;
+  const showMenu = aba === "cardapio";
   const user = await requireUser();
   const [profile, plan, current, targets] = await Promise.all([
     getProfileInput(user.id),
@@ -46,44 +53,57 @@ export default async function PlanPage() {
       {profile && targets && (
         <TargetSummary goal={profile.goal} kcal={targets.kcal} proteinG={targets.proteinG} />
       )}
-      {note && <p className="text-muted-foreground">{note}</p>}
-      {plan ? (
+      <TabLinks
+        label="Seções do plano"
+        tabs={[
+          { href: "/plano", label: "Exercícios", active: !showMenu },
+          { href: "/plano?aba=cardapio", label: "Cardápio", active: showMenu },
+        ]}
+      />
+      {showMenu ? (
         <>
-          {PROPOSED_SPLITS.includes(plan.split as Split) && (
-            <Card>
+          {!current && (
+            <Card className="space-y-3" data-testid="no-menu">
               <p>
-                Este plano de {plan.days.length} dias é uma proposta montada a partir do modelo de 5
-                dias. Peça para revisar com quem acompanha seu treino.
+                Você ainda não registrou sua dieta. Registre o que você come hoje e o app sugere os
+                ajustes.
               </p>
+              <Button asChild size="full">
+                <Link href="/plano/cardapio">Registrar minhas refeições</Link>
+              </Button>
             </Card>
           )}
-          <PlanDays days={plan.days} />
+          {current && targets && (
+            <>
+              <MenuView
+                menu={current.menu}
+                foods={new Map(foods.map((f) => [f.id, f]))}
+                targets={{ kcal: targets.kcal, proteinG: targets.proteinG }}
+              />
+              <Button asChild variant="secondary" size="full">
+                <Link href="/plano/cardapio">Refazer meu cardápio</Link>
+              </Button>
+            </>
+          )}
         </>
       ) : (
-        <p className="text-muted-foreground">Seu plano ainda não foi montado.</p>
-      )}
-      {!current && (
-        <Card className="space-y-3" data-testid="no-menu">
-          <p>
-            Você ainda não registrou sua dieta. Registre o que você come hoje e o app sugere os
-            ajustes.
-          </p>
-          <Button asChild size="full">
-            <Link href="/plano/cardapio">Registrar minhas refeições</Link>
-          </Button>
-        </Card>
-      )}
-      {current && targets && (
         <>
-          <h2 className="text-2xl font-bold">Cardápio</h2>
-          <MenuView
-            menu={current.menu}
-            foods={new Map(foods.map((f) => [f.id, f]))}
-            targets={{ kcal: targets.kcal, proteinG: targets.proteinG }}
-          />
-          <Button asChild variant="secondary" size="full">
-            <Link href="/plano/cardapio">Refazer meu cardápio</Link>
-          </Button>
+          {note && <p className="text-muted-foreground">{note}</p>}
+          {plan ? (
+            <>
+              {PROPOSED_SPLITS.includes(plan.split as Split) && (
+                <Card>
+                  <p>
+                    Este plano de {plan.days.length} dias é uma proposta montada a partir do modelo
+                    de 5 dias. Peça para revisar com quem acompanha seu treino.
+                  </p>
+                </Card>
+              )}
+              <PlanDays days={plan.days} />
+            </>
+          ) : (
+            <p className="text-muted-foreground">Seu plano ainda não foi montado.</p>
+          )}
         </>
       )}
     </div>
