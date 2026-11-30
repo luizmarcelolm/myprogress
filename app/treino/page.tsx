@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { LeaveGuard } from "@/components/system/leave-guard";
 import { WorkoutMode } from "@/components/workout/workout-mode";
 import { getSetupState } from "@/server/profile";
 import { requireUser } from "@/server/session";
@@ -11,5 +12,13 @@ export default async function WorkoutPage() {
   if ((await getSetupState(user.id)) !== "done") redirect("/configuracao");
   const data = await getWorkoutScreen(user.id);
   if (!data) redirect("/hoje");
-  return <WorkoutMode data={data} />;
+  return (
+    <>
+      <LeaveGuard
+        title="Sair do treino?"
+        message="As séries que você já fez ficam salvas. Você pode continuar depois."
+      />
+      <WorkoutMode data={data} />
+    </>
+  );
 }

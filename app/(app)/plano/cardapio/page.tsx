@@ -1,3 +1,4 @@
+import { LeaveGuard } from "@/components/system/leave-guard";
 import { DietSetup } from "@/components/diet/diet-setup";
 import { MEALS } from "@/lib/nutrition/foods";
 import { loadCommonFoods, loadFoods } from "@/server/foods";
@@ -14,11 +15,17 @@ export default async function RedoMenuPage() {
     ? await loadFoods(MEALS.flatMap((m) => current.menu[m].map((i) => i.foodId)))
     : [];
   return (
-    <DietSetup
-      mode="redo"
-      commonFoods={commonFoods}
-      initialFoods={used}
-      initialMenu={current?.menu}
-    />
+    <>
+      <LeaveGuard
+        title="Sair sem salvar?"
+        message="O cardápio que você está registrando ainda não foi salvo."
+      />
+      <DietSetup
+        mode="redo"
+        commonFoods={commonFoods}
+        initialFoods={used}
+        initialMenu={current?.menu}
+      />
+    </>
   );
 }

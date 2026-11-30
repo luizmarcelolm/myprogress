@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LeaveGuard } from "@/components/system/leave-guard";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ReportCard } from "@/components/today/report-card";
@@ -41,6 +42,11 @@ export default async function TodayPage() {
   ]);
   return (
     <div className="space-y-2">
+      <LeaveGuard
+        title="Fechar o My Progress?"
+        message="Você vai sair do app. O que já foi salvo continua aqui."
+        leaveLabel="Fechar o app"
+      />
       <h1 className="text-2xl font-bold" data-testid="today-header">
         {headerDate()}
       </h1>

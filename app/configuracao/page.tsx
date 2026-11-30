@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { LeaveGuard } from "@/components/system/leave-guard";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { DietSetup } from "@/components/diet/diet-setup";
 import { SetupWizard } from "@/components/profile/setup-wizard";
@@ -51,6 +52,10 @@ export default async function SetupPage() {
   const user = await requireUser();
   return (
     <main className="mx-auto max-w-md space-y-8 p-5 pb-12">
+      <LeaveGuard
+        title="Sair da configuração?"
+        message="O que você preencheu nesta etapa ainda não foi salvo."
+      />
       <SetupStep userId={user.id} />
       <LogoutButton />
     </main>
