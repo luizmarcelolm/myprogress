@@ -136,3 +136,12 @@ export async function latestCardio(userId: string): Promise<string | null | unde
     .limit(1);
   return row?.cardio;
 }
+
+/** Every workout of the person, oldest first. */
+export async function sessionsOf(userId: string) {
+  return db
+    .select({ planDayId: workoutSession.planDayId, finishedAt: workoutSession.finishedAt })
+    .from(workoutSession)
+    .where(eq(workoutSession.userId, userId))
+    .orderBy(asc(workoutSession.startedAt));
+}

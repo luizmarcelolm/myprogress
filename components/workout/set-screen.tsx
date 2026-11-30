@@ -25,6 +25,8 @@ type Props = {
   /** Size of one load step; 0 for body weight. */
   step: number;
   canSwap: boolean;
+  /** Present only when there is another exercise to go to (the machine may be in use). */
+  onSkip?: () => void;
   onDone: (result: SetResult) => void;
   onInfo: () => void;
   onSwap: () => void;
@@ -33,7 +35,10 @@ type Props = {
 const EFFORTS: Effort[] = ["easy", "on_point", "hard"];
 const round = (n: number) => Math.round(n * 100) / 100;
 
-/** One set: load and repetitions already filled in, effort, and a big "Feito". */
+/**
+ * One set, built to fit a phone screen without scrolling: the name, "Série 1 de 3" with the
+ * repetition range in big type, load and repetitions already filled in, effort, "Pular" and "Feito".
+ */
 export function SetScreen(props: Props) {
   const { exercise, setNumber, totalSets, repMin, repMax, suggestion, step } = props;
   const bodyweight = step === 0;
@@ -42,6 +47,8 @@ export function SetScreen(props: Props) {
   );
   const [reps, setReps] = useState(suggestion.reps);
   const [effort, setEffort] = useState<Effort>("on_point");
+  const [hintOpen, setHintOpen] = useState(false);
+  const firstTime = suggestion.calibrating && suggestion.weightKg === null;
 
   const weight = bodyweight ? 0 : parseDecimal(weightText);
   const weightOk = !Number.isNaN(weight);
@@ -51,22 +58,24 @@ export function SetScreen(props: Props) {
   };
 
   return (
-    <div className="space-y-4">
-      <ExercisePhoto slug={exercise.slug} alt={exercise.namePt} priority />
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold" data-testid="exercise-name">
-            {exercise.namePt}
-          </h1>
-          <p className="text-xl" data-testid="set-label">
-            Série {setNumber} de {totalSets}
-          </p>
-          <p className="text-muted-foreground">
-            {repMin}–{repMax} repetições
-          </p>
-        </div>
+    <div className="space-y-2">
+      <ExercisePhoto
+        slug={exercise.slug}
+        alt={exercise.namePt}
+        priority
+        className="mx-auto h-32 w-auto max-w-full object-contain"
+      />
+      <div className="flex items-start justify-between gap-2">
+        <h1 className="text-2xl font-bold leading-tight" data-testid="exercise-name">
+          {exercise.namePt}
+        </h1>
         <div className="flex shrink-0 gap-2">
-          <Button variant="secondary" aria-label="Instruções" onClick={props.onInfo}>
+          <Button
+            variant="secondary"
+            aria-label="Instruções"
+            className="min-w-12 px-0"
+            onClick={props.onInfo}
+          >
             ⓘ
           </Button>
           {props.canSwap && (
@@ -77,8 +86,32 @@ export function SetScreen(props: Props) {
         </div>
       </div>
 
-      {suggestion.calibrating && suggestion.weightKg === null && (
-        <p className="text-muted-foreground" data-testid="calibration-hint">
+      <div className="flex flex-wrap items-center gap-x-3">
+        <p className="text-4xl font-extrabold leading-tight" data-testid="set-label">
+          Série {setNumber} de {totalSets}
+        </p>
+        <p className="text-xl font-semibold text-primary">
+          ({repMin}–{repMax} repetições)
+        </p>
+        {firstTime && (
+          <button
+            type="button"
+            aria-label="Primeiro treino deste exercício"
+            aria-expanded={hintOpen}
+            onClick={() => setHintOpen((open) => !open)}
+            className="flex size-12 items-center justify-center"
+          >
+            <span className="flex size-8 items-center justify-center rounded-full bg-warning text-lg font-extrabold text-warning-foreground">
+              !
+            </span>
+          </button>
+        )}
+      </div>
+      {firstTime && hintOpen && (
+        <p
+          className="rounded-xl border border-warning/60 p-3 text-muted-foreground"
+          data-testid="calibration-hint"
+        >
           Primeiro treino deste exercício: escolha uma carga que dê para fazer {repMax} repetições
           com folga.
         </p>
@@ -88,7 +121,7 @@ export function SetScreen(props: Props) {
         <p className="text-xl font-semibold">Peso do corpo</p>
       ) : (
         <div>
-          <label htmlFor="weight" className="mb-1 block text-base font-medium">
+          <label htmlFor="weight" className="block text-base font-medium">
             {exercise.equipment === "dumbbell" ? "Carga por halter (kg)" : "Carga (kg)"}
           </label>
           <div className="flex items-center gap-3">
@@ -126,7 +159,7 @@ export function SetScreen(props: Props) {
             <ChoiceButton
               key={e}
               selected={effort === e}
-              className="text-center"
+              className="min-h-12 px-1 py-1 text-center text-base"
               onClick={() => setEffort(e)}
             >
               {EFFORT_LABELS[e]}
@@ -135,14 +168,21 @@ export function SetScreen(props: Props) {
         </div>
       </fieldset>
 
-      <Button
-        size="full"
-        className="min-h-16 text-2xl"
-        disabled={!weightOk}
-        onClick={() => props.onDone({ weightKg: weight, reps, effort })}
-      >
-        Feito
-      </Button>
+      <div className={props.onSkip ? "grid grid-cols-[1fr_2fr] gap-3" : ""}>
+        {props.onSkip && (
+          <Button variant="secondary" className="min-h-16" onClick={props.onSkip}>
+            Pular
+          </Button>
+        )}
+        <Button
+          size="full"
+          className="min-h-16 text-2xl"
+          disabled={!weightOk}
+          onClick={() => props.onDone({ weightKg: weight, reps, effort })}
+        >
+          Feito
+        </Button>
+      </div>
     </div>
   );
 }

@@ -11,6 +11,8 @@ import {
   currentSlotIndex,
   exerciseForSlot,
   mergeLogged,
+  orderSlots,
+  pendingCount,
   slotProgress,
 } from "@/lib/training/workout-state";
 import type { LoggedSet, WorkoutScreenData } from "@/lib/training/workout-types";
@@ -20,6 +22,7 @@ import { PlatePrompt } from "./plate-prompt";
 import { RestScreen } from "./rest-screen";
 import { SetScreen, type SetResult } from "./set-screen";
 import { SummaryScreen, type LoadIncrease } from "./summary-screen";
+import { useSkippedSlots } from "./use-skipped-slots";
 import { useWakeLock } from "./use-wake-lock";
 import { useWorkoutSync } from "./use-workout-sync";
 
@@ -43,6 +46,7 @@ export function WorkoutMode({ data }: { data: WorkoutScreenData }) {
   const router = useRouter();
   const hydrated = useHydrated();
   const { queue, enqueue } = useWorkoutSync(data.sessionId);
+  const { skipped, skip, clear: clearSkipped } = useSkippedSlots(data.sessionId);
   useWakeLock(true);
 
   const [local, setLocal] = useState<LoggedSet[]>([]);
@@ -57,9 +61,12 @@ export function WorkoutMode({ data }: { data: WorkoutScreenData }) {
 
   const queuedSets = queue.flatMap((op) => (op.kind === "set" ? [toLogged(op.payload)] : []));
   const logged = mergeLogged(data.logged, queuedSets, local);
-  const index = currentSlotIndex(data.slots, logged);
-  const total = data.slots.length;
-  const completed = index === -1 ? total : index;
+  // Skipped exercises ("Pular") wait at the end of the list.
+  const slots = orderSlots(data.slots, skipped);
+  const index = currentSlotIndex(slots, logged);
+  const total = slots.length;
+  const remaining = pendingCount(slots, logged);
+  const completed = total - remaining;
 
   useEffect(() => {
     if (concluded && queue.length === 0) {
@@ -68,7 +75,7 @@ export function WorkoutMode({ data }: { data: WorkoutScreenData }) {
     }
   }, [concluded, queue.length, router]);
 
-  const slot = index === -1 ? null : data.slots[index];
+  const slot = index === -1 ? null : slots[index];
   const exerciseId = slot ? exerciseForSlot(slot, logged, choice[slot.planExerciseId]) : null;
   const exercise = exerciseId ? data.exercises[exerciseId] : undefined;
 
@@ -88,7 +95,7 @@ export function WorkoutMode({ data }: { data: WorkoutScreenData }) {
     setPanel(null);
 
     const slotFinished = done + 1 >= slot.sets;
-    const nextSlot = data.slots[index + 1];
+    const nextSlot = slots.slice(index + 1).find((s) => !slotProgress(s, logged).complete);
     if (slotFinished && !nextSlot) return setEndedMs(nowMs()); // last set of the workout: no rest
     const upcoming =
       slotFinished && nextSlot ? data.exercises[nextSlot.optionIds[0] as string] : undefined;
@@ -99,12 +106,19 @@ export function WorkoutMode({ data }: { data: WorkoutScreenData }) {
     });
   }
 
+  function skipCurrent() {
+    if (!slot) return;
+    skip(slot.planExerciseId);
+    setPanel(null);
+  }
+
   function conclude() {
     const finishedAt = new Date(endedMs ?? startedMs).toISOString();
     enqueue({
       kind: "finish",
       payload: { sessionId: data.sessionId, finishedAt, ...(cardio ? { cardio } : {}) },
     });
+    clearSkipped();
     setConcluded(true);
   }
 
@@ -203,6 +217,7 @@ export function WorkoutMode({ data }: { data: WorkoutScreenData }) {
           })}
           step={step}
           canSwap={slot.optionIds.length > 1}
+          onSkip={remaining > 1 ? skipCurrent : undefined}
           onDone={onSetDone}
           onInfo={() => setPanel("info")}
           onSwap={() => setPanel("swap")}
@@ -212,7 +227,7 @@ export function WorkoutMode({ data }: { data: WorkoutScreenData }) {
   }
 
   return (
-    <main className="mx-auto max-w-md space-y-4 p-4 pb-28">
+    <main className="mx-auto max-w-md space-y-2 p-4 pb-20">
       <header className="flex items-center justify-between">
         <p className="text-muted-foreground" data-testid="day-name">
           {data.dayName}

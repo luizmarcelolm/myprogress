@@ -1,4 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
+import { todayInSaoPaulo } from "@/lib/profile/age";
+import { weekStartOf } from "@/lib/progress/week";
+import { loadWeeks } from "@/server/weekly-data";
 import { finishWorkout, logSet } from "@/server/workouts";
 import { freshPage, loginAndWait, phoneContext, seedUser, uniqueEmail } from "./helpers";
 import {
@@ -10,6 +13,7 @@ import {
   runWorkout,
   seedFinishedWorkout,
   seedPlateWeight,
+  sessionsOf,
   weightInput,
 } from "./workout-helpers";
 
@@ -57,7 +61,12 @@ test.describe("modo treino guiado (Etapa 4)", () => {
     await expect(page.getByTestId("exercise-name")).toHaveText("Supino com halteres");
     await expect(page.getByTestId("set-label")).toHaveText("Série 1 de 3");
     await expect(page.getByText("8–12 repetições")).toBeVisible();
+    // The first-time note is behind the "!" button, not in the middle of the screen.
+    await expect(page.getByTestId("calibration-hint")).toHaveCount(0);
+    await page.getByRole("button", { name: "Primeiro treino deste exercício" }).click();
     await expect(page.getByTestId("calibration-hint")).toBeVisible();
+    await page.getByRole("button", { name: "Primeiro treino deste exercício" }).click();
+    await expect(page.getByTestId("calibration-hint")).toHaveCount(0);
     await expect(page.getByTestId("progress-text")).toHaveText("0 de 6 exercícios");
 
     // Set 1 with a typed load; the reps start at the top of the range.
@@ -76,9 +85,113 @@ test.describe("modo treino guiado (Etapa 4)", () => {
     await expect(page.getByText("Nenhuma desta vez")).toBeVisible();
     await page.getByRole("button", { name: "Concluir" }).click();
 
+    // Done today: green "Treino feito", the next workout is only mentioned, and "Refazer" replaces "Iniciar treino".
     await expect(page).toHaveURL(/\/hoje$/);
+    const card = page.getByTestId("workout-card");
+    await expect(card).toHaveAttribute("data-status", "done");
+    await expect(page.getByTestId("finished-today")).toHaveText("✓ Treino feito");
+    await expect(page.getByTestId("workout-title")).toHaveText("Superior");
+    await expect(card).toContainText("Próximo: Inferior");
+    await expect(page.getByRole("button", { name: "Refazer" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Iniciar treino" })).toHaveCount(0);
+  });
+
+  test("Refazer abre o mesmo treino de novo: a sequência não anda e a adesão conta 1 treino por dia", async ({
+    browser,
+  }) => {
+    const email = uniqueEmail("redo");
+    const userId = await seedUser(email);
+    await seedPlateWeight(userId, 5);
+    const page = await freshPage(browser);
+    await loginAndWait(page, email);
+    await expect(page.getByTestId("workout-card")).toHaveAttribute("data-status", "pending");
+    await expect(page.getByTestId("workout-pending")).toHaveText("Pendente");
+    await page.getByRole("button", { name: "Iniciar treino" }).click();
+    await runWorkout(page);
+    await page.getByRole("button", { name: "Concluir" }).click();
     await expect(page.getByTestId("finished-today")).toBeVisible();
-    await expect(page.getByTestId("workout-title")).toHaveText("Inferior");
+
+    await page.getByRole("button", { name: "Refazer" }).click();
+    await expect(page).toHaveURL(/\/treino$/);
+    await expect(page.getByTestId("day-name")).toHaveText("Superior");
+    await expect(page.getByTestId("exercise-name")).toHaveText("Supino com halteres");
+    await runWorkout(page);
+    await page.getByRole("button", { name: "Concluir" }).click();
+
+    await expect(page).toHaveURL(/\/hoje$/);
+    await expect(page.getByTestId("workout-title")).toHaveText("Superior");
+    await expect(page.getByTestId("workout-card")).toContainText("Próximo: Inferior");
+    const sessions = await sessionsOf(userId);
+    expect(sessions).toHaveLength(2);
+    expect(sessions[0]?.planDayId).toBe(sessions[1]?.planDayId);
+    expect(sessions.every((s) => s.finishedAt)).toBe(true);
+    const week = await loadWeeks(userId, weekStartOf(todayInSaoPaulo()));
+    expect(week.counts.workoutsDone).toBe(1); // two sessions on the same day count once
+  });
+
+  test("Pular vai para o próximo exercício; o pulado volta no fim da lista, com as séries já feitas", async ({
+    browser,
+  }) => {
+    const email = uniqueEmail("skip");
+    const userId = await seedUser(email);
+    await seedPlateWeight(userId, 5);
+    const page = await freshPage(browser);
+    await loginAndWait(page, email);
+    await page.getByRole("button", { name: "Iniciar treino" }).click();
+
+    await expect(page.getByTestId("exercise-name")).toHaveText("Supino com halteres");
+    await weightInput(page).fill("20");
+    await doneAndSkipRest(page);
+    await expect(page.getByTestId("set-label")).toHaveText("Série 2 de 3");
+    await page.getByRole("button", { name: "Pular", exact: true }).click();
+    await expect(page.getByTestId("exercise-name")).toHaveText("Remada sentada na máquina");
+    await expect(page.getByTestId("progress-text")).toHaveText("0 de 6 exercícios");
+
+    // Leaving and coming back keeps the order: the skipped one does not jump to the front again.
+    await page.getByRole("link", { name: "Sair do treino" }).click();
+    await page.getByRole("button", { name: "Continuar treino" }).click();
+    await expect(page.getByTestId("exercise-name")).toHaveText("Remada sentada na máquina");
+
+    await runUntil(page, "Supino com halteres");
+    await expect(page.getByTestId("set-label")).toHaveText("Série 2 de 3"); // the set done before is kept
+    await expect(page.getByTestId("progress-text")).toHaveText("5 de 6 exercícios");
+    // Nothing else to go to: no "Pular".
+    await expect(page.getByRole("button", { name: "Pular", exact: true })).toHaveCount(0);
+    await runWorkout(page);
+    await expect(page.getByTestId("summary-sets")).toHaveText("16");
+  });
+
+  test("a tela da série cabe no celular sem rolar, com Pular e Feito à vista", async ({
+    browser,
+  }) => {
+    const email = uniqueEmail("fit");
+    const userId = await seedUser(email);
+    await seedPlateWeight(userId, 5);
+    const page = await freshPage(browser);
+    await page.setViewportSize({ width: 360, height: 740 });
+    await loginAndWait(page, email);
+    await page.getByRole("button", { name: "Iniciar treino" }).click();
+    await expect(page.getByTestId("set-label")).toBeVisible();
+    await expect(page.getByTestId("exercise-name")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByTestId("set-label")).toBeInViewport({ ratio: 1 });
+    await expect(feito(page)).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: "Pular", exact: true })).toBeInViewport({
+      ratio: 1,
+    });
+    // The last buttons end above the fixed progress bar, and the page itself does not scroll.
+    const layout = await page.evaluate(() => {
+      const feito = [...document.querySelectorAll("button")].find(
+        (b) => b.textContent?.trim() === "Feito",
+      );
+      const bar = document.querySelector('[role="progressbar"]')?.parentElement;
+      return {
+        feitoBottom: feito?.getBoundingClientRect().bottom ?? Infinity,
+        barTop: bar?.getBoundingClientRect().top ?? 0,
+        scrollOverflow: document.documentElement.scrollHeight - window.innerHeight,
+      };
+    });
+    expect(layout.feitoBottom).toBeLessThanOrEqual(layout.barTop);
+    expect(layout.scrollOverflow).toBeLessThanOrEqual(0);
   });
 
   test("calibração: 'Fácil' sobe a carga da série seguinte em um degrau; o treino não terminado continua", async ({

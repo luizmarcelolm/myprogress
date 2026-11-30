@@ -1,0 +1,153 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { MeasurementHistory } from "@/components/progress/measurement-history";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { SectionCard } from "@/components/ui/section-card";
+import { formatNumber } from "@/lib/format";
+import { parseDecimal } from "@/lib/profile/decimal";
+import { useHydrated } from "@/lib/use-hydrated";
+import { saveMeasurementAction } from "@/server/progress-actions";
+import type { MeasurementRow } from "@/server/weigh-in";
+
+type Props = {
+  rows: MeasurementRow[];
+  today: string;
+  needWeight: boolean;
+  needWaist: boolean;
+};
+
+function Status({ label, pending, testId }: { label: string; pending: boolean; testId: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <span>{label}</span>
+      <span
+        data-testid={testId}
+        className={`rounded-full px-3 py-1 text-sm font-semibold ${
+          pending ? "bg-warning text-warning-foreground" : "bg-primary text-primary-foreground"
+        }`}
+      >
+        {pending ? "Pendente" : "✓ Registrado"}
+      </span>
+    </div>
+  );
+}
+
+/**
+ * Medidas: the one place to register or fix the weight and the waist of any day. Weight every
+ * morning, waist once a week on Monday morning (docs/escopo.md 6.1); height is only changed in Editar dados.
+ */
+export function MeasurementsSection({ rows, today, needWeight, needWaist }: Props) {
+  const router = useRouter();
+  const hydrated = useHydrated();
+  const [date, setDate] = useState(today);
+  const [weight, setWeight] = useState("");
+  const [waist, setWaist] = useState("");
+  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  function fillFrom(row: MeasurementRow | undefined, day: string) {
+    setDate(day);
+    setWeight(row ? formatNumber(row.weightKg, 2) : "");
+    setWaist(row?.waistCm != null ? formatNumber(row.waistCm, 1) : "");
+    setMessage(null);
+  }
+
+  function save() {
+    const weightKg = weight.trim() === "" ? undefined : parseDecimal(weight);
+    const waistCm = waist.trim() === "" ? undefined : parseDecimal(waist);
+    if (Number.isNaN(weightKg)) return setMessage({ text: "Informe o peso em kg.", error: true });
+    if (Number.isNaN(waistCm)) return setMessage({ text: "Informe a cintura em cm.", error: true });
+    setMessage(null);
+    startTransition(async () => {
+      const result = await saveMeasurementAction({
+        date,
+        ...(weightKg !== undefined ? { weightKg } : {}),
+        ...(waistCm !== undefined ? { waistCm } : {}),
+      });
+      if ("error" in result) return setMessage({ text: result.error, error: true });
+      setMessage({ text: "Medidas salvas.", error: false });
+      router.refresh();
+    });
+  }
+
+  return (
+    <SectionCard
+      data-testid="measurements-section"
+      title="Medidas"
+      summary="Peso todo dia · cintura toda segunda-feira"
+    >
+      <Status label="Peso de hoje" pending={needWeight} testId="status-weight" />
+      <Status label="Cintura da semana" pending={needWaist} testId="status-waist" />
+
+      <div className="space-y-3 rounded-xl border p-3">
+        <div>
+          <Label htmlFor="measure-date">Dia</Label>
+          <Input
+            id="measure-date"
+            type="date"
+            max={today}
+            value={date}
+            onChange={(e) => {
+              const day = e.target.value;
+              fillFrom(
+                rows.find((r) => r.date === day),
+                day,
+              );
+            }}
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <Label htmlFor="measure-weight">Peso (kg)</Label>
+            <Input
+              id="measure-weight"
+              inputMode="decimal"
+              placeholder="65,4"
+              autoComplete="off"
+              value={weight}
+              onChange={(e) => setWeight(e.target.value)}
+            />
+          </div>
+          <div>
+            <Label htmlFor="measure-waist">Cintura (cm)</Label>
+            <Input
+              id="measure-waist"
+              inputMode="decimal"
+              placeholder="90"
+              autoComplete="off"
+              value={waist}
+              onChange={(e) => setWaist(e.target.value)}
+            />
+          </div>
+        </div>
+        <Button size="full" disabled={!hydrated || pending} onClick={save}>
+          Salvar medidas
+        </Button>
+        {message && (
+          <p
+            role={message.error ? "alert" : "status"}
+            className={message.error ? "text-destructive" : "text-primary"}
+          >
+            {message.text}
+          </p>
+        )}
+      </div>
+
+      <MeasurementHistory rows={rows} selected={date} onPick={(row) => fillFrom(row, row.date)} />
+
+      <p className="text-sm text-muted-foreground">
+        Peso: de manhã, depois do banheiro e antes de comer. Cintura: na segunda-feira de manhã, na
+        altura do umbigo, no fim de uma expiração normal, com a mesma fita. Altura não precisa ser
+        medida de novo.
+      </p>
+      <Button asChild size="full" variant="secondary">
+        <Link href="/perfil/dados">Mudar a altura (Editar dados)</Link>
+      </Button>
+    </SectionCard>
+  );
+}

@@ -31,3 +31,30 @@ export function nextWorkout(
   const next = ordered[(index + 1) % ordered.length] ?? first;
   return { dayId: next.id, resume: false };
 }
+
+export type HistorySession = SessionRef & {
+  /** Position of the session's day inside the plan it was done in (1 = first day). */
+  dayOrder: number;
+  /** Split of the plan it was done in. */
+  split: string;
+};
+
+/**
+ * The plan is rebuilt when the equipment or the profile changes, and its days get new ids. A
+ * finished workout done in an older plan with the same split counts as the same day of the
+ * current plan (same position), so the sequence goes on instead of going back to the first day.
+ * Unfinished workouts are left alone: they belong to the exercises they were started with.
+ */
+export function sessionsForPlan(
+  days: readonly PlanDayRef[],
+  split: string,
+  sessions: readonly HistorySession[],
+): SessionRef[] {
+  const byOrder = new Map(days.map((day) => [day.order, day.id]));
+  return sessions.map(({ planDayId, startedAt, finishedAt, dayOrder, split: sessionSplit }) => ({
+    planDayId:
+      finishedAt && sessionSplit === split ? (byOrder.get(dayOrder) ?? planDayId) : planDayId,
+    startedAt,
+    finishedAt,
+  }));
+}

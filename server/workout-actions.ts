@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { finishWorkoutSchema, logSetSchema, plateWeightSchema } from "@/lib/schemas/workout";
 import { getSessionUser } from "@/server/session";
-import { finishWorkout, logSet, savePlateWeight, startWorkout } from "@/server/workouts";
+import { redoWorkout, startWorkout } from "@/server/today-workout";
+import { finishWorkout, logSet, savePlateWeight } from "@/server/workouts";
 
 export type WorkoutResult = { ok: true } | { error: string };
 
@@ -12,6 +13,15 @@ export async function startWorkoutAction(): Promise<void> {
   const user = await getSessionUser();
   if (!user) redirect("/login");
   const sessionId = await startWorkout(user.id);
+  if (!sessionId) redirect("/hoje");
+  redirect("/treino");
+}
+
+/** "Refazer": today's finished workout again, as a new session (the first one is kept). */
+export async function redoWorkoutAction(): Promise<void> {
+  const user = await getSessionUser();
+  if (!user) redirect("/login");
+  const sessionId = await redoWorkout(user.id);
   if (!sessionId) redirect("/hoje");
   redirect("/treino");
 }

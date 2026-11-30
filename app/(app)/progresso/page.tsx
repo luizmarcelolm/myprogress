@@ -1,8 +1,11 @@
 import { LoadChart, WaistChart, WeightChart } from "@/components/progress/charts";
-import { CollapsibleCard } from "@/components/ui/collapsible-card";
+import { MeasurementsSection } from "@/components/progress/measurements-section";
+import { SectionCard } from "@/components/ui/section-card";
 import { formatNumber } from "@/lib/format";
+import { todayInSaoPaulo } from "@/lib/profile/age";
 import { getProgressData } from "@/server/progress-data";
 import { requireUser } from "@/server/session";
+import { getWeighInState, listRecentMeasurements } from "@/server/weigh-in";
 
 export const metadata = { title: "Progresso" };
 
@@ -10,14 +13,25 @@ const weekLabel = (iso: string) => `Semana de ${iso.slice(8, 10)}/${iso.slice(5,
 
 export default async function ProgressPage() {
   const user = await requireUser();
-  const { weights, waists, loads, reports } = await getProgressData(user.id);
+  const [{ weights, waists, loads, reports }, recent, weighIn] = await Promise.all([
+    getProgressData(user.id),
+    listRecentMeasurements(user.id),
+    getWeighInState(user.id),
+  ]);
   const last = weights.at(-1);
   const lastWaist = waists.at(-1);
   return (
     <div className="space-y-2">
       <h1 className="mb-2 text-3xl font-bold">Progresso</h1>
 
-      <CollapsibleCard
+      <MeasurementsSection
+        rows={recent}
+        today={todayInSaoPaulo()}
+        needWeight={weighIn.needWeight}
+        needWaist={weighIn.needWaist}
+      />
+
+      <SectionCard
         data-testid="weight-section"
         title="Peso"
         summary={
@@ -38,9 +52,9 @@ export default async function ProgressPage() {
             Registre seu peso na tela Hoje para ver o gráfico.
           </p>
         )}
-      </CollapsibleCard>
+      </SectionCard>
 
-      <CollapsibleCard
+      <SectionCard
         data-testid="waist-section"
         title="Cintura"
         summary={
@@ -58,9 +72,9 @@ export default async function ProgressPage() {
             Meça a cintura na segunda-feira para ver o gráfico.
           </p>
         )}
-      </CollapsibleCard>
+      </SectionCard>
 
-      <CollapsibleCard
+      <SectionCard
         data-testid="load-section"
         title="Cargas"
         summary={
@@ -72,7 +86,7 @@ export default async function ProgressPage() {
         ) : (
           <p className="text-muted-foreground">Faça treinos para ver a evolução das cargas.</p>
         )}
-      </CollapsibleCard>
+      </SectionCard>
 
       <section aria-label="Relatórios anteriores" className="space-y-2 pt-2">
         <h2 className="text-2xl font-bold">Relatórios semanais</h2>
@@ -82,18 +96,17 @@ export default async function ProgressPage() {
           </p>
         ) : (
           reports.map((report) => (
-            <CollapsibleCard
+            <SectionCard
               key={report.id}
               data-testid="past-report"
               title={weekLabel(report.weekStart)}
-              summary={report.lines[0]}
             >
               <ul className="space-y-1">
                 {report.lines.map((line) => (
                   <li key={line}>{line}</li>
                 ))}
               </ul>
-            </CollapsibleCard>
+            </SectionCard>
           ))
         )}
       </section>

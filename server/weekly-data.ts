@@ -61,11 +61,12 @@ export async function loadWeeks(
           eq(mealLog.userId, userId),
           gte(mealLog.date, weekStart),
           lte(mealLog.date, to),
-          inArray(mealLog.status, ["done", "changed"]),
+          eq(mealLog.status, "done"), // "Alterei" alone is not eaten yet
         ),
       ),
     db
-      .select({ total: count() })
+      // One workout per day: redoing the day's workout ("Refazer") does not count twice.
+      .select({ total: sql<number>`count(distinct ${sessionDay})::int` })
       .from(workoutSession)
       .where(
         and(

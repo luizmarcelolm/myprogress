@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { MealEditor } from "@/components/diet/meal-editor";
 import { Button } from "@/components/ui/button";
-import { CollapsibleCard } from "@/components/ui/collapsible-card";
+import { SectionCard } from "@/components/ui/section-card";
 import { formatNumber } from "@/lib/format";
 import {
   MEAL_LABELS,
@@ -15,92 +15,95 @@ import {
   type MenuItem,
 } from "@/lib/nutrition/foods";
 import { useHydrated } from "@/lib/use-hydrated";
+import { cn } from "@/lib/utils";
 import { changeMealAction, markMealAction } from "@/server/diet-actions";
 import type { MealStatus } from "@/server/meals";
 
+export type MealState = { status: MealStatus; items: MenuItem[]; altered: boolean };
+
 type Props = {
   meal: MealKey;
-  items: MenuItem[];
-  status: MealStatus;
+  state: MealState;
   foods: FoodIndex;
   commonFoods: Food[];
-  /** Tells the page what was eaten, so the day total updates at once. */
-  onChange: (status: MealStatus, items: MenuItem[]) => void;
+  /** Tells the page what changed, so the day total updates at once. */
+  onChange: (next: MealState) => void;
   /** Foods found through the search, which the page needs to total the day. */
   onFoodsKnown: (foods: Food[]) => void;
 };
 
-/** One meal of the day: "✓ Comi" with one tap, "Alterei" to change foods or portions. */
-export function MealCard({
-  meal,
-  items,
-  status,
-  foods,
-  commonFoods,
-  onChange,
-  onFoodsKnown,
-}: Props) {
+/**
+ * One meal of the day. Yellow "Pendente" until the person taps it, then green "✓ Comi".
+ * "Alterei" changes the foods and only adds a small "alterado" tag: it does not mark the meal as eaten.
+ */
+export function MealCard({ meal, state, foods, commonFoods, onChange, onFoodsKnown }: Props) {
   const hydrated = useHydrated();
   const [editing, setEditing] = useState<MenuItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
+  const { status, items, altered } = state;
   const totals = sumTotals(items, foods);
 
-  function fail(message: string, previous: { status: MealStatus; items: MenuItem[] }) {
-    setError(message);
-    onChange(previous.status, previous.items);
-  }
-
-  function ate() {
-    const previous = { status, items };
-    onChange("done", items); // optimistic: the screen changes now, the save happens in the background
+  /** Applies the change on screen now and saves in the background; goes back if the save fails. */
+  function save(next: MealState, run: () => Promise<{ ok: true } | { error: string }>) {
+    onChange(next);
     setError(null);
     startTransition(async () => {
-      const result = await markMealAction(meal, "done");
-      if ("error" in result) fail("Não deu para salvar. Tente de novo.", previous);
+      const result = await run();
+      if ("error" in result) {
+        setError("Não deu para salvar. Tente de novo.");
+        onChange(state);
+      }
     });
   }
 
-  function undo() {
-    const previous = { status, items };
-    onChange("pending", items);
-    setError(null);
-    startTransition(async () => {
-      const result = await markMealAction(meal, "clear");
-      if ("error" in result) fail("Não deu para salvar. Tente de novo.", previous);
-    });
-  }
+  const ate = () => save({ ...state, status: "done" }, () => markMealAction(meal, "done"));
+  const undo = () => save({ ...state, status: "pending" }, () => markMealAction(meal, "clear"));
 
   function saveChange() {
     if (!editing) return;
-    const previous = { status, items };
     const next = editing;
-    onChange("changed", next);
     setEditing(null);
-    setError(null);
-    startTransition(async () => {
-      const result = await changeMealAction(meal, next);
-      if ("error" in result) fail("Não deu para salvar. Tente de novo.", previous);
-    });
+    save({ status, items: next, altered: true }, () => changeMealAction(meal, next));
   }
 
-  const kcal = `${formatNumber(totals.kcal, 0)} kcal · ${formatNumber(totals.protein, 0)} g de proteína`;
+  const done = status === "done";
   return (
-    <CollapsibleCard
+    <SectionCard
       data-testid={`today-${meal}`}
       data-status={status}
+      className={done ? "border-primary/60" : "border-warning/60"}
       title={MEAL_LABELS[meal]}
-      summary={kcal}
-      open={editing ? true : undefined}
+      summary={
+        <>
+          {formatNumber(totals.kcal, 0)} kcal · {formatNumber(totals.protein, 0)} g de proteína
+          {altered && (
+            <span
+              className="ml-2 rounded-full bg-muted px-2 py-0.5 text-sm font-semibold text-foreground"
+              data-testid="meal-altered"
+            >
+              alterado
+            </span>
+          )}
+        </>
+      }
       action={
-        status === "pending" ? (
-          <Button className="min-h-12 px-4" disabled={!hydrated} onClick={ate}>
+        done ? (
+          <span
+            className="flex min-h-12 shrink-0 items-center rounded-xl bg-primary px-4 text-lg font-semibold text-primary-foreground"
+            data-testid="meal-status"
+          >
             ✓ Comi
-          </Button>
-        ) : (
-          <span className="shrink-0 font-semibold text-primary" data-testid="meal-status">
-            {status === "done" ? "✓ Comi" : "✓ Alterado"}
           </span>
+        ) : (
+          <Button
+            className="bg-warning px-4 text-warning-foreground hover:bg-warning/90"
+            aria-label="Pendente. Toque quando comer."
+            disabled={!hydrated || editing !== null}
+            onClick={ate}
+          >
+            Pendente
+          </Button>
         )
       }
     >
@@ -131,10 +134,8 @@ export function MealCard({
               ))}
             </ul>
           )}
-          <div className="grid grid-cols-2 gap-3">
-            {status === "pending" ? (
-              <span />
-            ) : (
+          <div className={cn("grid gap-3", done ? "grid-cols-2" : "grid-cols-1")}>
+            {done && (
               <Button variant="secondary" disabled={!hydrated} onClick={undo}>
                 Desfazer
               </Button>
@@ -150,6 +151,6 @@ export function MealCard({
           {error}
         </p>
       )}
-    </CollapsibleCard>
+    </SectionCard>
   );
 }

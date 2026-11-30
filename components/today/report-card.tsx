@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { CollapsibleCard } from "@/components/ui/collapsible-card";
+import { SectionCard } from "@/components/ui/section-card";
 import { GOAL_LABELS, type Goal } from "@/lib/nutrition/constants";
 import { useHydrated } from "@/lib/use-hydrated";
 import { decideReportAction } from "@/server/progress-actions";
@@ -38,7 +38,7 @@ export function ReportCard({ report }: { report: ReportCardData }) {
   const adjustmentPending = report.adjustmentStatus === "pending";
   const goalPending = report.goalSuggestionStatus === "pending" && report.goalSuggestion;
   return (
-    <CollapsibleCard
+    <SectionCard
       data-testid="report-card"
       title="Relatório da semana"
       summary={
@@ -97,6 +97,6 @@ export function ReportCard({ report }: { report: ReportCardData }) {
           {error}
         </p>
       )}
-    </CollapsibleCard>
+    </SectionCard>
   );
 }

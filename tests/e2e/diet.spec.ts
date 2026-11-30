@@ -2,7 +2,10 @@ import { expect, test } from "@playwright/test";
 import { additionFoods, item, seedFoodIndex } from "@/lib/nutrition/fixtures";
 import { describeItem, emptyMenu, type Menu } from "@/lib/nutrition/foods";
 import { adjustMenu, describeChange } from "@/lib/nutrition/menu-adjust";
+import { todayInSaoPaulo } from "@/lib/profile/age";
+import { weekStartOf } from "@/lib/progress/week";
 import { assertItemsValid, getCurrentMenu } from "@/server/menus";
+import { loadWeeks } from "@/server/weekly-data";
 import { OWNER_MENU, mealLogRows, seedMenu } from "./diet-helpers";
 import {
   addFoods,
@@ -11,6 +14,7 @@ import {
   loginAndWait,
   openCard,
   openMenuTab,
+  openSummaryTab,
   seedUser,
   uniqueEmail,
 } from "./helpers";
@@ -93,19 +97,26 @@ test.describe("dieta (Etapa 5)", () => {
       additions: additionFoods(foods),
     });
     expect(expected.changes.length).toBeGreaterThan(0);
+    await expect(page.getByRole("tab", { name: "Treino" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await openSummaryTab(page, "Refeições");
+    await expect(page.getByRole("heading", { name: "Cardápio sugerido" })).toBeVisible();
     const lines = await page.getByTestId("menu-changes").locator("li").allInnerTexts();
     expect(lines).toEqual(expected.changes.map((c) => describeChange(c, foods)));
     await expect(page.getByTestId("menu-before-after")).toContainText("Meta: 2.060 kcal · 104 g");
 
     // The person confirms: the suggested menu becomes the menu of the day.
-    await page.getByRole("button", { name: "Começar com o cardápio sugerido" }).click();
+    await expect(page.getByRole("button", { name: "Manter o meu cardápio" })).toBeVisible();
+    await page.getByRole("button", { name: "Usar o cardápio sugerido" }).click();
     await expect(page).toHaveURL(/\/hoje$/);
     await openCard(page.getByTestId("today-breakfast"));
     const breakfast = page.getByTestId("today-breakfast").getByTestId("meal-items").locator("li");
     await expect(breakfast).toHaveText(expected.menu.breakfast.map((i) => describeItem(i, foods)));
   });
 
-  test("✓ Comi marca a refeição com um toque e guarda; Alterei troca por equivalente", async ({
+  test("Pendente vira ✓ Comi com um toque; Alterei só troca os alimentos e não marca como comido", async ({
     browser,
   }) => {
     const email = uniqueEmail("diet-today");
@@ -113,12 +124,15 @@ test.describe("dieta (Etapa 5)", () => {
     await seedMenu(userId, OWNER_MENU);
     const page = await freshPage(browser);
     await loginAndWait(page, email);
+    const eatenThisWeek = async () =>
+      (await loadWeeks(userId, weekStartOf(todayInSaoPaulo()))).counts.mealsDone;
 
     const breakfast = page.getByTestId("today-breakfast");
     await expect(breakfast).toHaveAttribute("data-status", "pending");
     await expect(page.getByTestId("eaten-total")).toContainText("Comido hoje: 0 kcal");
-    await breakfast.getByRole("button", { name: "✓ Comi" }).click();
+    await breakfast.getByRole("button", { name: /Pendente/ }).click();
     await expect(breakfast).toHaveAttribute("data-status", "done"); // immediate
+    await expect(breakfast.getByTestId("meal-status")).toHaveText("✓ Comi");
     await expect(page.getByTestId("eaten-total")).toContainText("Comido hoje: 298 kcal");
     await expect
       .poll(async () => (await mealLogRows(userId)).map((r) => r.status))
@@ -127,31 +141,49 @@ test.describe("dieta (Etapa 5)", () => {
     await expect(page.getByTestId("today-breakfast")).toHaveAttribute("data-status", "done");
 
     // Undo.
-    await (
-      await openCard(page.getByTestId("today-breakfast"))
-    )
-      .getByRole("button", { name: "Desfazer" })
-      .click();
+    await page.getByTestId("today-breakfast").getByRole("button", { name: "Desfazer" }).click();
     await expect(page.getByTestId("today-breakfast")).toHaveAttribute("data-status", "pending");
     await expect.poll(async () => (await mealLogRows(userId)).length).toBe(0);
 
     // Alterei: swap the chicken for an equivalent protein food, change a portion, save.
-    const lunch = await openCard(page.getByTestId("today-lunch"));
+    const lunch = page.getByTestId("today-lunch");
     await lunch.getByRole("button", { name: "Alterei" }).click();
     // Lunch: rice (swappable), beans (not swappable), chicken (swappable): the second "Trocar" is the chicken.
     await lunch.getByRole("button", { name: "Trocar" }).nth(1).click();
     await expect(page.getByTestId("food-picker")).toBeVisible();
     await page.getByRole("button", { name: "Patinho grelhado", exact: true }).click();
     await lunch.getByRole("button", { name: "Salvar" }).click();
-    await expect(lunch).toHaveAttribute("data-status", "changed");
+    // Changed, but still pending: a small "alterado" tag, and the Pendente button is still there.
+    await expect(lunch).toHaveAttribute("data-status", "pending");
+    await expect(lunch.getByTestId("meal-altered")).toBeVisible();
+    await expect(lunch.getByRole("button", { name: /Pendente/ })).toBeVisible();
     await expect(lunch.getByTestId("meal-items")).toContainText("patinho grelhado");
+    await expect(page.getByTestId("eaten-total")).toContainText("Comido hoje: 0 kcal");
     await expect
       .poll(async () => (await mealLogRows(userId)).map((r) => r.status))
       .toEqual(["changed"]);
+    expect(await eatenThisWeek()).toBe(0); // not eaten yet: does not count for adherence
+
+    // Then it is eaten: the changed foods stay and now count.
+    await lunch.getByRole("button", { name: /Pendente/ }).click();
+    await expect(lunch).toHaveAttribute("data-status", "done");
+    await expect(lunch.getByTestId("meal-altered")).toBeVisible();
+    await expect
+      .poll(async () => (await mealLogRows(userId)).map((r) => r.status))
+      .toEqual(["done"]);
+    expect(await eatenThisWeek()).toBe(1);
     await page.reload();
-    await expect(
-      (await openCard(page.getByTestId("today-lunch"))).getByTestId("meal-items"),
-    ).toContainText("patinho grelhado");
+    const reloaded = page.getByTestId("today-lunch");
+    await expect(reloaded).toHaveAttribute("data-status", "done");
+    await expect(reloaded.getByTestId("meal-items")).toContainText("patinho grelhado");
+
+    // Undoing "Comi" keeps what was changed.
+    await reloaded.getByRole("button", { name: "Desfazer" }).click();
+    await expect(reloaded).toHaveAttribute("data-status", "pending");
+    await expect(reloaded.getByTestId("meal-items")).toContainText("patinho grelhado");
+    await expect
+      .poll(async () => (await mealLogRows(userId)).map((r) => r.status))
+      .toEqual(["changed"]);
   });
 
   test("a busca acha qualquer alimento da TACO, sem acento, e usa porções de 10 g quando não há medida caseira", async ({
@@ -198,7 +230,7 @@ test.describe("dieta (Etapa 5)", () => {
 
     await expect(page).toHaveURL(/\/plano\/ajuste$/);
     await expect(page.getByTestId("menu-changes")).toBeVisible();
-    await page.getByRole("button", { name: "Usar cardápio sugerido" }).click();
+    await page.getByRole("button", { name: "Usar o cardápio sugerido" }).click();
     await expect(page).toHaveURL(/\/plano\?aba=cardapio$/);
     await expect(page.getByTestId("menu-day-total")).toBeVisible();
   });
@@ -229,7 +261,10 @@ test.describe("dieta (Etapa 5)", () => {
     const pageB = await freshPage(browser);
     await loginAndWait(pageA, a);
     await loginAndWait(pageB, b);
-    await pageA.getByTestId("today-breakfast").getByRole("button", { name: "✓ Comi" }).click();
+    await pageA
+      .getByTestId("today-breakfast")
+      .getByRole("button", { name: /Pendente/ })
+      .click();
     await expect.poll(async () => (await mealLogRows(idA)).length).toBe(1);
     await pageB.reload();
     await expect(pageB.getByTestId("today-breakfast")).toHaveAttribute("data-status", "pending");

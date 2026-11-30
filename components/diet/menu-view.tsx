@@ -1,5 +1,5 @@
 import { Card } from "@/components/ui/card";
-import { CollapsibleCard } from "@/components/ui/collapsible-card";
+import { SectionCard } from "@/components/ui/section-card";
 import { formatNumber } from "@/lib/format";
 import {
   MEALS,
@@ -27,7 +27,7 @@ export function MenuView({
       {MEALS.map((meal) => {
         const t = sumTotals(menu[meal], foods);
         return (
-          <CollapsibleCard
+          <SectionCard
             key={meal}
             data-testid={`menu-${meal}`}
             title={MEAL_LABELS[meal]}
@@ -42,7 +42,7 @@ export function MenuView({
                 ))}
               </ul>
             )}
-          </CollapsibleCard>
+          </SectionCard>
         );
       })}
       <Card>

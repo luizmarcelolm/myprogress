@@ -1,19 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { MealCard } from "@/components/today/meal-card";
+import { MealCard, type MealState } from "@/components/today/meal-card";
 import { formatNumber } from "@/lib/format";
-import {
-  MEALS,
-  sumTotals,
-  type Food,
-  type FoodIndex,
-  type MealKey,
-  type MenuItem,
-} from "@/lib/nutrition/foods";
-import type { MealStatus, TodayMeal } from "@/server/meals";
+import { MEALS, sumTotals, type Food, type FoodIndex, type MealKey } from "@/lib/nutrition/foods";
+import type { TodayMeal } from "@/server/meals";
 
-type State = Record<MealKey, { status: MealStatus; items: MenuItem[] }>;
+type State = Record<MealKey, MealState>;
 
 /** The day's meals, with what was eaten so far against the targets. */
 export function MealsToday({
@@ -30,16 +23,13 @@ export function MealsToday({
   const [index, setIndex] = useState<FoodIndex>(() => new Map(foods.map((f) => [f.id, f])));
   const [state, setState] = useState<State>(
     () =>
-      Object.fromEntries(meals.map((m) => [m.meal, { status: m.status, items: m.items }])) as State,
+      Object.fromEntries(
+        meals.map((m) => [m.meal, { status: m.status, items: m.items, altered: m.altered }]),
+      ) as State,
   );
-  const planned = Object.fromEntries(meals.map((m) => [m.meal, m.planned])) as Record<
-    MealKey,
-    MenuItem[]
-  >;
 
-  const eaten = MEALS.flatMap((meal) =>
-    state[meal].status === "pending" ? [] : state[meal].items,
-  );
+  // Only meals marked "Comi" count as eaten; "Alterei" alone does not.
+  const eaten = MEALS.flatMap((meal) => (state[meal].status === "done" ? state[meal].items : []));
   const totals = sumTotals(eaten, index);
 
   return (
@@ -48,19 +38,13 @@ export function MealsToday({
         <MealCard
           key={meal}
           meal={meal}
-          items={state[meal].items}
-          status={state[meal].status}
+          state={state[meal]}
           foods={index}
           commonFoods={commonFoods}
           onFoodsKnown={(added) =>
             setIndex((current) => new Map([...current, ...added.map((f) => [f.id, f] as const)]))
           }
-          onChange={(status, items) =>
-            setState((s) => ({
-              ...s,
-              [meal]: { status, items: status === "pending" ? planned[meal] : items },
-            }))
-          }
+          onChange={(next) => setState((s) => ({ ...s, [meal]: next }))}
         />
       ))}
       <p data-testid="eaten-total" className="rounded-2xl border bg-card px-4 py-2 text-sm">

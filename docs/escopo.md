@@ -100,16 +100,17 @@ E-mail e senha. Não existe cadastro aberto: criar conta só pelo link de convit
 2. Restrições: marcar joelho, ombro, lombar (o dono marca joelho e ombro).
 3. Rotina de treino: dias por semana (3, 4 ou 5) e minutos por treino.
 4. Recomendação de perfil: o app calcula a relação cintura/altura e mostra, por exemplo: "Sua cintura está 8,5 cm acima do ideal (82,5 cm para 1,65 m). Recomendamos **Recomposição**." Botões: **Concordo** / **Prefiro outro**.
-5. Equipamentos da academia: o app mostra os exercícios do plano, um por vez, com foto: "Tem esta máquina?" **Sim / Não**. Se não, oferece o substituto equivalente na hora.
+5. Equipamentos da academia: o app mostra os exercícios do plano, um por vez, com foto: "Tem esta máquina?" **Sim / Não**. Se não, mostra na hora o exercício substituto equivalente, com a foto dele e o aviso de que é uma substituição; só depois de **Continuar** vem a próxima máquina.
 6. Dieta atual: para cada refeição (café, almoço, lanche, jantar), botões com os alimentos mais comuns e uma busca com sugestões da TACO. Quantidade com **– / +** em medida caseira ("1 unidade", "4 colheres de sopa").
-7. Resumo: metas calculadas e o plano montado. Botão **Começar**.
+7. Resumo: metas calculadas no topo e, abaixo, duas abas: **Treino** (a semana de treino) e **Refeições** (o cardápio sugerido e o que mudou em relação ao cardápio registrado). Na aba Refeições, dois botões: **Usar o cardápio sugerido** e **Manter o meu cardápio** (ou só **Começar**, se nada mudou).
 
 **3.3 Hoje (tela principal)**
 
 - Cabeçalho com dia da semana e data.
+- Os cards ficam sempre abertos, sem seta para abrir e fechar. Amarelo = pendente, verde = concluído.
 - Card "Peso de hoje": campo numérico e botão **Salvar** (some depois de preenchido). No dia da cintura, aparece também o campo de cintura.
-- Card do treino do dia (ex.: "Superior · 6 exercícios · ~60 min") com botão grande **Iniciar treino**. Se o treino anterior ficou pendente, é esse que aparece.
-- Lista das refeições do dia, cada uma com os alimentos e porções. Um toque marca **✓ Comi**; segurar abre **Alterei** para mudar alimento ou quantidade.
+- Card do treino do dia (ex.: "Superior · 6 exercícios · ~60 min"), amarelo **Pendente**, com botão grande **Iniciar treino**. Se o treino anterior ficou pendente, é esse que aparece (**Continuar treino**). Depois de concluído, o card fica verde (**✓ Treino feito**), mostra o próximo treino da sequência e o botão **Refazer**: abre o mesmo treino de novo como uma sessão nova, sem apagar a anterior. Refazer não faz a sequência andar, a adesão semanal conta no máximo 1 treino por dia e a progressão de carga passa a usar a sessão mais recente.
+- Lista das refeições do dia, cada uma com os alimentos e porções e o botão amarelo **Pendente**; um toque o troca por **✓ Comi** (verde). **Alterei** abre a edição de alimento ou quantidade e deixa só um selo "alterado": a refeição continua pendente até o toque em Pendente. **Desfazer** volta a Pendente e mantém o que foi alterado.
 - Na segunda-feira, no topo: card do relatório semanal (seção 6).
 
 **3.4 Modo treino (tela cheia, tela sempre acesa)**
@@ -117,20 +118,22 @@ E-mail e senha. Não existe cadastro aberto: criar conta só pelo link de convit
 - Foto do exercício, nome, série atual ("Série 2 de 3"), faixa de repetições ("8–12") e carga sugerida.
 - Carga e repetições já vêm preenchidas com a sugestão; ajusta com **– / +**.
 - Três botões de esforço: **Fácil · No ponto · Pesado**.
+- A tela da série cabe no celular sem rolar: foto menor, nome, "Série 1 de 3 (8–12 repetições)" em destaque e o aviso do primeiro treino do exercício atrás de um botão `!`.
 - Botão grande **Feito** → inicia o cronômetro de descanso, com vibração no fim. Botão **Pular descanso**.
+- Botão **Pular** (aparece quando há outro exercício a fazer): vai para o próximo exercício e o pulado volta no fim da lista, na ordem em que foi pulado, com as séries já feitas mantidas. O treino só termina com todos os exercícios feitos.
 - Depois da última série: "Próximo: [nome]" com foto.
 - Barra de progresso do treino embaixo (exercícios concluídos / total).
 - Ícone ⓘ abre as instruções do exercício. Botão **Trocar** escolhe um substituto (ex.: máquina ocupada).
 - No fim: resumo (tempo total medido automaticamente, séries feitas, cargas que subiram). Botão **Concluir**.
 
 **3.5 Progresso**
-Gráficos: peso diário com linha da média de 7 dias, cintura semanal, carga dos exercícios principais. Lista dos relatórios semanais anteriores.
+**Medidas**: o lugar para registrar ou corrigir peso e cintura de qualquer dia (até 1 ano atrás), com o aviso do que falta (peso de hoje, cintura da semana) e a lista das últimas medidas. Altura não é medida de novo: só se muda em Editar dados. Gráficos: peso diário com linha da média de 7 dias, cintura semanal, carga dos exercícios principais. Lista dos relatórios semanais anteriores.
 
 **3.6 Plano**
 A semana de treino (dia → exercícios) e o cardápio-base com metas de calorias e proteína. Permite trocar um exercício ou alimento por um equivalente.
 
 **3.7 Perfil**
-Editar dados, restrições, dias e minutos de treino (o plano é remontado sem perder o histórico), equipamentos da academia, perfil (Recomposição / Ganho de massa), sair. Para o administrador, aparece também o item Administração (seção 3.8).
+Editar dados, restrições, dias e minutos de treino (o plano é remontado sem perder o histórico), **Equipamentos da academia** (lista Tem / Não tem por aparelho; ao salvar, o plano é remontado e a sequência de treinos continua de onde estava), perfil (Recomposição / Ganho de massa), sair. Para o administrador, aparece também o item Administração (seção 3.8).
 
 **3.8 Administração (dentro do Perfil, só para o administrador)**
 
@@ -198,7 +201,7 @@ Cada exercício do catálogo tem uma lista ordenada de substitutos que treinam o
 2 min nos exercícios compostos (supinos, remadas, puxadas, leg press, elevação pélvica, stiff). 90 s nos isolados (roscas, tríceps, elevação lateral, flexora, panturrilha). O cronômetro começa ao tocar **Feito** e vibra no fim.
 
 **4.7 Treino perdido**
-Não se pula treino: se o treino do dia não foi concluído, ele continua sendo o "treino de hoje" no próximo dia de treino, e a sequência anda a partir dele.
+Não se pula treino: se o treino do dia não foi concluído, ele continua sendo o "treino de hoje" no próximo dia de treino, e a sequência anda a partir dele. Quando o plano é remontado com a mesma divisão (ex.: mudança de equipamento), os treinos já feitos continuam valendo para a sequência. Pular um exercício dentro do treino (aparelho ocupado) não pula o treino: o exercício volta no fim da lista.
 
 **4.8 Cardio**
 Opcional: caminhada na esteira inclinada, cerca de 15 min, depois da musculação, 2 a 3 vezes por semana. Sem corrida (protege o joelho e interfere menos no ganho de massa).
@@ -247,7 +250,7 @@ O cardápio parte do que a pessoa já come e só mexe nas porções necessárias
 Cada refeição aceita trocar um alimento por outro do mesmo grupo (proteína, carboidrato, fruta, laticínio) com calorias equivalentes; o app recalcula a porção em medida caseira.
 
 **5.5 Registro diário**
-Um toque marca a refeição como comida conforme o plano. **Alterei** permite trocar alimento ou porção; o app recalcula o dia. A adesão semanal (% de refeições cumpridas) entra no relatório.
+Um toque em **Pendente** marca a refeição como comida (**✓ Comi**). **Alterei** permite trocar alimento ou porção e o app recalcula o dia, mas não marca a refeição como comida: só o toque em Pendente marca. A adesão semanal (% de refeições marcadas como comidas) entra no relatório.
 
 ## 6. Acompanhamento semanal e relatório
 
@@ -322,7 +325,7 @@ Tabelas de catálogo são compartilhadas (sem `user_id`); todas as tabelas com d
 | household_measure | Catálogo | food_id, label (ex.: colher de sopa), grams |
 | meal_template | Pessoal | user_id, meal (breakfast / lunch / snack / dinner), version |
 | meal_item | Pessoal | meal_template_id, food_id, measure_id, quantity |
-| meal_log | Pessoal | user_id, date, meal, status (done / changed / skipped), items_override |
+| meal_log | Pessoal | user_id, date, meal, status (done = comida; changed = alimentos alterados, ainda não comida; skipped), items_override |
 | body_measurement | Pessoal | user_id, date, weight_kg, waist_cm (opcional) |
 | nutrition_target | Pessoal | user_id, valid_from, kcal, protein_g, fat_g, carb_g, reason |
 | weekly_report | Pessoal | user_id, week_start, avg_weight, weight_change_pct, waist_change_cm, strength_trend, adherence_meals, adherence_workouts, adjustment_kcal, text |

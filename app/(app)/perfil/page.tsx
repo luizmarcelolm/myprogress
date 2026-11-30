@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, Pencil, ShieldCheck } from "lucide-react";
+import { ChevronRight, Dumbbell, Pencil, ShieldCheck } from "lucide-react";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { TargetSummary } from "@/components/profile/target-summary";
 import { Card } from "@/components/ui/card";
@@ -72,6 +72,11 @@ export default async function ProfilePage() {
         <Link href="/perfil/dados" className={rowClass}>
           <Pencil aria-hidden className="size-5 text-primary" />
           <span className="flex-1">Editar dados</span>
+          <ChevronRight aria-hidden className="size-5 text-muted-foreground" />
+        </Link>
+        <Link href="/perfil/equipamentos" className={rowClass}>
+          <Dumbbell aria-hidden className="size-5 text-primary" />
+          <span className="flex-1">Equipamentos da academia</span>
           <ChevronRight aria-hidden className="size-5 text-muted-foreground" />
         </Link>
         {user.role === "admin" && (

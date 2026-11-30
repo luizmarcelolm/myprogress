@@ -1,4 +1,4 @@
-import { and, eq, gte, isNotNull, lte } from "drizzle-orm";
+import { and, desc, eq, gte, isNotNull, lte } from "drizzle-orm";
 import { db } from "@/db";
 import { bodyMeasurement } from "@/db/schema";
 import { todayInSaoPaulo } from "@/lib/profile/age";
@@ -36,16 +36,19 @@ export async function getWeighInState(userId: string): Promise<WeighInState> {
   return { needWeight: row === undefined, needWaist };
 }
 
-/** Saves today's weight and/or waist. A waist alone needs a weight to exist for the day. */
+/**
+ * Saves the weight and/or waist of a day (today by default; the Medidas section also fixes past
+ * days). A waist alone needs a weight to exist for that day.
+ */
 export async function saveWeighIn(
   userId: string,
   input: { weightKg?: number; waistCm?: number },
+  date: string = todayInSaoPaulo(),
 ): Promise<"ok" | "needs_weight"> {
-  const today = todayInSaoPaulo();
   const [existing] = await db
     .select({ id: bodyMeasurement.id })
     .from(bodyMeasurement)
-    .where(and(eq(bodyMeasurement.userId, userId), eq(bodyMeasurement.date, today)))
+    .where(and(eq(bodyMeasurement.userId, userId), eq(bodyMeasurement.date, date)))
     .limit(1);
   if (existing) {
     await db
@@ -63,10 +66,29 @@ export async function saveWeighIn(
     .values({
       id: crypto.randomUUID(),
       userId,
-      date: today,
+      date,
       weightKg: input.weightKg,
       waistCm: input.waistCm ?? null,
     })
     .onConflictDoNothing();
   return "ok";
+}
+
+export type MeasurementRow = { date: string; weightKg: number; waistCm: number | null };
+
+/** The latest registered days, newest first (uses the (user_id, date) index). */
+export async function listRecentMeasurements(
+  userId: string,
+  limit = 14,
+): Promise<MeasurementRow[]> {
+  return db
+    .select({
+      date: bodyMeasurement.date,
+      weightKg: bodyMeasurement.weightKg,
+      waistCm: bodyMeasurement.waistCm,
+    })
+    .from(bodyMeasurement)
+    .where(eq(bodyMeasurement.userId, userId))
+    .orderBy(desc(bodyMeasurement.date))
+    .limit(limit);
 }

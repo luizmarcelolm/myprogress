@@ -31,16 +31,15 @@ export function AcceptSuggestion({ hasChanges }: { hasChanges: boolean }) {
       )}
       {hasChanges && (
         <Button size="full" disabled={!hydrated || pending} onClick={accept}>
-          Usar cardápio sugerido
+          Usar o cardápio sugerido
         </Button>
       )}
       <Button
         size="full"
-        variant="secondary"
         disabled={!hydrated || pending}
         onClick={() => router.push("/plano?aba=cardapio")}
       >
-        {hasChanges ? "Manter o meu" : "Voltar para o Plano"}
+        {hasChanges ? "Manter o meu cardápio" : "Voltar para o Plano"}
       </Button>
     </div>
   );

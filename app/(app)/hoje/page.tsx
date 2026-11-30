@@ -10,7 +10,7 @@ import { loadCommonFoods } from "@/server/foods";
 import { getTodayMeals } from "@/server/meals";
 import { getTargets } from "@/server/targets";
 import { requireUser } from "@/server/session";
-import { getTodayWorkout } from "@/server/workouts";
+import { getTodayWorkout } from "@/server/today-workout";
 import { getWeighInState } from "@/server/weigh-in";
 import { ensureWeeklyReport } from "@/server/weekly-report";
 

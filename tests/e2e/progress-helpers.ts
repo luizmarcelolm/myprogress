@@ -85,3 +85,12 @@ export async function latestTarget(userId: string) {
 export async function reportsOf(userId: string) {
   return db.select().from(weeklyReport).where(eq(weeklyReport.userId, userId));
 }
+
+/** The measurement of a given day, if any. */
+export async function measurementOn(userId: string, date: string) {
+  const [row] = await db
+    .select()
+    .from(bodyMeasurement)
+    .where(and(eq(bodyMeasurement.userId, userId), eq(bodyMeasurement.date, date)));
+  return row;
+}

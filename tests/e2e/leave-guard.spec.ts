@@ -12,7 +12,7 @@ test.describe("confirmação ao tocar em Voltar", () => {
     const page = await freshPage(browser);
     await loginAndWait(page, email);
     await expect(
-      page.getByTestId("today-breakfast").getByRole("button", { name: "✓ Comi" }),
+      page.getByTestId("today-breakfast").getByRole("button", { name: /Pendente/ }),
     ).toBeEnabled();
 
     await page.goBack();

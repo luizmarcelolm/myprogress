@@ -100,20 +100,27 @@ export async function seedUser(
 
 /**
  * Answers the equipment questions (step 5) until the diet step (step 6) shows up.
- * Equipment whose label contains one of `noFor` gets "Não", everything else "Sim".
+ * Equipment whose label contains one of `noFor` gets "Não", everything else "Sim". After a "Não"
+ * the substitution is shown first; "Continuar" moves on to the next question.
  */
 export async function answerEquipment(page: Page, noFor: string[] = []) {
   const question = page.getByTestId("equipment-question");
+  const review = page.getByTestId("substitution-review");
   const dietStep = page.getByText("Refeição 1 de 4");
   for (;;) {
-    await expect(question.or(dietStep)).toBeVisible();
+    await expect(question.or(dietStep).or(review)).toBeVisible();
     if (await dietStep.isVisible()) return;
+    if (await review.isVisible()) {
+      await page.getByRole("button", { name: "Continuar", exact: true }).click();
+      await expect(review).toHaveCount(0);
+      continue;
+    }
     const text = await question.innerText();
     const no = noFor.some((label) => text.includes(label));
     await page.getByRole("button", { name: no ? "Não" : "Sim", exact: true }).click();
     await expect(async () => {
       const now = (await question.count()) > 0 ? await question.innerText() : null;
-      expect(now !== text || (await dietStep.isVisible())).toBe(true);
+      expect(now !== text || (await dietStep.isVisible()) || (await review.isVisible())).toBe(true);
     }).toPass();
   }
 }
@@ -149,10 +156,17 @@ export async function registerSimpleDiet(page: Page) {
   await expect(page.getByRole("heading", { name: "Seu plano" })).toBeVisible();
 }
 
-/** The summary's "Começar" (with the suggested menu when there is one). */
+/** The summary's tabs: "Treino" (first) and "Refeições". */
+export async function openSummaryTab(page: Page, name: "Treino" | "Refeições"): Promise<void> {
+  await page.getByRole("tab", { name }).click();
+  await expect(page.getByRole("tab", { name })).toHaveAttribute("aria-selected", "true");
+}
+
+/** The summary's start button, on the "Refeições" tab (with the suggested menu when there is one). */
 export async function startFromSummary(page: Page) {
+  await openSummaryTab(page, "Refeições");
   await page
-    .getByRole("button", { name: /^Começar/ })
+    .getByRole("button", { name: /^(Usar o cardápio sugerido|Começar)$/ })
     .first()
     .click();
   await expect(page).toHaveURL(/\/hoje$/);
@@ -251,17 +265,14 @@ export async function newAdminPage(browser: Browser): Promise<Page> {
 
 export const INVALID_INVITE = "Convite inválido ou expirado. Peça um novo ao administrador.";
 
-/** Opens a collapsible card (the ones with the arrow) if it is closed, and returns it. */
+/** Cards are always open now (no arrow); kept so older tests read the same. Returns the card. */
 export async function openCard(card: Locator): Promise<Locator> {
-  const header = card.locator("button[aria-expanded]").first();
-  if ((await header.getAttribute("aria-expanded")) === "false") await header.click();
   return card;
 }
 
-/** Opens every closed collapsible card inside `scope`. */
+/** Cards are always open now; nothing to do. */
 export async function openAllCards(scope: Locator): Promise<void> {
-  const closed = scope.locator('button[aria-expanded="false"]');
-  while ((await closed.count()) > 0) await closed.first().click();
+  await expect(scope.first()).toBeVisible();
 }
 
 /** On Plano: switches to the "Cardápio" tab. */

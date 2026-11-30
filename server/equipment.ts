@@ -11,6 +11,15 @@ export async function getUnavailableEquipment(userId: string): Promise<Set<strin
   return new Set(rows.map((r) => r.equipment));
 }
 
+/** What the person answered for each piece of equipment (the ones never asked are missing). */
+export async function getEquipmentAnswers(userId: string): Promise<Record<string, boolean>> {
+  const rows = await db
+    .select({ equipment: userEquipment.equipment, available: userEquipment.available })
+    .from(userEquipment)
+    .where(eq(userEquipment.userId, userId));
+  return Object.fromEntries(rows.map((r) => [r.equipment, r.available]));
+}
+
 /** Saves the yes/no answers (equipment -> available), replacing earlier answers. */
 export async function saveEquipmentAnswers(
   userId: string,

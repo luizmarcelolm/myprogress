@@ -4,7 +4,10 @@ import { formatNumber } from "@/lib/format";
 import type { FoodIndex } from "@/lib/nutrition/foods";
 import { describeChange, type Adjustment, type Targets } from "@/lib/nutrition/menu-adjust";
 
-/** "O que mudou": the changes of the suggested menu in plain words, then the adjusted menu. */
+/**
+ * The suggested menu: what changed compared with the menu the person registered, then the menu
+ * itself (the registered one with the portions adjusted to the targets).
+ */
 export function SuggestionView({
   adjustment,
   foods,
@@ -17,8 +20,14 @@ export function SuggestionView({
   const { changes, before, after } = adjustment;
   return (
     <div className="space-y-4">
+      <div>
+        <h2 className="text-2xl font-bold">Cardápio sugerido</h2>
+        <p className="text-muted-foreground">
+          É o cardápio que você registrou, com as porções ajustadas para bater as suas metas.
+        </p>
+      </div>
       <Card data-testid="menu-changes">
-        <CardTitle>O que mudou</CardTitle>
+        <CardTitle>O que mudou no seu cardápio</CardTitle>
         {changes.length === 0 ? (
           <p>Seu cardápio já está dentro das metas. Nada para mudar.</p>
         ) : (

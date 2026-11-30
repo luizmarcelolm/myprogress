@@ -57,6 +57,13 @@
       "when": 1795989626768,
       "tag": "0007_adorable_selene",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796043747330,
+      "tag": "0008_meal_changed_means_not_eaten",
+      "breakpoints": true
     }
   ]
 }

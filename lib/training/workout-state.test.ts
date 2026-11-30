@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { currentSlotIndex, exerciseForSlot, mergeLogged, slotProgress } from "./workout-state";
+import {
+  currentSlotIndex,
+  exerciseForSlot,
+  mergeLogged,
+  orderSlots,
+  parseSkipped,
+  pendingCount,
+  skipSlot,
+  slotProgress,
+} from "./workout-state";
 import type { LoggedSet, WorkoutSlot } from "./workout-types";
 
 const slot = (id: string, sets: number): WorkoutSlot => ({
@@ -57,5 +66,43 @@ describe("merging logged sets", () => {
   it("never repeats a set that came from two places", () => {
     const one = logged("a", 1);
     expect(mergeLogged([one], [one, logged("a", 2)])).toHaveLength(2);
+  });
+});
+
+describe("skipping an exercise (machine in use)", () => {
+  const slots = [slot("a", 2), slot("b", 2), slot("c", 2)];
+  const ids = (list: WorkoutSlot[]) => list.map((s) => s.planExerciseId);
+
+  it("sends the skipped exercise to the end, keeping the rest in plan order", () => {
+    expect(ids(orderSlots(slots, ["a"]))).toEqual(["b", "c", "a"]);
+  });
+
+  it("brings several skipped ones back in the order they were skipped", () => {
+    expect(ids(orderSlots(slots, ["b", "a"]))).toEqual(["c", "b", "a"]);
+  });
+
+  it("skipping the same exercise again sends it to the very end", () => {
+    expect(skipSlot(skipSlot(skipSlot([], "a"), "b"), "a")).toEqual(["b", "a"]);
+  });
+
+  it("goes to the next exercise and comes back to the skipped one, with its sets kept", () => {
+    const done = [logged("a", 1)]; // one set of "a" before skipping it
+    const order = orderSlots(slots, ["a"]);
+    expect(order[currentSlotIndex(order, done)]?.planExerciseId).toBe("b");
+    const afterOthers = [...done, logged("b", 1), logged("b", 2), logged("c", 1), logged("c", 2)];
+    const current = order[currentSlotIndex(order, afterOthers)];
+    expect(current?.planExerciseId).toBe("a");
+    expect(slotProgress(current as WorkoutSlot, afterOthers).done).toBe(1); // continues at set 2
+  });
+
+  it("counts the exercises that still have sets", () => {
+    expect(pendingCount(slots, [logged("a", 1), logged("a", 2)])).toBe(2);
+  });
+
+  it("ignores a damaged skipped list", () => {
+    expect(parseSkipped(null)).toEqual([]);
+    expect(parseSkipped("not json")).toEqual([]);
+    expect(parseSkipped("[1, 2]")).toEqual([]);
+    expect(parseSkipped('["a","b"]')).toEqual(["a", "b"]);
   });
 });

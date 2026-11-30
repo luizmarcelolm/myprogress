@@ -13,7 +13,7 @@ export default async function AdjustmentPage() {
   if (!suggestion) redirect("/plano");
   return (
     <div className="space-y-4">
-      <h1 className="text-3xl font-bold">Cardápio sugerido</h1>
+      <h1 className="text-3xl font-bold">Ajuste do cardápio</h1>
       <SuggestionView
         adjustment={suggestion.adjustment}
         foods={suggestion.foods}

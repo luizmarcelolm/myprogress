@@ -12,6 +12,7 @@ import {
   seedUser,
   uniqueEmail,
 } from "./helpers";
+import { seedFinishedWorkout } from "./workout-helpers";
 
 const FORBIDDEN = [
   "agachamento livre",
@@ -148,9 +149,20 @@ test.describe("passo 5: equipamentos", () => {
     }
     await expect(question).toHaveText("Tem Leg press?");
     await page.getByRole("button", { name: "Não", exact: true }).click();
+
+    // Before the next machine: the substitute, with its photo and a note that it is a substitution.
+    const review = page.getByTestId("substitution-review");
+    await expect(review).toBeVisible();
+    await expect(question).toHaveCount(0);
+    await expect(page.getByTestId("substitution-notice")).toContainText("Substituição");
     await expect(page.getByTestId("substitution-notice")).toContainText(
       "Sem Leg press: entra Agachamento goblet com amplitude parcial no lugar de Leg press com amplitude parcial (3 × 12–15).",
     );
+    await expect(
+      review.getByRole("img", { name: "Agachamento goblet com amplitude parcial" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Continuar", exact: true }).click();
+    await expect(review).toHaveCount(0);
 
     await answerEquipment(page);
     await registerSimpleDiet(page);
@@ -163,6 +175,50 @@ test.describe("passo 5: equipamentos", () => {
     await openPlan(page);
     await expect(page.getByText("Agachamento goblet com amplitude parcial").first()).toBeVisible();
     await expect(page.getByText("Leg press com amplitude parcial", { exact: true })).toHaveCount(0);
+  });
+
+  test("Perfil › Equipamentos: a academia ganhou o leg press, o exercício original volta e a sequência continua", async ({
+    browser,
+  }) => {
+    const email = uniqueEmail("gym-new-machine");
+    const userId = await seedUser(email, "user", { unavailable: ["leg_press_machine"] });
+    await seedFinishedWorkout(userId, { dayOrder: 1, hoursAgo: 24 }); // next: Inferior
+    const page = await freshPage(browser);
+    await loginAndWait(page, email);
+    await expect(page.getByTestId("workout-title")).toHaveText("Inferior");
+    await openPlan(page);
+    await expect(
+      page.getByText("Substitui: Leg press com amplitude parcial").first(),
+    ).toBeVisible();
+
+    await page.getByRole("link", { name: "Perfil" }).click();
+    await page.getByRole("link", { name: "Equipamentos da academia" }).click();
+    const legPress = page.getByRole("group", { name: "Leg press" });
+    await expect(legPress.getByRole("button", { name: "Não tem" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    // Never answered: counts as "Tem".
+    await expect(
+      page
+        .getByRole("group", { name: "Mesa flexora" })
+        .getByRole("button", { name: "Tem", exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await legPress.getByRole("button", { name: "Tem", exact: true }).click();
+    await page.getByRole("button", { name: "Salvar equipamentos" }).click();
+    await expect(page.getByText("Equipamentos salvos. O treino foi remontado.")).toBeVisible();
+
+    // Saving again without changes does not rebuild the plan.
+    await page.getByRole("button", { name: "Salvar equipamentos" }).click();
+    await expect(page.getByText("Nada mudou no treino.")).toBeVisible();
+
+    await page.getByRole("link", { name: "Ver o plano" }).click();
+    await expect(page.getByRole("heading", { name: "Plano" })).toBeVisible();
+    await expect(page.getByText("Leg press com amplitude parcial").first()).toBeVisible();
+    await expect(page.getByText("Substitui:")).toHaveCount(0);
+    // The workout done before still places the person in the sequence of the new plan.
+    await page.getByRole("link", { name: "Hoje" }).click();
+    await expect(page.getByTestId("workout-title")).toHaveText("Inferior");
   });
 
   test("com o perfil salvo mas sem terminar, as telas levam ao passo 5", async ({ browser }) => {

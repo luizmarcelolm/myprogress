@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { todayInSaoPaulo } from "@/lib/profile/age";
+import { addDays } from "@/lib/progress/week";
 import { applyAdjustment } from "@/server/report-decisions";
 import { OWNER_MENU, seedMenu } from "./diet-helpers";
 import {
@@ -14,6 +16,7 @@ import {
   backdateProfile,
   deleteTodayMeasurement,
   latestTarget,
+  measurementOn,
   reportWeeks,
   reportsOf,
   seedLiftsInWeek,
@@ -247,6 +250,61 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     await expect(
       page.getByRole("img", { name: /Gráfico da carga semanal: Remada sentada na máquina/ }),
     ).toBeVisible();
+  });
+
+  test("Medidas em Progresso: registra um dia esquecido, corrige um valor e mostra o que falta", async ({
+    browser,
+  }) => {
+    const email = uniqueEmail("measures");
+    const userId = await seedUser(email);
+    await deleteTodayMeasurement(userId);
+    const today = todayInSaoPaulo();
+    const yesterday = addDays(today, -1);
+    const page = await freshPage(browser);
+    await loginAndWait(page, email);
+    await page.getByRole("link", { name: "Progresso" }).click();
+
+    const section = page.getByTestId("measurements-section");
+    await expect(section.getByTestId("status-weight")).toHaveText("Pendente");
+    await expect(section.getByTestId("status-waist")).toHaveText("Pendente");
+    await expect(section).toContainText("Altura não precisa ser medida de novo");
+
+    // Yesterday was forgotten: register it here.
+    await section.getByLabel("Dia").fill(yesterday);
+    await section.getByLabel("Peso (kg)").fill("65,4");
+    await section.getByLabel("Cintura (cm)").fill("90");
+    await section.getByRole("button", { name: "Salvar medidas" }).click();
+    await expect(section.getByText("Medidas salvas.")).toBeVisible();
+    await expect(section.getByTestId("measurement-history")).toContainText(
+      "65,4 kg · cintura 90 cm",
+    );
+    expect(await measurementOn(userId, yesterday)).toMatchObject({ weightKg: 65.4, waistCm: 90 });
+    await expect(section.getByTestId("status-weight")).toHaveText("Pendente"); // today is still missing
+
+    // Typo: tap the day in the list, fix the weight.
+    await section.getByTestId("measurement-history").getByRole("button").first().click();
+    await expect(section.getByLabel("Peso (kg)")).toHaveValue("65,4");
+    await section.getByLabel("Peso (kg)").fill("65,0");
+    await section.getByRole("button", { name: "Salvar medidas" }).click();
+    await expect(section.getByText("Medidas salvas.")).toBeVisible();
+    await expect.poll(async () => (await measurementOn(userId, yesterday))?.weightKg).toBe(65);
+
+    // Not in the future, and a waist alone needs a weight for that day.
+    await section.getByLabel("Dia").fill(addDays(today, 1));
+    await section.getByLabel("Peso (kg)").fill("65");
+    await section.getByRole("button", { name: "Salvar medidas" }).click();
+    await expect(section.getByRole("alert")).toContainText("Escolha um dia até hoje");
+    await section.getByLabel("Dia").fill(addDays(today, -3));
+    await section.getByLabel("Cintura (cm)").fill("90");
+    await section.getByLabel("Peso (kg)").fill("");
+    await section.getByRole("button", { name: "Salvar medidas" }).click();
+    await expect(section.getByRole("alert")).toContainText("ainda não tem peso");
+
+    // Today's weight turns the status green.
+    await section.getByLabel("Dia").fill(today);
+    await section.getByLabel("Peso (kg)").fill("64,9");
+    await section.getByRole("button", { name: "Salvar medidas" }).click();
+    await expect(section.getByTestId("status-weight")).toHaveText("✓ Registrado");
   });
 
   test("quem acabou de entrar não recebe relatório de uma semana em que não existia", async ({

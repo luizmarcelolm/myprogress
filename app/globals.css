@@ -16,6 +16,8 @@
   --muted-foreground: oklch(0.78 0 0);
   --destructive: oklch(0.7 0.19 25);
   --destructive-foreground: oklch(0.15 0.03 25);
+  --warning: oklch(0.86 0.17 85);
+  --warning-foreground: oklch(0.2 0.05 85);
   --border: oklch(0.35 0 0);
   --input: oklch(0.3 0 0);
   --ring: oklch(0.82 0.17 150);
@@ -34,6 +36,8 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
