@@ -18,6 +18,27 @@ const line = (e: { slug: string; sets: number; repMin: number; repMax: number })
   `${e.slug} ${e.sets}x${e.repMin}-${e.repMax}`;
 
 describe("division by days per week (docs/escopo.md 4.1)", () => {
+  it("2 days: full body A / B (proposal)", () => {
+    const plan = generatePlan(base({ trainingDays: 2 }));
+    expect(plan.split).toBe("full_body");
+    expect(plan.days.map((d) => d.name)).toEqual(["Corpo inteiro A", "Corpo inteiro B"]);
+  });
+
+  it("6 days: push / pull / legs twice (proposal)", () => {
+    const plan = generatePlan(base({ trainingDays: 6 }));
+    expect(plan.split).toBe("push_pull_legs");
+    expect(plan.days.map((d) => d.name)).toEqual([
+      "Empurrar A",
+      "Puxar A",
+      "Pernas A",
+      "Empurrar B",
+      "Puxar B",
+      "Pernas B",
+    ]);
+    // The two legs days are different workouts.
+    expect(plan.days[2]?.exercises.map(line)).not.toEqual(plan.days[5]?.exercises.map(line));
+  });
+
   it("3 days: full body A / B / A", () => {
     const plan = generatePlan(base({ trainingDays: 3 }));
     expect(plan.split).toBe("full_body");
@@ -53,7 +74,7 @@ describe("division by days per week (docs/escopo.md 4.1)", () => {
   });
 
   it("every workout has 5 to 6 exercises with 2 to 3 sets", () => {
-    for (const days of [3, 4, 5] as const) {
+    for (const days of [2, 3, 4, 5, 6] as const) {
       for (const day of generatePlan(base({ trainingDays: days })).days) {
         expect(day.exercises.length).toBeGreaterThanOrEqual(5);
         expect(day.exercises.length).toBeLessThanOrEqual(6);
@@ -74,7 +95,7 @@ describe("division by days per week (docs/escopo.md 4.1)", () => {
       "glutes",
       "calves",
     ];
-    for (const days of [3, 4, 5] as const) {
+    for (const days of [2, 3, 4, 5, 6] as const) {
       const plan = generatePlan(base({ trainingDays: days }));
       for (const muscle of major) {
         const trained = plan.days.filter((d) =>
@@ -198,7 +219,7 @@ describe("joint restrictions (docs/escopo.md 4.3)", () => {
     );
     for (const mask of masks) {
       const unavailable = new Set(machines.filter((_, i) => mask & (1 << i)));
-      for (const trainingDays of [3, 4, 5] as const) {
+      for (const trainingDays of [2, 3, 4, 5, 6] as const) {
         for (const restrictions of restrictionSets) {
           const plan = generatePlan(
             base({ trainingDays, restrictions, unavailableEquipment: unavailable }),

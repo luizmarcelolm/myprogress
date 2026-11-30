@@ -1,5 +1,6 @@
 import type { Goal, Sex } from "@/lib/nutrition/constants";
 import { parseDecimal } from "@/lib/profile/decimal";
+import type { TrainingDays } from "@/lib/training/types";
 import {
   bodySchema,
   profileInputSchema,
@@ -18,7 +19,7 @@ export type Draft = {
   waistCm: string;
   activityFactor: number | null;
   restrictions: Restriction[];
-  trainingDays: 3 | 4 | 5 | null;
+  trainingDays: TrainingDays | null;
   minutesPerSession: number;
   goal: Goal | null;
 };

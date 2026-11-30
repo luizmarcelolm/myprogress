@@ -52,8 +52,8 @@ export const restrictionsSchema = z.object({
 });
 
 export const routineSchema = z.object({
-  trainingDays: z.union([z.literal(3), z.literal(4), z.literal(5)], {
-    error: "Escolha 3, 4 ou 5 dias.",
+  trainingDays: z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6)], {
+    error: "Escolha de 2 a 6 dias.",
   }),
   minutesPerSession: z
     .number({ error: "Informe os minutos por treino." })

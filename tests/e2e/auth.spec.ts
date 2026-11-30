@@ -159,6 +159,30 @@ test.describe("usuário bloqueado", () => {
     await loginAndWait(attempt, email);
   });
 
+  test("a busca filtra por nome ou e-mail, sem acento, e a ação só vale para quem aparece", async ({
+    browser,
+  }) => {
+    const mine = uniqueEmail("search-a");
+    const other = uniqueEmail("search-b");
+    await seedUser(mine);
+    await seedUser(other);
+    const admin = await newAdminPage(browser);
+    await admin.goto("/perfil/administracao");
+    const search = admin.getByLabel("Buscar por nome ou e-mail");
+
+    await admin.getByLabel(`Selecionar ${other}`).check();
+    await search.fill(mine.toUpperCase());
+    await expect(admin.getByTestId(`user-${mine}`)).toBeVisible();
+    await expect(admin.getByTestId(`user-${other}`)).toHaveCount(0);
+    // The person hidden by the search is not part of the action.
+    await expect(admin.getByText("Marque uma ou mais pessoas")).toBeVisible();
+
+    await search.fill("zzzz-ninguem");
+    await expect(admin.getByTestId("no-users")).toBeVisible();
+    await search.fill("");
+    await expect(admin.getByTestId(`user-${other}`)).toBeVisible();
+  });
+
   test("o administrador exclui um usuário, com confirmação", async ({ browser }) => {
     const email = uniqueEmail("delete");
     await seedUser(email);

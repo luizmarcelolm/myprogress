@@ -7,6 +7,7 @@ import { generateInviteToken, hashInviteToken } from "@/lib/invite/token";
 import { todayInSaoPaulo } from "@/lib/profile/age";
 import { CATALOG } from "@/lib/training/catalog";
 import { isAlwaysAvailable } from "@/lib/training/equipment";
+import type { TrainingDays } from "@/lib/training/types";
 import { saveEquipmentAnswers } from "@/server/equipment";
 import { completeSetup, saveProfile } from "@/server/profile";
 import { createCredentialUser } from "@/server/users";
@@ -47,7 +48,7 @@ export type SeedOptions = {
    * "equipment": profile saved, equipment step pending. "none": brand new.
    */
   setup?: "done" | "diet" | "equipment" | "none";
-  trainingDays?: 3 | 4 | 5;
+  trainingDays?: TrainingDays;
   minutes?: number;
   /** Equipment the gym does not have, answered during the setup. */
   unavailable?: string[];

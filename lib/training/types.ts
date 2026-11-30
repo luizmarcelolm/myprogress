@@ -32,9 +32,18 @@ export const MUSCLE_LABELS: Record<Muscle, string> = {
 /** Joint load of an exercise (docs/escopo.md 4.3). */
 export type Load = "low" | "medium" | "high";
 
-export const SPLITS = ["full_body", "upper_lower", "upper_lower_push_pull_legs"] as const;
+export const SPLITS = [
+  "full_body",
+  "upper_lower",
+  "upper_lower_push_pull_legs",
+  "push_pull_legs",
+] as const;
 export type Split = (typeof SPLITS)[number];
 
+/** Training days per week the app builds a plan for. */
+export const TRAINING_DAYS = [2, 3, 4, 5, 6] as const;
+export type TrainingDays = (typeof TRAINING_DAYS)[number];
+export const isTrainingDays = (n: unknown): n is TrainingDays => TRAINING_DAYS.some((d) => d === n);
 /** One entry of the exercise catalog (also the shape of the seed data). */
 export type CatalogExercise = {
   slug: string;

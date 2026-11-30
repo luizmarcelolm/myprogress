@@ -1,10 +1,17 @@
 import type { Restriction } from "@/lib/schemas/profile";
 import { isAlwaysAvailable } from "./equipment";
 import { templateFor } from "./templates";
-import type { CatalogExercise, GeneratedPlan, PlanDay, PlanExercise, TemplateItem } from "./types";
+import type {
+  CatalogExercise,
+  GeneratedPlan,
+  PlanDay,
+  PlanExercise,
+  TemplateItem,
+  TrainingDays,
+} from "./types";
 
 export type PlanInput = {
-  trainingDays: 3 | 4 | 5;
+  trainingDays: TrainingDays;
   restrictions: readonly Restriction[];
   /** Equipment the person said the gym does not have. */
   unavailableEquipment: ReadonlySet<string>;

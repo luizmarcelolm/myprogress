@@ -66,8 +66,12 @@ test.describe("plano de treino (Etapa 3)", () => {
     await expect(page.getByText("é uma proposta")).toHaveCount(0);
   });
 
-  test("planos de 3 e 4 dias seguem a divisão e avisam que são proposta", async ({ browser }) => {
+  test("planos de 2, 3, 4 e 6 dias seguem a divisão e avisam que são proposta", async ({
+    browser,
+  }) => {
     for (const [days, names] of [
+      [2, ["Corpo inteiro A", "Corpo inteiro B"]],
+      [6, ["Empurrar A", "Puxar A", "Pernas A", "Empurrar B", "Puxar B", "Pernas B"]],
       [3, ["Corpo inteiro A", "Corpo inteiro B", "Corpo inteiro A"]],
       [4, ["Superior A", "Inferior A", "Superior B", "Inferior B"]],
     ] as const) {
@@ -106,11 +110,14 @@ test.describe("plano de treino (Etapa 3)", () => {
     const page = await freshPage(browser);
     await loginAndWait(page, email);
     await page.goto("/perfil/dados");
-    await page.getByRole("button", { name: "4", exact: true }).click();
+    for (const days of ["2", "3", "4", "5", "6"]) {
+      await expect(page.getByRole("button", { name: days, exact: true })).toBeVisible();
+    }
+    await page.getByRole("button", { name: "6", exact: true }).click();
     await page.getByRole("button", { name: "Salvar" }).click();
     await expect(page).toHaveURL(/\/perfil$/);
     await openPlan(page);
-    await expect(page.getByTestId("plan-day")).toHaveCount(4);
+    await expect(page.getByTestId("plan-day")).toHaveCount(6);
   });
 });
 

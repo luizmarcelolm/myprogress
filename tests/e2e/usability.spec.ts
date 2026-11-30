@@ -1,6 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { OWNER_MENU, seedMenu } from "./diet-helpers";
-import { freshPage, login, loginAndWait, newAdminPage, seedUser, uniqueEmail } from "./helpers";
+import {
+  freshPage,
+  login,
+  loginAndWait,
+  newAdminPage,
+  openAllCards,
+  seedUser,
+  uniqueEmail,
+} from "./helpers";
 import { seedPlateWeight } from "./workout-helpers";
 
 /** Smallest comfortable size for a finger (WCAG 2.5.5: 44 px; the scope asks 48 px for buttons). */
@@ -84,6 +92,13 @@ test.describe("usabilidade no celular (Etapa 7)", () => {
       "/plano/cardapio",
     ]) {
       await expectComfortable(page, path);
+    }
+    // Same screens with every card open: nothing may overflow or shrink.
+    for (const path of ["/hoje", "/plano", "/plano?aba=cardapio", "/progresso"]) {
+      await page.goto(path);
+      await openAllCards(page.locator("main"));
+      await page.waitForLoadState("networkidle");
+      expect(await problemsOn(page), `${path} (cards abertos)`).toEqual([]);
     }
     await page.goto("/hoje");
     await page.getByRole("button", { name: "Iniciar treino" }).click();

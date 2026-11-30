@@ -5,6 +5,7 @@ import type { PlanDayItems } from "@/components/plan/plan-days";
 import { CATALOG_BY_SLUG } from "@/lib/training/catalog";
 import { generatePlan } from "@/lib/training/plan";
 import { PROPOSED_SPLITS } from "@/lib/training/templates";
+import { isTrainingDays } from "@/lib/training/types";
 import { getUnavailableEquipment } from "@/server/equipment";
 
 /** The training week the person is about to get, built from the profile and the equipment answers. */
@@ -20,7 +21,7 @@ export async function previewPlan(
     getUnavailableEquipment(userId),
   ]);
   const days = settings?.trainingDays;
-  if (!settings || (days !== 3 && days !== 4 && days !== 5)) return null;
+  if (!settings || !isTrainingDays(days)) return null;
   const plan = generatePlan({
     trainingDays: days,
     restrictions: settings.restrictions,

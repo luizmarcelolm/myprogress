@@ -1,4 +1,4 @@
-import type { Split, Template, TemplateDay, TemplateItem } from "./types";
+import type { Split, Template, TemplateDay, TemplateItem, TrainingDays } from "./types";
 
 const item = (slug: string, sets: number, repMin: number, repMax: number): TemplateItem => ({
   slug,
@@ -63,7 +63,7 @@ const FIVE_DAY: TemplateDay[] = [
   },
 ];
 
-// ---- 4 and 3 days: PROPOSAL, not defined in the scope ----
+// ---- 3 and 4 days: PROPOSAL, not defined in the scope ----
 // The scope gives only the divisions (4.1). These lists reuse the exercises of the 5-day model,
 // keep its sets and repetitions, and use 5 to 6 exercises per workout. To be reviewed by the owner.
 
@@ -115,16 +115,38 @@ const FULL_BODY_B: TemplateDay = {
 
 const THREE_DAY: TemplateDay[] = [FULL_BODY_A, FULL_BODY_B, FULL_BODY_A];
 
-export const TEMPLATES: Record<3 | 4 | 5, Template> = {
+// ---- 2 and 6 days: PROPOSAL, not defined in the scope ----
+// 2 days: the two full-body workouts, A / B (each muscle once per workout, twice a week).
+// 6 days: push / pull / legs twice. Only exercises of the 5-day model; the second legs day is its
+// "Inferior" workout, so the week does not repeat the same legs twice. To be reviewed by the owner.
+
+const TWO_DAY: TemplateDay[] = [FULL_BODY_A, FULL_BODY_B];
+
+const PUSH = FIVE_DAY[2] as TemplateDay;
+const PULL = FIVE_DAY[3] as TemplateDay;
+const LEGS = FIVE_DAY[4] as TemplateDay;
+
+const SIX_DAY: TemplateDay[] = [
+  { ...PUSH, name: "Empurrar A" },
+  { ...PULL, name: "Puxar A" },
+  { ...LEGS, name: "Pernas A" },
+  { ...PUSH, name: "Empurrar B" },
+  { ...PULL, name: "Puxar B" },
+  { ...LOWER_A, name: "Pernas B" },
+];
+
+export const TEMPLATES: Record<TrainingDays, Template> = {
+  2: { split: "full_body", days: TWO_DAY },
   3: { split: "full_body", days: THREE_DAY },
   4: { split: "upper_lower", days: FOUR_DAY },
   5: { split: "upper_lower_push_pull_legs", days: FIVE_DAY },
+  6: { split: "push_pull_legs", days: SIX_DAY },
 };
 
 /** Which divisions are a proposal waiting for review (everything but the 5-day model). */
-export const PROPOSED_SPLITS: readonly Split[] = ["full_body", "upper_lower"];
+export const PROPOSED_SPLITS: readonly Split[] = ["full_body", "upper_lower", "push_pull_legs"];
 
 /** Division chosen by the days per week (docs/escopo.md 4.1). */
-export function templateFor(trainingDays: 3 | 4 | 5): Template {
+export function templateFor(trainingDays: TrainingDays): Template {
   return TEMPLATES[trainingDays];
 }

@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { formatDate } from "@/lib/format";
 import { deleteUsersAction, setUsersStatusAction } from "@/server/admin-actions";
 
@@ -17,11 +19,21 @@ type Row = {
 /** Tick one or more people, then choose the action. Your own account has no checkbox. */
 export function UserList({ users, currentUserId }: { users: Row[]; currentUserId: string }) {
   const [selected, setSelected] = useState<string[]>([]);
+  const [query, setQuery] = useState("");
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [pending, startTransition] = useTransition();
 
-  // Ignore ids that no longer exist (e.g. just deleted).
-  const chosen = users.filter((u) => selected.includes(u.id));
+  // Search by name or e-mail, ignoring case and accents.
+  const norm = (text: string) =>
+    text
+      .normalize("NFD")
+      .replace(/\p{Diacritic}/gu, "")
+      .toLowerCase();
+  const needle = norm(query.trim());
+  const visible = users.filter((u) => !needle || norm(`${u.name} ${u.email}`).includes(needle));
+
+  // Only people on screen count, so an action never reaches someone the search is hiding.
+  const chosen = visible.filter((u) => selected.includes(u.id));
   const count = chosen.length;
 
   function toggle(id: string) {
@@ -40,16 +52,35 @@ export function UserList({ users, currentUserId }: { users: Row[]; currentUserId
   const ids = chosen.map((u) => u.id);
 
   return (
-    <Card>
-      <CardTitle>Usuários</CardTitle>
+    <Card className="space-y-3">
+      <CardTitle className="mb-0">Usuários</CardTitle>
+      <div>
+        <Label htmlFor="user-search" className="sr-only">
+          Buscar por nome ou e-mail
+        </Label>
+        <Input
+          id="user-search"
+          type="search"
+          placeholder="Buscar por nome ou e-mail"
+          autoComplete="off"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
       <ul className="space-y-2" aria-label="Usuários">
-        {users.map((u) => {
+        {visible.length === 0 && (
+          <li className="text-muted-foreground" data-testid="no-users">
+            Ninguém encontrado.
+          </li>
+        )}
+        {visible.map((u) => {
           const blocked = u.status === "blocked";
           const isSelf = u.id === currentUserId;
+          const on = selected.includes(u.id);
           return (
             <li key={u.id} data-testid={`user-${u.email}`}>
               <label
-                className={`flex min-h-14 items-center gap-4 rounded-xl p-2 ${isSelf ? "" : "cursor-pointer active:bg-muted"}`}
+                className={`flex min-h-16 items-center gap-4 rounded-2xl border p-3 ${on ? "border-primary bg-primary/10" : "bg-background/40"} ${isSelf ? "" : "cursor-pointer active:bg-muted"}`}
               >
                 {isSelf ? (
                   <span className="size-7 shrink-0" aria-hidden />
@@ -58,7 +89,7 @@ export function UserList({ users, currentUserId }: { users: Row[]; currentUserId
                     type="checkbox"
                     className="size-7 shrink-0 accent-primary"
                     aria-label={`Selecionar ${u.email}`}
-                    checked={selected.includes(u.id)}
+                    checked={on}
                     onChange={() => toggle(u.id)}
                   />
                 )}
@@ -78,7 +109,7 @@ export function UserList({ users, currentUserId }: { users: Row[]; currentUserId
         })}
       </ul>
 
-      <div className="mt-4 space-y-3 border-t pt-4">
+      <div className="space-y-3 border-t pt-4">
         <p className="text-muted-foreground" aria-live="polite">
           {count === 0
             ? "Marque uma ou mais pessoas para bloquear, desbloquear ou excluir."

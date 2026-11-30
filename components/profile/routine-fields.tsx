@@ -2,23 +2,24 @@
 
 import { ChoiceButton } from "@/components/ui/choice-button";
 import { Stepper } from "@/components/ui/stepper";
+import { TRAINING_DAYS } from "@/lib/training/types";
 import type { Draft } from "./draft";
 
 type Props = { draft: Draft; onChange: (patch: Partial<Draft>) => void };
 
-const DAYS = [3, 4, 5] as const;
+const DAYS = TRAINING_DAYS;
 
 export function RoutineFields({ draft, onChange }: Props) {
   return (
     <div className="space-y-5">
       <fieldset>
         <legend className="mb-1 text-base font-medium">Dias de treino por semana</legend>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-5 gap-2">
           {DAYS.map((d) => (
             <ChoiceButton
               key={d}
               selected={draft.trainingDays === d}
-              className="text-center text-2xl"
+              className="px-0 text-center text-2xl"
               onClick={() => onChange({ trainingDays: d })}
             >
               {d}

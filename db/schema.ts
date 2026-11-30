@@ -226,7 +226,7 @@ export const trainingPlan = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     split: text("split", {
-      enum: ["full_body", "upper_lower", "upper_lower_push_pull_legs"],
+      enum: ["full_body", "upper_lower", "upper_lower_push_pull_legs", "push_pull_legs"],
     }).notNull(),
     startDate: date("start_date", { mode: "string" }).notNull(),
     active: boolean("active").notNull().default(true),

@@ -7,13 +7,14 @@ import { useHydrated } from "@/lib/use-hydrated";
 import { CATALOG_BY_SLUG } from "@/lib/training/catalog";
 import { EQUIPMENT_LABELS } from "@/lib/training/equipment";
 import { generatePlan, nextEquipmentToAsk } from "@/lib/training/plan";
+import type { TrainingDays } from "@/lib/training/types";
 import type { CatalogExercise, GeneratedPlan } from "@/lib/training/types";
 import { saveEquipmentAction } from "@/server/setup-actions";
 import { Button } from "@/components/ui/button";
 import { EquipmentQuestion } from "./equipment-question";
 
 type Answer = { equipment: string; available: boolean };
-type Props = { trainingDays: 3 | 4 | 5; restrictions: Restriction[] };
+type Props = { trainingDays: TrainingDays; restrictions: Restriction[] };
 
 const TOTAL_STEPS = 6;
 

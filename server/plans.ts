@@ -5,6 +5,7 @@ import { exercise, planDay, planExercise, profile, trainingPlan } from "@/db/sch
 import { todayInSaoPaulo } from "@/lib/profile/age";
 import { CATALOG_BY_SLUG } from "@/lib/training/catalog";
 import { generatePlan } from "@/lib/training/plan";
+import { isTrainingDays } from "@/lib/training/types";
 import { getUnavailableEquipment } from "@/server/equipment";
 
 /**
@@ -19,7 +20,7 @@ export async function rebuildPlan(userId: string): Promise<void> {
     .limit(1);
   if (!settings) throw new Error("Profile not found");
   const days = settings.trainingDays;
-  if (days !== 3 && days !== 4 && days !== 5) throw new Error("Invalid training days");
+  if (!isTrainingDays(days)) throw new Error("Invalid training days");
 
   const [unavailableEquipment, exerciseRows] = await Promise.all([
     getUnavailableEquipment(userId),

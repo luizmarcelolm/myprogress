@@ -84,6 +84,7 @@ test.describe("tela Perfil", () => {
     await loginAndWait(page, email);
     await page.getByRole("link", { name: "Perfil" }).click();
     await expect(page.getByTestId("target-protein")).toHaveText("≈104 g");
+    await expect(page.getByText("65 kg", { exact: true })).toBeVisible(); // summary of the profile
 
     await page.getByRole("link", { name: "Editar dados" }).click();
     await expect(page.getByLabel("Peso (kg)")).toHaveValue("65");
