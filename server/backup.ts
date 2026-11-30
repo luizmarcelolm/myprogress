@@ -24,7 +24,8 @@ import {
 
 /**
  * Every table of the app as JSON (docs/escopo.md 2, "Backup"). Left out on purpose: passwords
- * (`account`), sessions, verification codes, the login rate counters and the hash of invite tokens.
+ * (`account`), sessions, verification codes, the login rate counters, the fingerprint keys
+ * (`passkey`) and the hash of invite tokens.
  */
 export async function buildBackup() {
   const tables = {

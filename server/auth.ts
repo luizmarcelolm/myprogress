@@ -1,9 +1,22 @@
+import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
+
+/**
+ * A passkey belongs to the site address it was created on (WebAuthn "relying party"), so it is taken
+ * from BETTER_AUTH_URL: localhost on the computer, the Vercel address in production.
+ */
+function siteHost(): string {
+  try {
+    return new URL(process.env.BETTER_AUTH_URL ?? "").hostname;
+  } catch {
+    return "localhost";
+  }
+}
 
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
@@ -31,6 +44,10 @@ export const auth = betterAuth({
     customRules: {
       "/sign-in/email": { window: 60, max: 5 },
       "/sign-up/email": { window: 60, max: 3 },
+      // Fingerprint sign-in: the phone must sign a one-time challenge, so guessing is not possible,
+      // but the endpoints are still limited like the password login.
+      "/passkey/generate-authenticate-options": { window: 60, max: 10 },
+      "/passkey/verify-authentication": { window: 60, max: 10 },
     },
   },
   databaseHooks: {
@@ -50,5 +67,17 @@ export const auth = betterAuth({
       },
     },
   },
-  plugins: [nextCookies()],
+  plugins: [
+    passkey({
+      rpID: siteHost(),
+      rpName: "My Progress",
+      // Fingerprint (or the phone's screen lock) is always checked, and the key is the phone's own.
+      authenticatorSelection: {
+        authenticatorAttachment: "platform",
+        residentKey: "required",
+        userVerification: "required",
+      },
+    }),
+    nextCookies(), // keep last
+  ],
 });

@@ -50,7 +50,7 @@ Tudo roda em planos gratuitos, que sobram para dois usuários.
 - `BETTER_AUTH_SECRET`: texto aleatório longo, gerado na Etapa 1.
 - `BETTER_AUTH_URL`: `http://localhost:3000` no computador; o endereço do Vercel em produção.
 
-Sem login com Google: só e-mail e senha.
+Sem login com Google: e-mail e senha, e, se a pessoa quiser, a digital do celular (passkey; seções 3.1 e 3.7).
 
 **Fotos dos exercícios:** [Free Exercise DB](https://github.com/yuhonas/free-exercise-db), domínio público, cerca de 870 exercícios com imagens JPEG e campo de equipamento. As imagens e o JSON ficam dentro do projeto (`/public/exercises`), sem depender de serviço externo. Os nomes e instruções são traduzidos para português uma vez, num arquivo de seed, só para os exercícios usados no catálogo do app.
 
@@ -92,7 +92,7 @@ Regras:
 Tema escuro, fonte grande, botões com no mínimo 48 px de altura. Barra fixa embaixo com quatro abas: **Hoje · Progresso · Plano · Perfil**.
 
 **3.1 Login**
-E-mail e senha. Não existe cadastro aberto: criar conta só pelo link de convite. Usuário bloqueado não consegue entrar.
+E-mail e senha. Não existe cadastro aberto: criar conta só pelo link de convite. Usuário bloqueado não consegue entrar. Abaixo do botão **Entrar**, um **ou** e o botão **Entrar com digital** (como em apps de Android): ele só aparece onde o navegador aceita passkey e só entra quem ativou a digital em Perfil › Desbloqueio por digital. A senha continua valendo sempre.
 
 **3.2 Configuração inicial (uma vez, em passos curtos)**
 
@@ -133,7 +133,7 @@ E-mail e senha. Não existe cadastro aberto: criar conta só pelo link de convit
 A semana de treino (dia → exercícios) e o cardápio-base com metas de calorias e proteína. Permite trocar um exercício ou alimento por um equivalente.
 
 **3.7 Perfil**
-Editar dados, restrições, dias e minutos de treino (o plano é remontado sem perder o histórico), **Equipamentos da academia** (lista Tem / Não tem por aparelho; ao salvar, o plano é remontado e a sequência de treinos continua de onde estava), perfil (Recomposição / Ganho de massa), sair. Para o administrador, aparece também o item Administração (seção 3.8).
+Editar dados, restrições, dias e minutos de treino (o plano é remontado sem perder o histórico), **Desbloqueio por digital** (ativar a digital neste celular, ver os celulares cadastrados e remover, com confirmação), **Equipamentos da academia** (lista Tem / Não tem por aparelho; ao salvar, o plano é remontado e a sequência de treinos continua de onde estava), perfil (Recomposição / Ganho de massa), sair. Para o administrador, aparece também o item Administração (seção 3.8).
 
 **3.8 Administração (dentro do Perfil, só para o administrador)**
 
@@ -328,6 +328,7 @@ Tabelas de catálogo são compartilhadas (sem `user_id`); todas as tabelas com d
 | Tabela | Tipo | Campos principais |
 | --- | --- | --- |
 | user, session, account | Login (Better Auth) | Gerenciadas pela biblioteca |
+| passkey | Login (plugin `@better-auth/passkey`) | user_id, credential_id, public_key, counter, device_type, backed_up, transports, aaguid, name, created_at. Uma linha por celular com a digital ativada; só a chave pública fica no banco. Índices: user_id e credential_id (único) |
 | profile | Pessoal | user_id, sex, birth_date, height_cm, activity_factor, goal (recomposition / muscle_gain), training_days, minutes_per_session, restrictions (knee, shoulder, lower_back), plate_weight_kg |
 | exercise | Catálogo | id, slug, name_pt, instructions_pt, image_paths, primary_muscle, secondary_muscles, equipment, is_compound, knee_load, shoulder_load, rest_seconds |
 | exercise_substitute | Catálogo | exercise_id, substitute_id, priority |
@@ -468,7 +469,8 @@ Toda alteração roda os testes; se algum falhar, o deploy em produção não ac
 
 **9.2 Testes de ponta a ponta (Playwright, viewport de celular)**
 
-- Criar conta por convite, entrar, sair; convite expirado, usado, cancelado ou inexistente é recusado; usuário bloqueado não entra; usuário comum não acessa a Administração.
+- Criar conta por convite, entrar, sair; convite expirado, usado, cancelado ou inexistente é recusado; usuário bloqueado não entra (nem com a digital); usuário comum não acessa a Administração.
+- Ativar a digital no Perfil e entrar com ela; remover a digital; a pessoa B não vê nem remove a digital da pessoa A (leitor de digital virtual do Chromium).
 - Fazer a configuração inicial completa.
 - Fazer um treino inteiro no modo guiado.
 - Marcar refeições e registrar peso.
@@ -485,7 +487,7 @@ Nenhuma etapa está pronta sem passar por este checklist. A IA verifica cada ite
 2. **Se um segredo vazar num commit:** trocar na hora a senha do banco no Neon e o `BETTER_AUTH_SECRET`. Apagar o commit não basta, porque o histórico fica.
 3. **Isolamento de dados:** toda Server Action e Route Handler verifica a sessão e filtra por `user_id` no servidor. Existe teste tentando ler e alterar dados de outro usuário.
 4. **Entrada validada:** todo dado que chega ao servidor passa por Zod. Consultas só pelo Drizzle, nunca SQL montado com texto.
-5. **Login:** senhas com hash (Better Auth), limite de tentativas no login e no cadastro, cookies `httpOnly` e `secure`.
+5. **Login:** senhas com hash (Better Auth), limite de tentativas no login e no cadastro, cookies `httpOnly` e `secure`. **Digital (passkey):** a chave privada nunca sai do celular e o servidor guarda só a chave pública; a verificação da digital (ou do bloqueio de tela) é sempre exigida; a conta bloqueada não abre sessão por digital (a mesma trava da senha) e há limite de tentativas nas chamadas de login por digital; só o dono vê e remove as próprias digitais; a mensagem de erro é uma só, sem revelar se a conta existe ou está bloqueada. A digital pertence ao endereço do site (`BETTER_AUTH_URL`): se o endereço mudar, é preciso cadastrar de novo.
 6. **Convites:** token aleatório longo, guardado só como hash, uso único, 24 horas.
 7. **Administração:** toda ação de admin checa `role = admin` no servidor.
 8. **Cabeçalhos de segurança** no `next.config`: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy.

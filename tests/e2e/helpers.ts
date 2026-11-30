@@ -226,7 +226,7 @@ export async function login(page: Page, email: string, password = E2E_PASSWORD) 
   await page.goto("/login");
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Senha", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
 }
 
 export async function loginAndWait(page: Page, email: string) {

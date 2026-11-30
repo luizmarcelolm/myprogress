@@ -161,7 +161,7 @@ test.describe("backup (Etapa 7)", () => {
     }
     expect(backup.tables.user?.length).toBeGreaterThan(0);
     // Left out on purpose.
-    for (const table of ["account", "session", "verification", "rateLimit"])
+    for (const table of ["account", "session", "verification", "rateLimit", "passkey"])
       expect(backup.tables[table]).toBeUndefined();
     expect(raw).not.toContain("tokenHash");
     expect(raw).not.toMatch(/"password"/);

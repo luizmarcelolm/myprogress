@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, Dumbbell, Pencil, ShieldCheck } from "lucide-react";
+import { ChevronRight, Dumbbell, Fingerprint, Pencil, ShieldCheck } from "lucide-react";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { TargetSummary } from "@/components/profile/target-summary";
 import { Card } from "@/components/ui/card";
@@ -77,6 +77,11 @@ export default async function ProfilePage() {
         <Link href="/perfil/equipamentos" className={rowClass}>
           <Dumbbell aria-hidden className="size-5 text-primary" />
           <span className="flex-1">Equipamentos da academia</span>
+          <ChevronRight aria-hidden className="size-5 text-muted-foreground" />
+        </Link>
+        <Link href="/perfil/digital" className={rowClass}>
+          <Fingerprint aria-hidden className="size-5 text-primary" />
+          <span className="flex-1">Desbloqueio por digital</span>
           <ChevronRight aria-hidden className="size-5 text-muted-foreground" />
         </Link>
         {user.role === "admin" && (

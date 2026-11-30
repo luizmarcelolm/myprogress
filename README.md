@@ -78,6 +78,17 @@ Erros do servidor e das telas vão para a tabela `error_log` (sem senha, token, 
 - **Dieta** (`lib/nutrition`): valores por 100 g da TACO 4 e medidas caseiras do IBGE (POF 2008-2009); leite e kefir do USDA (a TACO não tem). O app ajusta as porções do que a pessoa já come para bater calorias e proteína; a pessoa confirma antes de adotar. Dados e mapeamento em `scripts/data/` (`python scripts/data/build_foods.py` regenera `db/seed/data/*.json`).
 - **Acompanhamento** (`lib/progress`): peso e cintura **uma vez por semana, no domingo** (card "Pesagem da semana" na Hoje, que continua aparecendo nos dias seguintes se o domingo for esquecido; a seção Medidas em Progresso corrige ou registra qualquer dia). Como uma pesagem por semana é mais ruidosa que a média de vários dias, um ajuste de calorias por peso só vale quando o mesmo movimento se repete em 2 domingos seguidos, e o primeiro só pode vir depois de 3 domingos de dados; na primeira abertura da semana o app monta o relatório da semana que passou, com no máximo um ajuste de calorias que só vale depois do toque em **Aplicar ajuste**. Interpretações minhas do escopo (exercícios principais, "cintura parada", "peso sem cair", adesão) estão comentadas no código.
 
+## Entrar com a digital do celular
+
+Além do e-mail e senha, a tela de login tem **Entrar com digital** (abaixo do botão Entrar). Funciona com passkey (WebAuthn), pelo plugin oficial `@better-auth/passkey` (mesma versão do Better Auth).
+
+- **Ativar:** entre uma vez com e-mail e senha e vá em **Perfil › Desbloqueio por digital › Ativar digital neste celular**. O Android pede a digital. Na tela dá para ver os celulares cadastrados e **remover** um. Se pedir para entrar de novo com a senha, é a proteção de sessão antiga: entre com e-mail e senha e tente outra vez.
+- **O que precisa:** endereço HTTPS (o Vercel já é; `localhost` também vale), navegador com suporte (Chrome no Android) e uma digital ou bloqueio de tela configurado no celular. Onde não há suporte, o botão nem aparece.
+- **O que fica no servidor:** só a chave pública (tabela `passkey`, migration `0009`). A digital em si nunca sai do celular. A chave pública **não** entra no backup em JSON.
+- **O endereço importa:** a digital pertence ao site em que foi criada (o endereço de `BETTER_AUTH_URL`). No computador vale o `localhost`; em produção, o endereço do Vercel. Se o endereço mudar (domínio novo, ou um endereço de pré-visualização do Vercel), cadastre de novo. A senha continua sendo a reserva para perda ou troca de celular.
+- **Segurança:** usuário bloqueado não entra por digital (a trava é a mesma da senha), há limite de tentativas e cada pessoa só enxerga e remove as próprias digitais. Depois de atualizar o código, rode `npm run db:migrate`.
+- **Testes:** os e2e usam o leitor de digital virtual do Chromium (`tests/e2e/passkey.spec.ts`).
+
 ## Segurança
 
 - Segredos fora do Git: `.env*` ignorado (só `.env.example`). O **gitleaks** roda no commit (husky; instale com `winget install Gitleaks.Gitleaks`) e no CI. Se um segredo vazar, troque a senha do banco no Neon e o `BETTER_AUTH_SECRET` na hora: apagar o commit não basta.

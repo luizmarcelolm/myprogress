@@ -2,19 +2,29 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Fingerprint } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
+import { signInFailureMessage } from "@/lib/auth/passkey-messages";
 import { loginSchema } from "@/lib/schemas/auth";
+import { usePasskeySupport } from "@/lib/use-passkey-support";
 import { useHydrated } from "@/lib/use-hydrated";
 
+/** E-mail and password first; below it, "Entrar com digital" (the phone's fingerprint), as in Android apps. */
 export function LoginForm() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const hydrated = useHydrated();
+  const passkeys = usePasskeySupport();
+
+  function enter() {
+    router.replace("/hoje");
+    router.refresh();
+  }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,8 +50,19 @@ export function LoginForm() {
       setPending(false);
       return;
     }
-    router.replace("/hoje");
-    router.refresh();
+    enter();
+  }
+
+  async function onFingerprint() {
+    setPending(true);
+    setError(null);
+    const { error: passkeyError } = await authClient.signIn.passkey();
+    if (passkeyError) {
+      setError(signInFailureMessage(passkeyError));
+      setPending(false);
+      return;
+    }
+    enter();
   }
 
   return (
@@ -62,6 +83,25 @@ export function LoginForm() {
       <Button type="submit" size="full" disabled={pending || !hydrated}>
         {pending ? "Entrando..." : "Entrar"}
       </Button>
+      {passkeys && (
+        <>
+          <div className="flex items-center gap-3 text-muted-foreground" aria-hidden>
+            <span className="h-px flex-1 bg-border" />
+            <span>ou</span>
+            <span className="h-px flex-1 bg-border" />
+          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            size="full"
+            disabled={pending || !hydrated}
+            onClick={onFingerprint}
+          >
+            <Fingerprint aria-hidden className="size-6" />
+            Entrar com digital
+          </Button>
+        </>
+      )}
     </form>
   );
 }

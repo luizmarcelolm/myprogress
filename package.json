@@ -20,6 +20,7 @@
     "restore": "tsx --env-file=.env.local scripts/restore.ts"
   },
   "dependencies": {
+    "@better-auth/passkey": "^1.7.29",
     "@neondatabase/serverless": "^1.2.2",
     "@radix-ui/react-slot": "^1.5.0",
     "better-auth": "^1.7.29",

@@ -90,6 +90,7 @@ test.describe("usabilidade no celular (Etapa 7)", () => {
       "/perfil",
       "/perfil/dados",
       "/perfil/equipamentos",
+      "/perfil/digital",
       "/plano/cardapio",
     ]) {
       await expectComfortable(page, path);
