@@ -1,5 +1,5 @@
 import { LoadChart, WaistChart, WeightChart } from "@/components/progress/charts";
-import { Card, CardTitle } from "@/components/ui/card";
+import { CollapsibleCard } from "@/components/ui/collapsible-card";
 import { formatNumber } from "@/lib/format";
 import { getProgressData } from "@/server/progress-data";
 import { requireUser } from "@/server/session";
@@ -14,50 +14,67 @@ export default async function ProgressPage() {
   const last = weights.at(-1);
   const lastWaist = waists.at(-1);
   return (
-    <div className="space-y-4">
-      <h1 className="text-3xl font-bold">Progresso</h1>
+    <div className="space-y-2">
+      <h1 className="mb-2 text-3xl font-bold">Progresso</h1>
 
-      <Card className="space-y-3" data-testid="weight-section">
-        <CardTitle className="mb-0">Peso</CardTitle>
-        {last ? (
-          <>
-            <p data-testid="weight-summary">
+      <CollapsibleCard
+        data-testid="weight-section"
+        title="Peso"
+        summary={
+          last ? (
+            <span data-testid="weight-summary">
               Último: {formatNumber(last.value, 1)} kg · média de 7 dias:{" "}
               {formatNumber(last.average, 1)} kg
-            </p>
-            <WeightChart data={weights} />
-          </>
+            </span>
+          ) : (
+            "Ainda sem registros"
+          )
+        }
+      >
+        {last ? (
+          <WeightChart data={weights} />
         ) : (
           <p className="text-muted-foreground">
             Registre seu peso na tela Hoje para ver o gráfico.
           </p>
         )}
-      </Card>
+      </CollapsibleCard>
 
-      <Card className="space-y-3" data-testid="waist-section">
-        <CardTitle className="mb-0">Cintura</CardTitle>
+      <CollapsibleCard
+        data-testid="waist-section"
+        title="Cintura"
+        summary={
+          lastWaist ? (
+            <span data-testid="waist-summary">Última: {formatNumber(lastWaist.value, 1)} cm</span>
+          ) : (
+            "Ainda sem registros"
+          )
+        }
+      >
         {lastWaist ? (
-          <>
-            <p data-testid="waist-summary">Última: {formatNumber(lastWaist.value, 1)} cm</p>
-            <WaistChart data={waists} />
-          </>
+          <WaistChart data={waists} />
         ) : (
           <p className="text-muted-foreground">
             Meça a cintura na segunda-feira para ver o gráfico.
           </p>
         )}
-      </Card>
+      </CollapsibleCard>
 
-      <Card className="space-y-3" data-testid="load-section">
-        <CardTitle className="mb-0">Cargas</CardTitle>
+      <CollapsibleCard
+        data-testid="load-section"
+        title="Cargas"
+        summary={
+          loads.length > 0 ? `${loads.length} exercícios com carga registrada` : "Ainda sem treinos"
+        }
+      >
         {loads.length > 0 ? (
           <LoadChart series={loads} />
         ) : (
           <p className="text-muted-foreground">Faça treinos para ver a evolução das cargas.</p>
         )}
-      </Card>
+      </CollapsibleCard>
 
-      <section aria-label="Relatórios anteriores" className="space-y-3">
+      <section aria-label="Relatórios anteriores" className="space-y-2 pt-2">
         <h2 className="text-2xl font-bold">Relatórios semanais</h2>
         {reports.length === 0 ? (
           <p className="text-muted-foreground">
@@ -65,14 +82,18 @@ export default async function ProgressPage() {
           </p>
         ) : (
           reports.map((report) => (
-            <Card key={report.id} data-testid="past-report">
-              <p className="mb-2 font-semibold">{weekLabel(report.weekStart)}</p>
+            <CollapsibleCard
+              key={report.id}
+              data-testid="past-report"
+              title={weekLabel(report.weekStart)}
+              summary={report.lines[0]}
+            >
               <ul className="space-y-1">
                 {report.lines.map((line) => (
                   <li key={line}>{line}</li>
                 ))}
               </ul>
-            </Card>
+            </CollapsibleCard>
           ))
         )}
       </section>

@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, eq, gt, gte, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { bodyMeasurement, exercise, setLog, workoutSession } from "@/db/schema";
 import { todayInSaoPaulo } from "@/lib/profile/age";
@@ -14,7 +14,7 @@ import { addDays, weekStartOf } from "@/lib/progress/week";
 import { CATALOG_BY_SLUG } from "@/lib/training/catalog";
 import { listReports, type StoredReport } from "@/server/weekly-report";
 
-export type LoadSeries = { slug: string; name: string; points: WeekPoint[] };
+export type LoadSeries = { slug: string; name: string; points: WeekPoint[]; lastDay: string };
 export type ProgressData = {
   weights: AveragedPoint[];
   waists: WeekPoint[];
@@ -41,32 +41,18 @@ export async function getProgressData(userId: string): Promise<ProgressData> {
       .from(bodyMeasurement)
       .where(and(eq(bodyMeasurement.userId, userId), gte(bodyMeasurement.date, since))),
     db
-      .select({ slug: exercise.slug, weightKg: setLog.weightKg, day })
+      .select({ slug: exercise.slug, namePt: exercise.namePt, weightKg: setLog.weightKg, day })
       .from(setLog)
       .innerJoin(workoutSession, eq(workoutSession.id, setLog.sessionId))
       .innerJoin(exercise, eq(exercise.id, setLog.exerciseId))
       .where(
-        and(
-          eq(workoutSession.userId, userId),
-          inArray(exercise.slug, [...MAIN_LIFT_SLUGS]),
-          sql`${day} >= ${since}`,
-        ),
+        and(eq(workoutSession.userId, userId), gt(setLog.weightKg, 0), sql`${day} >= ${since}`),
       ),
     listReports(userId),
   ]);
 
   const recent = measurements.filter((m) => m.date >= addDays(today, -WEIGHT_DAYS));
-  const loads = MAIN_LIFT_SLUGS.flatMap((slug): LoadSeries[] => {
-    const points = weeklyMax(
-      sets
-        .filter((s) => s.slug === slug && s.weightKg > 0)
-        .map((s) => ({ date: s.day, value: s.weightKg })),
-      weekStartOf,
-    );
-    return points.length === 0
-      ? []
-      : [{ slug, name: CATALOG_BY_SLUG.get(slug)?.namePt ?? slug, points }];
-  });
+  const loads = loadSeries(sets);
   return {
     weights: movingAverage(recent.map((m) => ({ date: m.date, value: m.weightKg }))),
     waists: weeklyLatest(
@@ -78,4 +64,28 @@ export async function getProgressData(userId: string): Promise<ProgressData> {
     loads,
     reports,
   };
+}
+
+/**
+ * One series per exercise with a registered load: main lifts first (in the scope order), then the
+ * others by name. lastDay lets the screen open the exercise trained most recently.
+ */
+function loadSeries(sets: { slug: string; namePt: string; weightKg: number; day: string }[]) {
+  const bySlug = new Map<string, typeof sets>();
+  for (const set of sets) bySlug.set(set.slug, [...(bySlug.get(set.slug) ?? []), set]);
+  const rank = (slug: string) => {
+    const i = (MAIN_LIFT_SLUGS as readonly string[]).indexOf(slug);
+    return i === -1 ? MAIN_LIFT_SLUGS.length : i;
+  };
+  return [...bySlug.entries()]
+    .map(([slug, rows]): LoadSeries => ({
+      slug,
+      name: CATALOG_BY_SLUG.get(slug)?.namePt ?? rows[0]?.namePt ?? slug,
+      points: weeklyMax(
+        rows.map((r) => ({ date: r.day, value: r.weightKg })),
+        weekStartOf,
+      ),
+      lastDay: rows.reduce((last, r) => (r.day > last ? r.day : last), ""),
+    }))
+    .sort((a, b) => rank(a.slug) - rank(b.slug) || a.name.localeCompare(b.name, "pt-BR"));
 }

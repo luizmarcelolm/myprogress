@@ -1,7 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
 import { applyAdjustment } from "@/server/report-decisions";
 import { OWNER_MENU, seedMenu } from "./diet-helpers";
-import { freshPage, loginAndWait, openCard, openMenuTab, seedUser, uniqueEmail } from "./helpers";
+import {
+  freshPage,
+  loginAndWait,
+  openAllCards,
+  openCard,
+  openMenuTab,
+  seedUser,
+  uniqueEmail,
+} from "./helpers";
 import {
   backdateProfile,
   deleteTodayMeasurement,
@@ -222,6 +230,7 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     await openToday(page, email);
     await page.getByRole("link", { name: "Progresso" }).click();
 
+    await openAllCards(page.locator("main"));
     await expect(page.getByTestId("weight-summary")).toContainText("média de 7 dias");
     await expect(page.getByTestId("waist-summary")).toContainText("Última: 91 cm"); // today's waist, saved by the setup;
     await expect(
@@ -234,7 +243,7 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     await expect(page.locator("svg.recharts-surface").first()).toBeVisible();
 
     // Choosing another exercise changes the chart.
-    await page.getByRole("button", { name: "Remada sentada na máquina" }).click();
+    await page.getByLabel("Exercício").selectOption({ label: "Remada sentada na máquina" });
     await expect(
       page.getByRole("img", { name: /Gráfico da carga semanal: Remada sentada na máquina/ }),
     ).toBeVisible();

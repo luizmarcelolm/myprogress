@@ -13,7 +13,9 @@ import {
   freshPage,
   login,
   loginAndWait,
+  openAllCards,
   openCard,
+  openMenuTab,
   newAdminPage,
   registerSimpleDiet,
   seedUser,
@@ -58,6 +60,8 @@ test.describe("isolamento entre usuários (Etapa 7)", () => {
     await loginAndWait(pageA, a.email);
     await expect(pageA.getByTestId("report-card")).toBeVisible(); // A has a report
     await pageA.getByRole("link", { name: "Plano", exact: true }).click();
+    await openMenuTab(pageA);
+    await openAllCards(pageA.getByTestId("menu-view"));
     await expect(
       pageA.getByText(SECRET_FOOD.toLowerCase(), { exact: false }).first(),
     ).toBeVisible();
