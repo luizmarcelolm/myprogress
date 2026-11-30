@@ -37,8 +37,7 @@ export default async function ProgressPage() {
         summary={
           last ? (
             <span data-testid="weight-summary">
-              Último: {formatNumber(last.value, 1)} kg · média de 7 dias:{" "}
-              {formatNumber(last.average, 1)} kg
+              Último: {formatNumber(last.value, 1)} kg ({weekLabel(last.week).toLowerCase()})
             </span>
           ) : (
             "Ainda sem registros"
@@ -48,9 +47,7 @@ export default async function ProgressPage() {
         {last ? (
           <WeightChart data={weights} />
         ) : (
-          <p className="text-muted-foreground">
-            Registre seu peso na tela Hoje para ver o gráfico.
-          </p>
+          <p className="text-muted-foreground">Registre seu peso no domingo para ver o gráfico.</p>
         )}
       </SectionCard>
 
@@ -68,9 +65,7 @@ export default async function ProgressPage() {
         {lastWaist ? (
           <WaistChart data={waists} />
         ) : (
-          <p className="text-muted-foreground">
-            Meça a cintura na segunda-feira para ver o gráfico.
-          </p>
+          <p className="text-muted-foreground">Meça a cintura no domingo para ver o gráfico.</p>
         )}
       </SectionCard>
 

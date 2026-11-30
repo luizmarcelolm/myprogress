@@ -25,6 +25,17 @@ export function weekEnd(weekStart: string): string {
   return addDays(weekStart, 6);
 }
 
-export function isMonday(isoDate: string): boolean {
-  return weekStartOf(isoDate) === isoDate;
+/** Sunday of the week that contains `isoDate` (Monday to Sunday): the day weight and waist are measured. */
+export function sundayOf(isoDate: string): string {
+  return addDays(weekStartOf(isoDate), 6);
+}
+
+/** The most recent Sunday on or before `isoDate` (today itself when it is a Sunday). */
+export function lastSunday(isoDate: string): string {
+  const sunday = sundayOf(isoDate);
+  return sunday > isoDate ? addDays(sunday, -7) : sunday;
+}
+
+export function isSunday(isoDate: string): boolean {
+  return sundayOf(isoDate) === isoDate;
 }

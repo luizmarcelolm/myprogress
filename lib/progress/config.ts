@@ -2,14 +2,21 @@
 // the 2-week window and the 70% adherence cut are practical, conservative choices by trainers;
 // they live here so they are easy to change.
 
-/** Fewer weigh-ins than this in the week: nothing is adjusted, the report only warns. */
-export const MIN_WEIGH_INS = 4;
+/**
+ * Weight and waist are measured once a week, on Sunday (docs/escopo.md 6.1), so the week has one
+ * weigh-in. Without it nothing is adjusted: the report only warns.
+ */
+export const MIN_WEIGH_INS = 1;
 
 export const KCAL_STEP_UP = 150;
 export const KCAL_STEP_DOWN_RECOMPOSITION = 150;
 export const KCAL_STEP_DOWN_SMALL = 100;
 
-/** Recomposition (docs/escopo.md 6.3). Percentages are changes of the weekly average weight. */
+/**
+ * Recomposition (docs/escopo.md 6.3). Percentages are changes of the weight between two Sundays.
+ * A weight rule only fires when the same thing happened two Sundays in a row (a single weigh-in is
+ * noisy), see lib/progress/adjust-rules.ts.
+ */
 export const RECOMP_FAST_LOSS_PCT = 0.5; // fell more than this -> +150 kcal
 export const RECOMP_RISING_PCT = 0.25; // rose more than this -> -100 kcal
 export const RECOMP_LOW_ADHERENCE_PCT = 70; // below this: do not cut calories

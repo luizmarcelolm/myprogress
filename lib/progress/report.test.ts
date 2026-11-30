@@ -26,12 +26,12 @@ const input = (overrides: Partial<ReportInput> = {}): ReportInput => ({
   currentKcal: 2060,
   restingKcal: 1476,
   weeks: [
-    week("2026-02-16", [66, 66, 66, 66, 66], 92, { "supino-halteres": 26 }),
-    week("2026-02-23", [65.7, 65.7, 65.7, 65.7, 65.7], 91, {
+    week("2026-02-16", [66], 92, { "supino-halteres": 26 }),
+    week("2026-02-23", [65.7], 91, {
       "supino-halteres": 27,
       "remada-sentada-maquina": 40,
     }),
-    week("2026-03-02", [65.4, 65.4, 65.4, 65.4, 65.4], 90, {
+    week("2026-03-02", [65.4], 90, {
       "supino-halteres": 28,
       "remada-sentada-maquina": 41,
     }),
@@ -43,7 +43,7 @@ const input = (overrides: Partial<ReportInput> = {}): ReportInput => ({
 });
 
 describe("weekly report numbers (docs/escopo.md 6.2)", () => {
-  it("average weight, change in kg and %, waist changes against 1 and 2 weeks before", () => {
+  it("Sunday weight, change in kg and %, waist changes against 1 and 2 weeks before", () => {
     const report = buildReport(input());
     expect(report.avgWeightKg).toBeCloseTo(65.4, 6);
     expect(report.weightChangeKg).toBeCloseTo(-0.3, 6);
@@ -59,20 +59,20 @@ describe("weekly report numbers (docs/escopo.md 6.2)", () => {
   it("first week with data: no comparison, no adjustment", () => {
     const report = buildReport(
       input({
-        weeks: [week("a", [], null), week("b", [], null), week("2026-03-02", [66, 66, 66, 66], 90)],
+        weeks: [week("a", [], null), week("b", [], null), week("2026-03-02", [66], 90)],
       }),
     );
     expect(report.weightChangePct).toBeNull();
     expect(report.decision.rule).toBe("none");
     expect(reportLines(report, names)[0]).toBe(
-      "Peso médio: 66 kg (primeira semana com dados). Cintura: 90 cm.",
+      "Peso: 66 kg (primeira semana com dados). Cintura: 90 cm.",
     );
   });
 
   it("suggests the profile change from the waist/height ratio", () => {
     const report = buildReport(
       input({
-        weeks: [week("a", [65], 83), week("b", [65], 82), week("2026-03-02", [65, 65, 65, 65], 81)],
+        weeks: [week("a", [65], 83), week("b", [65], 82), week("2026-03-02", [65], 81)],
       }),
     );
     expect(report.goalSuggestion).toBe("muscle_gain");
@@ -83,7 +83,7 @@ describe("report text (docs/escopo.md 6.6)", () => {
   it("a good week, in four lines", () => {
     const lines = reportLines(buildReport(input()), names);
     expect(lines).toEqual([
-      "Peso médio: 65,4 kg (−0,3 kg, −0,5%). Cintura: 90 cm (−1 cm).",
+      "Peso: 65,4 kg (−0,3 kg, −0,5%). Cintura: 90 cm (−1 cm).",
       "Força: Supino com halteres e Remada sentada na máquina subiram.",
       "Adesão: 86% das refeições, 5 de 5 treinos.",
       "Ajuste: nenhum. Continue assim.",
@@ -94,17 +94,17 @@ describe("report text (docs/escopo.md 6.6)", () => {
     const report = buildReport(
       input({
         weeks: [
-          week("a", [66, 66, 66, 66], 91, {
+          week("a", [66], 91, {
             "supino-halteres": 30,
             "puxada-frontal": 40,
             "leg-press-parcial": 90,
           }),
-          week("b", [66, 66, 66, 66], 91, {
+          week("b", [66], 91, {
             "supino-halteres": 28,
             "puxada-frontal": 38,
             "leg-press-parcial": 85,
           }),
-          week("2026-03-02", [66, 66, 66, 66], 91, {
+          week("2026-03-02", [66], 91, {
             "supino-halteres": 26,
             "puxada-frontal": 36,
             "leg-press-parcial": 80,
@@ -123,16 +123,38 @@ describe("report text (docs/escopo.md 6.6)", () => {
     );
   });
 
-  it("too few weigh-ins: warns and adjusts nothing", () => {
+  it("no Sunday weigh-in: warns and adjusts nothing", () => {
     const report = buildReport(
       input({
-        weeks: [week("a", [66], 91), week("b", [65], 91), week("2026-03-02", [60, 60, 60], 91)],
+        weeks: [week("a", [66], 91), week("b", [65], 91), week("2026-03-02", [], 91)],
       }),
     );
     expect(report.decision.rule).toBe("insufficient_data");
+    expect(reportLines(report, names)[0]).toContain("Peso: sem pesagem.");
     expect(reportLines(report, names)[3]).toBe(
-      "Poucas pesagens nesta semana (3 de 4). Nenhum ajuste desta vez.",
+      "Sem pesagem de domingo nesta semana. Nenhum ajuste desta vez.",
     );
+  });
+
+  it("a fast loss seen on one Sunday only waits for the next one, and says so", () => {
+    const report = buildReport(
+      input({
+        weeks: [week("a", [66], 91), week("b", [66], 91), week("2026-03-02", [65.2], 91)], // -1.2%
+      }),
+    );
+    expect(report.decision).toMatchObject({ rule: "awaiting_second_week", deltaKcal: 0 });
+    expect(reportLines(report, names)[3]).toBe(
+      "Ajuste: nenhum por enquanto. O peso saiu do esperado só nesta semana; o ajuste só vem se repetir no próximo domingo.",
+    );
+  });
+
+  it("a fast loss on two Sundays in a row raises the calories (+150 kcal)", () => {
+    const report = buildReport(
+      input({
+        weeks: [week("a", [66], 91), week("b", [65.4], 91), week("2026-03-02", [64.8], 91)],
+      }),
+    );
+    expect(report.decision).toMatchObject({ rule: "fast_loss", deltaKcal: 150 });
   });
 
   it("low adherence: the focus is following the plan", () => {
@@ -147,11 +169,7 @@ describe("report text (docs/escopo.md 6.6)", () => {
     const report = buildReport(
       input({
         currentKcal: 1476,
-        weeks: [
-          week("a", [64], 92),
-          week("b", [64], 91),
-          week("2026-03-02", [64.4, 64.4, 64.4, 64.4], 90),
-        ],
+        weeks: [week("a", [63.7], 92), week("b", [64], 91), week("2026-03-02", [64.4], 90)],
       }),
     );
     expect(report.decision.rule).toBe("weight_rising");

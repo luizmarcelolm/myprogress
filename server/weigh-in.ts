@@ -1,39 +1,38 @@
-import { and, desc, eq, gte, isNotNull, lte } from "drizzle-orm";
+import { and, desc, eq, gte, lte } from "drizzle-orm";
 import { db } from "@/db";
 import { bodyMeasurement } from "@/db/schema";
 import { todayInSaoPaulo } from "@/lib/profile/age";
-import { isMonday, weekStartOf } from "@/lib/progress/week";
+import { isSunday, lastSunday } from "@/lib/progress/week";
 
-export type WeighInState = { needWeight: boolean; needWaist: boolean };
+export type WeighInState = {
+  needWeight: boolean;
+  needWaist: boolean;
+  /** Today is not Sunday: the weigh-in of the last Sunday was missed. */
+  late: boolean;
+};
 
 /**
- * What the "Peso de hoje" card asks for: the weight every day, the waist on Mondays
- * (docs/escopo.md 6.1). If the Monday measurement was missed, the waist is asked again until it
- * is done that week.
+ * What the "Pesagem da semana" card asks for. Weight and waist are measured together once a
+ * week, on Sunday (docs/escopo.md 6.1). Nothing is asked once there is a measurement since the
+ * last Sunday; if Sunday was missed, the card keeps showing on the following days until it is done.
  */
 export async function getWeighInState(userId: string): Promise<WeighInState> {
   const today = todayInSaoPaulo();
-  const [[row], [waistThisWeek]] = await Promise.all([
-    db
-      .select({ weightKg: bodyMeasurement.weightKg, waistCm: bodyMeasurement.waistCm })
-      .from(bodyMeasurement)
-      .where(and(eq(bodyMeasurement.userId, userId), eq(bodyMeasurement.date, today)))
-      .limit(1),
-    db
-      .select({ id: bodyMeasurement.id })
-      .from(bodyMeasurement)
-      .where(
-        and(
-          eq(bodyMeasurement.userId, userId),
-          gte(bodyMeasurement.date, weekStartOf(today)),
-          lte(bodyMeasurement.date, today),
-          isNotNull(bodyMeasurement.waistCm),
-        ),
-      )
-      .limit(1),
-  ]);
-  const needWaist = row?.waistCm == null && (isMonday(today) || !waistThisWeek);
-  return { needWeight: row === undefined, needWaist };
+  const rows = await db
+    .select({ waistCm: bodyMeasurement.waistCm })
+    .from(bodyMeasurement)
+    .where(
+      and(
+        eq(bodyMeasurement.userId, userId),
+        gte(bodyMeasurement.date, lastSunday(today)),
+        lte(bodyMeasurement.date, today),
+      ),
+    );
+  return {
+    needWeight: rows.length === 0,
+    needWaist: !rows.some((row) => row.waistCm !== null),
+    late: !isSunday(today),
+  };
 }
 
 /**
@@ -60,7 +59,32 @@ export async function saveWeighIn(
       .where(eq(bodyMeasurement.id, existing.id));
     return "ok";
   }
-  if (input.weightKg === undefined) return "needs_weight";
+  if (input.weightKg === undefined) {
+    // The weight was saved earlier this week (on the Sunday): the waist goes with it.
+    const today = todayInSaoPaulo();
+    if (date === today && input.waistCm !== undefined) {
+      const [sinceSunday] = await db
+        .select({ id: bodyMeasurement.id })
+        .from(bodyMeasurement)
+        .where(
+          and(
+            eq(bodyMeasurement.userId, userId),
+            gte(bodyMeasurement.date, lastSunday(today)),
+            lte(bodyMeasurement.date, today),
+          ),
+        )
+        .orderBy(desc(bodyMeasurement.date))
+        .limit(1);
+      if (sinceSunday) {
+        await db
+          .update(bodyMeasurement)
+          .set({ waistCm: input.waistCm })
+          .where(eq(bodyMeasurement.id, sinceSunday.id));
+        return "ok";
+      }
+    }
+    return "needs_weight";
+  }
   await db
     .insert(bodyMeasurement)
     .values({

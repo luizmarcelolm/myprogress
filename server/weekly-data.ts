@@ -84,7 +84,8 @@ export async function loadWeeks(
     const lastWaist = [...inWeek].reverse().find((m) => m.waistCm !== null);
     return {
       weekStart: start,
-      weighIns: inWeek.map((m) => m.weightKg),
+      // The weight of the week is the last weigh-in (the Sunday one), a single value.
+      weighIns: inWeek.length > 0 ? [(inWeek.at(-1) as (typeof inWeek)[number]).weightKg] : [],
       waistCm: lastWaist?.waistCm ?? null,
       strength: weeklyStrength(sets.filter((s) => weekStartOf(s.day) === start)),
     };

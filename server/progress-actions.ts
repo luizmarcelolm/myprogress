@@ -36,7 +36,7 @@ const measurementSchema = z
   .object({ date: z.string(), ...measureFields })
   .refine(hasMeasure, "Informe o peso ou a cintura.");
 
-/** "Peso de hoje" (and the waist on Mondays). */
+/** "Pesagem da semana": weight and waist, once a week on Sunday. */
 export async function saveWeighInAction(raw: unknown): Promise<ProgressResult> {
   const user = await getSessionUser();
   if (!user) return EXPIRED;

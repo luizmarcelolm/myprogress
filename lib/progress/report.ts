@@ -1,6 +1,6 @@
 import type { Goal } from "@/lib/nutrition/constants";
 import { formatNumber } from "@/lib/format";
-import { MEALS_PER_WEEK, MIN_WEIGH_INS } from "./config";
+import { MEALS_PER_WEEK } from "./config";
 import { decideAdjustment, suggestGoalChange, type Decision } from "./adjust-rules";
 import { strengthTrend, type StrengthTrend } from "./strength";
 import { waistHeightRatio } from "./waist-height";
@@ -8,6 +8,7 @@ import { waistHeightRatio } from "./waist-height";
 export type WeekData = {
   /** Monday of the week (YYYY-MM-DD). */
   weekStart: string;
+  /** The weight of the week: the Sunday weigh-in (one value), empty when there is none. */
   weighIns: number[];
   /** The last waist measurement of the week. */
   waistCm: number | null;
@@ -52,7 +53,7 @@ const change = (now: number | null, before: number | null) =>
 const pct = (now: number | null, before: number | null) =>
   now === null || before === null || before === 0 ? null : ((now - before) / before) * 100;
 
-/** Weekly follow-up (docs/escopo.md 6.2 to 6.5): averages, changes, strength, adherence, one adjustment. */
+/** Weekly follow-up (docs/escopo.md 6.2 to 6.5): weight and waist changes, strength, adherence, one adjustment. */
 export function buildReport(input: ReportInput): WeeklyReport {
   const [twoAgo, last, now] = input.weeks;
   const avgNow = mean(now.weighIns);
@@ -122,10 +123,10 @@ export function reportLines(
   const { avgWeightKg, weightChangeKg, weightChangePct } = report;
   const weight =
     avgWeightKg === null
-      ? "Peso médio: sem pesagens."
+      ? "Peso: sem pesagem."
       : weightChangeKg === null || weightChangePct === null
-        ? `Peso médio: ${formatNumber(avgWeightKg)} kg (primeira semana com dados).`
-        : `Peso médio: ${formatNumber(avgWeightKg)} kg (${signed(weightChangeKg, 1)} kg, ${signed(weightChangePct, 1)}%).`;
+        ? `Peso: ${formatNumber(avgWeightKg)} kg (primeira semana com dados).`
+        : `Peso: ${formatNumber(avgWeightKg)} kg (${signed(weightChangeKg, 1)} kg, ${signed(weightChangePct, 1)}%).`;
   const waist =
     report.waistCm === null
       ? "Cintura: não medida."
@@ -151,7 +152,10 @@ export function reportLines(
   const { decision } = report;
   let adjustment: string;
   if (decision.rule === "insufficient_data") {
-    adjustment = `Poucas pesagens nesta semana (${report.weighIns} de ${MIN_WEIGH_INS}). Nenhum ajuste desta vez.`;
+    adjustment = "Sem pesagem de domingo nesta semana. Nenhum ajuste desta vez.";
+  } else if (decision.rule === "awaiting_second_week") {
+    adjustment =
+      "Ajuste: nenhum por enquanto. O peso saiu do esperado só nesta semana; o ajuste só vem se repetir no próximo domingo.";
   } else if (decision.rule === "low_adherence") {
     adjustment = "Ajuste: nenhum. O foco desta semana é seguir o plano.";
   } else if (decision.requestedKcal !== 0 && decision.deltaKcal === 0) {

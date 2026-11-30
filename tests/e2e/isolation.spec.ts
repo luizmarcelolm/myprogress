@@ -41,9 +41,9 @@ async function richUser(prefix: string) {
   await seedMenu(userId, { ...OWNER_MENU, snack: [["sardinha-conserva", 2]] });
   await backdateProfile(userId);
   const [w0, w1, w2] = reportWeeks();
-  await seedWeek(userId, w0, { weights: [66, 66, 66, 66], waist: 92 });
-  await seedWeek(userId, w1, { weights: [65.8, 65.8, 65.8, 65.8], waist: 91 });
-  await seedWeek(userId, w2, { weights: [65.1, 65.1, 65.1, 65.1], waist: 90 });
+  await seedWeek(userId, w0, { weight: 66, waist: 92 });
+  await seedWeek(userId, w1, { weight: 65.4, waist: 91 });
+  await seedWeek(userId, w2, { weight: 64.7, waist: 90 }); // two falls in a row: an adjustment waits
   await seedMealsDone(userId, w2, 24);
   return { email, userId };
 }

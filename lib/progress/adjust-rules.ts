@@ -19,7 +19,7 @@ import type { StrengthTrend } from "./strength";
 
 export type WeekMetrics = {
   weighIns: number;
-  /** Change of the weekly average weight against the week before (null without that week). */
+  /** Change of the weight (Sunday to Sunday) against the week before (null without that week). */
   weightChangePct: number | null;
   /** The same change one week earlier (needed for "two weeks in a row"). */
   previousWeightChangePct: number | null;
@@ -32,6 +32,7 @@ export type WeekMetrics = {
 
 export type RuleKey =
   | "insufficient_data"
+  | "awaiting_second_week"
   | "strength_declining"
   | "fast_loss"
   | "low_adherence"
@@ -83,14 +84,27 @@ function withFloor(
 
 const near = (a: number, b: number, limit: number) => Math.abs(a - b) <= limit + 1e-9;
 
+type Pct = number | null;
+const once = (now: Pct, test: (pct: number) => boolean) => now !== null && test(now);
+/** Weight is measured once a week: a rule needs the same movement this week and the week before. */
+const twice = (now: Pct, before: Pct, test: (pct: number) => boolean) =>
+  now !== null && before !== null && test(now) && test(before);
+
 /** Recomposition rules, in order; the first that applies wins (docs/escopo.md 6.3). */
 function recomposition({ currentKcal, restingKcal, metrics: m }: Input): Decision {
+  const { weightChangePct: now, previousWeightChangePct: before } = m;
+  const fastLoss = (p: number) => p < -RECOMP_FAST_LOSS_PCT;
+  const rising = (p: number) => p > RECOMP_RISING_PCT;
+  const notFalling = (p: number) => p >= 0;
+  let awaiting = false; // a weight rule fired this week but needs the next Sunday to confirm it
+
   if (m.strength.decliningTwoWeeks.length >= STRENGTH_DECLINING_LIFTS) {
     return withFloor("strength_declining", KCAL_STEP_UP, currentKcal, restingKcal);
   }
-  if (m.weightChangePct !== null && m.weightChangePct < -RECOMP_FAST_LOSS_PCT) {
+  if (twice(now, before, fastLoss)) {
     return withFloor("fast_loss", KCAL_STEP_UP, currentKcal, restingKcal);
   }
+  awaiting ||= once(now, fastLoss);
   if (m.mealAdherencePct < RECOMP_LOW_ADHERENCE_PCT) return NO_CHANGE(currentKcal, "low_adherence");
   const waistStuck =
     m.waistCm !== null &&
@@ -98,26 +112,26 @@ function recomposition({ currentKcal, restingKcal, metrics: m }: Input): Decisio
     m.waistTwoWeeksAgoCm !== null &&
     near(m.waistCm, m.waistLastWeekCm, RECOMP_STUCK_WAIST_CM) &&
     near(m.waistCm, m.waistTwoWeeksAgoCm, RECOMP_STUCK_WAIST_CM);
-  if (waistStuck && m.weightChangePct !== null && m.weightChangePct >= 0) {
+  if (waistStuck && twice(now, before, notFalling)) {
     return withFloor("waist_stuck", -KCAL_STEP_DOWN_RECOMPOSITION, currentKcal, restingKcal);
   }
-  if (m.weightChangePct !== null && m.weightChangePct > RECOMP_RISING_PCT) {
+  if (twice(now, before, rising)) {
     return withFloor("weight_rising", -KCAL_STEP_DOWN_SMALL, currentKcal, restingKcal);
   }
-  return NO_CHANGE(currentKcal, "none");
+  awaiting ||= once(now, rising);
+  return NO_CHANGE(currentKcal, awaiting ? "awaiting_second_week" : "none");
 }
 
 /** Muscle gain rules, in order (docs/escopo.md 6.4). */
 function muscleGain({ currentKcal, restingKcal, metrics: m }: Input): Decision {
-  if (
-    m.weightChangePct !== null &&
-    m.previousWeightChangePct !== null &&
-    m.weightChangePct < GAIN_TOO_SLOW_PCT &&
-    m.previousWeightChangePct < GAIN_TOO_SLOW_PCT
-  ) {
+  const { weightChangePct: now, previousWeightChangePct: before } = m;
+  const tooSlow = (p: number) => p < GAIN_TOO_SLOW_PCT;
+  const tooFast = (p: number) => p > GAIN_TOO_FAST_PCT;
+
+  if (twice(now, before, tooSlow)) {
     return withFloor("gain_too_slow", KCAL_STEP_UP, currentKcal, restingKcal);
   }
-  if (m.weightChangePct !== null && m.weightChangePct > GAIN_TOO_FAST_PCT) {
+  if (twice(now, before, tooFast)) {
     return withFloor("gain_too_fast", -KCAL_STEP_DOWN_SMALL, currentKcal, restingKcal);
   }
   if (
@@ -127,12 +141,13 @@ function muscleGain({ currentKcal, restingKcal, metrics: m }: Input): Decision {
   ) {
     return withFloor("waist_rising", -KCAL_STEP_DOWN_SMALL, currentKcal, restingKcal);
   }
-  return NO_CHANGE(currentKcal, "none");
+  return NO_CHANGE(currentKcal, once(now, tooFast) ? "awaiting_second_week" : "none");
 }
 
 /**
- * At most one calorie change per week. With too few weigh-ins nothing is adjusted: a week of
- * guesses would move the calories for no reason (docs/escopo.md 6.2).
+ * At most one calorie change per week. Without the Sunday weigh-in nothing is adjusted, and a
+ * weight rule needs the same movement on two Sundays in a row: one weigh-in is noisy and would
+ * move the calories for no reason (docs/escopo.md 6.2 and 6.3).
  */
 export function decideAdjustment(input: Input): Decision {
   if (input.metrics.weighIns < MIN_WEIGH_INS)

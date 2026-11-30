@@ -4,7 +4,7 @@ import { decideAdjustment, suggestGoalChange, type WeekMetrics } from "./adjust-
 const emptyStrength = { up: [], same: [], down: [], decliningTwoWeeks: [] };
 
 const metrics = (overrides: Partial<WeekMetrics> = {}): WeekMetrics => ({
-  weighIns: 6,
+  weighIns: 1,
   weightChangePct: 0,
   previousWeightChangePct: 0,
   waistCm: null,
@@ -21,16 +21,26 @@ const gain = (m: Partial<WeekMetrics>, currentKcal = 2400) =>
   decideAdjustment({ goal: "muscle_gain", currentKcal, restingKcal: 1476, metrics: metrics(m) });
 
 describe("recomposition (docs/escopo.md 6.3 and 9.1)", () => {
-  it("losing 0.8% -> +150 kcal", () => {
-    expect(recomp({ weightChangePct: -0.8 })).toMatchObject({
+  it("losing 0.8% two Sundays in a row -> +150 kcal", () => {
+    expect(recomp({ weightChangePct: -0.8, previousWeightChangePct: -0.7 })).toMatchObject({
       rule: "fast_loss",
       deltaKcal: 150,
       newKcal: 2210,
     });
   });
 
+  it("losing 0.8% only this week waits for the next Sunday: one weigh-in is noisy", () => {
+    for (const previousWeightChangePct of [0, -0.3, null]) {
+      expect(recomp({ weightChangePct: -0.8, previousWeightChangePct })).toMatchObject({
+        rule: "awaiting_second_week",
+        deltaKcal: 0,
+        newKcal: 2060,
+      });
+    }
+  });
+
   it("losing exactly 0.5% is still fine (the rule says MORE than 0.5%)", () => {
-    expect(recomp({ weightChangePct: -0.5 }).rule).toBe("none");
+    expect(recomp({ weightChangePct: -0.5, previousWeightChangePct: -0.5 }).rule).toBe("none");
   });
 
   it("strength falling two weeks in a row on 2+ lifts -> +150 kcal even if the scale is great", () => {
@@ -48,10 +58,12 @@ describe("recomposition (docs/escopo.md 6.3 and 9.1)", () => {
     expect(recomp({ strength }).rule).toBe("none");
   });
 
-  it("fewer than 4 weigh-ins -> nothing is adjusted, whatever the other numbers say", () => {
-    const decision = recomp({ weighIns: 3, weightChangePct: -2 });
+  it("no Sunday weigh-in -> nothing is adjusted, whatever the other numbers say", () => {
+    const decision = recomp({ weighIns: 0, weightChangePct: -2, previousWeightChangePct: -2 });
     expect(decision).toMatchObject({ rule: "insufficient_data", deltaKcal: 0, newKcal: 2060 });
-    expect(recomp({ weighIns: 4, weightChangePct: -2 }).rule).toBe("fast_loss");
+    expect(recomp({ weighIns: 1, weightChangePct: -2, previousWeightChangePct: -2 }).rule).toBe(
+      "fast_loss",
+    );
   });
 
   it("adherence below 70% -> does not cut calories", () => {
@@ -68,21 +80,27 @@ describe("recomposition (docs/escopo.md 6.3 and 9.1)", () => {
       deltaKcal: 0,
     });
     // Same for a rising scale.
-    expect(recomp({ weightChangePct: 0.4, mealAdherencePct: 60 }).rule).toBe("low_adherence");
+    const rising = { weightChangePct: 0.4, previousWeightChangePct: 0.4 };
+    expect(recomp({ ...rising, mealAdherencePct: 60 }).rule).toBe("low_adherence");
     // Raising calories for fast loss still comes first.
-    expect(recomp({ weightChangePct: -0.9, mealAdherencePct: 60 }).rule).toBe("fast_loss");
+    const falling = { weightChangePct: -0.9, previousWeightChangePct: -0.9 };
+    expect(recomp({ ...falling, mealAdherencePct: 60 }).rule).toBe("fast_loss");
     // 70% exactly is not "below".
-    expect(recomp({ weightChangePct: 0.4, mealAdherencePct: 70 }).rule).toBe("weight_rising");
+    expect(recomp({ ...rising, mealAdherencePct: 70 }).rule).toBe("weight_rising");
   });
 
   it("waist stuck (0.5 cm or less, two weeks in a row) and weight not falling -> -150 kcal", () => {
     const stuck = { waistCm: 90, waistLastWeekCm: 90.5, waistTwoWeeksAgoCm: 89.6 };
-    expect(recomp({ ...stuck, weightChangePct: 0.1 })).toMatchObject({
+    expect(recomp({ ...stuck, weightChangePct: 0.1, previousWeightChangePct: 0 })).toMatchObject({
       rule: "waist_stuck",
       deltaKcal: -150,
       newKcal: 1910,
     });
     expect(recomp({ ...stuck, weightChangePct: -0.1 }).rule).toBe("none"); // the weight is falling
+    // "Not falling" must hold on both Sundays: it fell the week before.
+    expect(recomp({ ...stuck, weightChangePct: 0.1, previousWeightChangePct: -0.2 }).rule).toBe(
+      "none",
+    );
     expect(
       recomp({ waistCm: 90, waistLastWeekCm: 91, waistTwoWeeksAgoCm: 92, weightChangePct: 0 }).rule,
     ).toBe("none"); // waist is moving
@@ -92,29 +110,27 @@ describe("recomposition (docs/escopo.md 6.3 and 9.1)", () => {
     ).toBe("none"); // needs 3 weeks
   });
 
-  it("weight rising more than 0.25% -> -100 kcal", () => {
-    expect(recomp({ weightChangePct: 0.3 })).toMatchObject({
+  it("weight rising more than 0.25% two Sundays in a row -> -100 kcal", () => {
+    expect(recomp({ weightChangePct: 0.3, previousWeightChangePct: 0.3 })).toMatchObject({
       rule: "weight_rising",
       deltaKcal: -100,
     });
-    expect(recomp({ weightChangePct: 0.25 }).rule).toBe("none");
+    expect(recomp({ weightChangePct: 0.25, previousWeightChangePct: 0.25 }).rule).toBe("none");
+    expect(recomp({ weightChangePct: 0.3, previousWeightChangePct: 0 }).rule).toBe(
+      "awaiting_second_week",
+    );
   });
 
   it("calories never go below the resting energy (TMB)", () => {
-    expect(recomp({ weightChangePct: 0.3 }, 1500)).toMatchObject({
-      deltaKcal: -24,
-      newKcal: 1476,
-      atFloor: true,
-    });
-    expect(recomp({ weightChangePct: 0.3 }, 1476)).toMatchObject({
-      deltaKcal: 0,
-      newKcal: 1476,
-      atFloor: true,
-    });
+    const rising = { weightChangePct: 0.3, previousWeightChangePct: 0.3 };
+    expect(recomp(rising, 1500)).toMatchObject({ deltaKcal: -24, newKcal: 1476, atFloor: true });
+    expect(recomp(rising, 1476)).toMatchObject({ deltaKcal: 0, newKcal: 1476, atFloor: true });
     // Already under the floor: a cut never turns into a raise.
-    expect(recomp({ weightChangePct: 0.3 }, 1400)).toMatchObject({ deltaKcal: 0, newKcal: 1400 });
+    expect(recomp(rising, 1400)).toMatchObject({ deltaKcal: 0, newKcal: 1400 });
     // The floor does not block raises.
-    expect(recomp({ weightChangePct: -0.9 }, 1476).newKcal).toBe(1626);
+    expect(recomp({ weightChangePct: -0.9, previousWeightChangePct: -0.9 }, 1476).newKcal).toBe(
+      1626,
+    );
   });
 
   it("no comparison yet (first week) -> no weight rule fires", () => {
@@ -132,12 +148,15 @@ describe("muscle gain (docs/escopo.md 6.4)", () => {
     expect(gain({ weightChangePct: 0.05, previousWeightChangePct: null }).rule).toBe("none");
   });
 
-  it("gaining more than 0.5% -> -100 kcal", () => {
-    expect(gain({ weightChangePct: 0.7 })).toMatchObject({
+  it("gaining more than 0.5% two Sundays in a row -> -100 kcal", () => {
+    expect(gain({ weightChangePct: 0.7, previousWeightChangePct: 0.6 })).toMatchObject({
       rule: "gain_too_fast",
       deltaKcal: -100,
     });
-    expect(gain({ weightChangePct: 0.5 }).rule).toBe("none");
+    expect(gain({ weightChangePct: 0.5, previousWeightChangePct: 0.5 }).rule).toBe("none");
+    expect(gain({ weightChangePct: 0.7, previousWeightChangePct: 0.2 }).rule).toBe(
+      "awaiting_second_week",
+    );
   });
 
   it("waist up more than 1 cm in two weeks -> -100 kcal", () => {
@@ -148,8 +167,8 @@ describe("muscle gain (docs/escopo.md 6.4)", () => {
     expect(gain({ weightChangePct: 0.3, waistCm: 91, waistTwoWeeksAgoCm: 90 }).rule).toBe("none");
   });
 
-  it("also waits for 4 weigh-ins", () => {
-    expect(gain({ weighIns: 2, weightChangePct: 1.5 }).rule).toBe("insufficient_data");
+  it("also needs the Sunday weigh-in", () => {
+    expect(gain({ weighIns: 0, weightChangePct: 1.5 }).rule).toBe("insufficient_data");
   });
 
   it("does not use the adherence or strength rules of the recomposition profile", () => {

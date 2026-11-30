@@ -51,7 +51,11 @@ export default async function TodayPage() {
         {headerDate()}
       </h1>
       {report && <ReportCard report={report} />}
-      <WeighInCard needWeight={weighIn.needWeight} needWaist={weighIn.needWaist} />
+      <WeighInCard
+        needWeight={weighIn.needWeight}
+        needWaist={weighIn.needWaist}
+        late={weighIn.late}
+      />
       {workout ? (
         <WorkoutCard workout={workout} />
       ) : (

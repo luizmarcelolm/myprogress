@@ -38,8 +38,8 @@ function Status({ label, pending, testId }: { label: string; pending: boolean; t
 }
 
 /**
- * Medidas: the one place to register or fix the weight and the waist of any day. Weight every
- * morning, waist once a week on Monday morning (docs/escopo.md 6.1); height is only changed in Editar dados.
+ * Medidas: the one place to register or fix the weight and the waist of any day. Both are measured
+ * once a week, on Sunday morning (docs/escopo.md 6.1); height is only changed in Editar dados.
  */
 export function MeasurementsSection({ rows, today, needWeight, needWaist }: Props) {
   const router = useRouter();
@@ -79,9 +79,9 @@ export function MeasurementsSection({ rows, today, needWeight, needWaist }: Prop
     <SectionCard
       data-testid="measurements-section"
       title="Medidas"
-      summary="Peso todo dia · cintura toda segunda-feira"
+      summary="Peso e cintura, uma vez por semana, no domingo"
     >
-      <Status label="Peso de hoje" pending={needWeight} testId="status-weight" />
+      <Status label="Peso da semana" pending={needWeight} testId="status-weight" />
       <Status label="Cintura da semana" pending={needWaist} testId="status-waist" />
 
       <div className="space-y-3 rounded-xl border p-3">
@@ -141,9 +141,9 @@ export function MeasurementsSection({ rows, today, needWeight, needWaist }: Prop
       <MeasurementHistory rows={rows} selected={date} onPick={(row) => fillFrom(row, row.date)} />
 
       <p className="text-sm text-muted-foreground">
-        Peso: de manhã, depois do banheiro e antes de comer. Cintura: na segunda-feira de manhã, na
-        altura do umbigo, no fim de uma expiração normal, com a mesma fita. Altura não precisa ser
-        medida de novo.
+        Peso e cintura: uma vez por semana, no domingo de manhã. Peso: depois do banheiro e antes de
+        comer. Cintura: na altura do umbigo, no fim de uma expiração normal, com a mesma fita. Se
+        esquecer o domingo, registre o dia aqui. Altura não precisa ser medida de novo.
       </p>
       <Button asChild size="full" variant="secondary">
         <Link href="/perfil/dados">Mudar a altura (Editar dados)</Link>

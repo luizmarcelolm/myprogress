@@ -2,7 +2,7 @@ import { and, desc, eq, gte } from "drizzle-orm";
 import { db } from "@/db";
 import { bodyMeasurement, mealLog, nutritionTarget, profile, weeklyReport } from "@/db/schema";
 import { todayInSaoPaulo } from "@/lib/profile/age";
-import { addDays, lastCompletedWeekStart } from "@/lib/progress/week";
+import { addDays, lastCompletedWeekStart, sundayOf } from "@/lib/progress/week";
 import { seedFinishedWorkout } from "./workout-helpers";
 
 /** Mondays of [two weeks ago, last week, the week the report is about]: the report covers the last completed week. */
@@ -19,20 +19,26 @@ export async function backdateProfile(userId: string, daysAgo = 40) {
     .where(eq(profile.userId, userId));
 }
 
-/** Weigh-ins on consecutive days from the Monday of `weekStart`, and a waist on that Monday. */
+/**
+ * The weekly weigh-in: weight and waist on the Sunday of that week (docs/escopo.md 6.1). Without
+ * `weight` the person did not weigh in that week.
+ */
 export async function seedWeek(
   userId: string,
   weekStart: string,
-  data: { weights: number[]; waist?: number },
+  data: { weight?: number; waist?: number },
 ) {
-  const rows = data.weights.map((weightKg, i) => ({
-    id: crypto.randomUUID(),
-    userId,
-    date: addDays(weekStart, i),
-    weightKg,
-    waistCm: i === 0 && data.waist !== undefined ? data.waist : null,
-  }));
-  if (rows.length > 0) await db.insert(bodyMeasurement).values(rows).onConflictDoNothing();
+  if (data.weight === undefined) return;
+  await db
+    .insert(bodyMeasurement)
+    .values({
+      id: crypto.randomUUID(),
+      userId,
+      date: sundayOf(weekStart),
+      weightKg: data.weight,
+      waistCm: data.waist ?? null,
+    })
+    .onConflictDoNothing();
 }
 
 /** `count` meals marked as eaten in that week (spread over the days, 4 per day at most). */
@@ -93,4 +99,22 @@ export async function measurementOn(userId: string, date: string) {
     .from(bodyMeasurement)
     .where(and(eq(bodyMeasurement.userId, userId), eq(bodyMeasurement.date, date)));
   return row;
+}
+
+/** A weigh-in saved on a given day (the Sunday one, or one missed and registered later). */
+export async function seedMeasurement(
+  userId: string,
+  date: string,
+  data: { weightKg: number; waistCm?: number },
+) {
+  await db
+    .insert(bodyMeasurement)
+    .values({
+      id: crypto.randomUUID(),
+      userId,
+      date,
+      weightKg: data.weightKg,
+      waistCm: data.waistCm ?? null,
+    })
+    .onConflictDoNothing();
 }

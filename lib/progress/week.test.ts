@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { addDays, isMonday, lastCompletedWeekStart, weekEnd, weekStartOf } from "./week";
+import {
+  addDays,
+  isSunday,
+  lastCompletedWeekStart,
+  lastSunday,
+  sundayOf,
+  weekEnd,
+  weekStartOf,
+} from "./week";
 
 describe("weekStartOf (Monday to Sunday)", () => {
   it("returns the Monday of the same week", () => {
@@ -20,7 +28,18 @@ describe("week helpers", () => {
     expect(lastCompletedWeekStart("2026-03-04")).toBe("2026-02-23");
     expect(lastCompletedWeekStart("2026-03-02")).toBe("2026-02-23"); // on Monday too
     expect(weekEnd("2026-03-02")).toBe("2026-03-08");
-    expect(isMonday("2026-03-02")).toBe(true);
-    expect(isMonday("2026-03-03")).toBe(false);
+    expect(isSunday("2026-03-08")).toBe(true);
+    expect(isSunday("2026-03-02")).toBe(false);
+    expect(sundayOf("2026-03-02")).toBe("2026-03-08"); // Monday -> that week's Sunday
+    expect(sundayOf("2026-03-08")).toBe("2026-03-08");
+  });
+});
+
+describe("lastSunday: the weigh-in day that is due", () => {
+  it("is today on a Sunday and the Sunday before on any other day", () => {
+    expect(lastSunday("2026-03-08")).toBe("2026-03-08"); // Sunday
+    expect(lastSunday("2026-03-09")).toBe("2026-03-08"); // Monday
+    expect(lastSunday("2026-03-14")).toBe("2026-03-08"); // Saturday
+    expect(lastSunday("2026-03-02")).toBe("2026-03-01"); // Monday of the week before
   });
 });

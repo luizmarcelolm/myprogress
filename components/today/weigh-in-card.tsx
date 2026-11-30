@@ -10,10 +10,10 @@ import { parseDecimal } from "@/lib/profile/decimal";
 import { useHydrated } from "@/lib/use-hydrated";
 import { saveWeighInAction } from "@/server/progress-actions";
 
-type Props = { needWeight: boolean; needWaist: boolean };
+type Props = { needWeight: boolean; needWaist: boolean; late: boolean };
 
-/** "Peso de hoje": the weight every day, the waist on Mondays. Disappears once filled in. */
-export function WeighInCard({ needWeight, needWaist }: Props) {
+/** "Pesagem da semana": weight and waist together, once a week on Sunday. Disappears once filled in. */
+export function WeighInCard({ needWeight, needWaist, late }: Props) {
   const router = useRouter();
   const hydrated = useHydrated();
   const [weight, setWeight] = useState("");
@@ -80,10 +80,13 @@ export function WeighInCard({ needWeight, needWaist }: Props) {
           Salvar
         </Button>
       </div>
+      <p className="font-semibold">
+        {late ? "Faltou a pesagem de domingo. Registre agora." : "Pesagem de domingo"}
+      </p>
       <p className="text-sm text-muted-foreground">
         {needWeight
-          ? "Peso de hoje: de manhã, depois do banheiro e antes de comer."
-          : "Cintura da semana: na altura do umbigo, no fim de uma expiração normal, com a mesma fita."}
+          ? "Peso: de manhã, depois do banheiro e antes de comer."
+          : "Cintura: na altura do umbigo, no fim de uma expiração normal, com a mesma fita."}
       </p>
       {error && (
         <p role="alert" className="text-destructive">

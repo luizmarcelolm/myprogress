@@ -11,10 +11,9 @@ import {
   YAxis,
 } from "recharts";
 import { Label } from "@/components/ui/label";
-import type { AveragedPoint, WeekPoint } from "@/lib/progress/series";
+import type { WeekPoint } from "@/lib/progress/series";
 
 const GREEN = "#4ade80";
-const GREY = "#a3a3a3";
 const AXIS = { fontSize: 14, fill: "#d4d4d4" } as const;
 
 /** "2026-03-02" -> "02/03" */
@@ -36,31 +35,23 @@ const domain = (values: number[]): [number, number] => {
   return [Math.floor(low - 1), Math.ceil(high + 1)];
 };
 
-/** Daily weight with the line of the 7-day average. */
-export function WeightChart({ data }: { data: AveragedPoint[] }) {
+/** Weight, one point per week (the Sunday weigh-in). */
+export function WeightChart({ data }: { data: WeekPoint[] }) {
   return (
-    <Frame label="Gráfico do peso diário e da média de 7 dias">
+    <Frame label="Gráfico do peso semanal">
       <LineChart data={data} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
         <CartesianGrid stroke="#404040" strokeDasharray="3 3" />
-        <XAxis dataKey="date" tickFormatter={shortDate} tick={AXIS} minTickGap={24} />
-        <YAxis domain={domain(data.flatMap((p) => [p.value, p.average]))} tick={AXIS} />
+        <XAxis dataKey="week" tickFormatter={shortDate} tick={AXIS} />
+        <YAxis domain={domain(data.map((p) => p.value))} tick={AXIS} />
         <Tooltip
-          labelFormatter={(d) => shortDate(String(d))}
+          labelFormatter={(d) => `Semana de ${shortDate(String(d))}`}
           contentStyle={{ background: "#262626", border: "1px solid #525252" }}
         />
         <Line
           dataKey="value"
           name="Peso (kg)"
-          stroke={GREY}
-          dot={{ r: 3 }}
-          strokeWidth={1.5}
-          isAnimationActive={false}
-        />
-        <Line
-          dataKey="average"
-          name="Média de 7 dias (kg)"
           stroke={GREEN}
-          dot={false}
+          dot={{ r: 4 }}
           strokeWidth={3}
           isAnimationActive={false}
         />

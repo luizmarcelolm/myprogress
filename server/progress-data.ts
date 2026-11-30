@@ -2,13 +2,7 @@ import { and, eq, gt, gte, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { bodyMeasurement, exercise, setLog, workoutSession } from "@/db/schema";
 import { todayInSaoPaulo } from "@/lib/profile/age";
-import {
-  movingAverage,
-  weeklyLatest,
-  weeklyMax,
-  type AveragedPoint,
-  type WeekPoint,
-} from "@/lib/progress/series";
+import { weeklyLatest, weeklyMax, type WeekPoint } from "@/lib/progress/series";
 import { MAIN_LIFT_SLUGS } from "@/lib/progress/strength";
 import { addDays, weekStartOf } from "@/lib/progress/week";
 import { CATALOG_BY_SLUG } from "@/lib/training/catalog";
@@ -16,13 +10,12 @@ import { listReports, type StoredReport } from "@/server/weekly-report";
 
 export type LoadSeries = { slug: string; name: string; points: WeekPoint[]; lastDay: string };
 export type ProgressData = {
-  weights: AveragedPoint[];
+  weights: WeekPoint[];
   waists: WeekPoint[];
   loads: LoadSeries[];
   reports: StoredReport[];
 };
 
-const WEIGHT_DAYS = 90;
 const WEEKS_BACK = 12;
 
 /** Everything the Progress screen draws, in one round of parallel queries. */
@@ -51,10 +44,12 @@ export async function getProgressData(userId: string): Promise<ProgressData> {
     listReports(userId),
   ]);
 
-  const recent = measurements.filter((m) => m.date >= addDays(today, -WEIGHT_DAYS));
   const loads = loadSeries(sets);
   return {
-    weights: movingAverage(recent.map((m) => ({ date: m.date, value: m.weightKg }))),
+    weights: weeklyLatest(
+      measurements.map((m) => ({ date: m.date, value: m.weightKg })),
+      weekStartOf,
+    ),
     waists: weeklyLatest(
       measurements
         .filter((m) => m.waistCm !== null)

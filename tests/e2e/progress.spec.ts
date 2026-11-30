@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { todayInSaoPaulo } from "@/lib/profile/age";
-import { addDays } from "@/lib/progress/week";
+import { addDays, lastSunday } from "@/lib/progress/week";
 import { applyAdjustment } from "@/server/report-decisions";
 import { OWNER_MENU, seedMenu } from "./diet-helpers";
 import {
@@ -21,6 +21,7 @@ import {
   reportsOf,
   seedLiftsInWeek,
   seedMealsDone,
+  seedMeasurement,
   seedWeek,
   todayMeasurement,
 } from "./progress-helpers";
@@ -40,17 +41,17 @@ async function openToday(page: Page, email: string) {
 }
 
 test.describe("acompanhamento semanal (Etapa 6)", () => {
-  test("peso de hoje: salva com um toque e a cintura aparece junto quando falta na semana", async ({
+  test("pesagem da semana: peso e cintura juntos, salva com um toque e o card some até o próximo domingo", async ({
     browser,
   }) => {
     const email = uniqueEmail("weigh");
     const userId = await seedUser(email);
-    await deleteTodayMeasurement(userId); // the setup had saved today's weight
+    await deleteTodayMeasurement(userId); // the setup had saved today's weigh-in
     const page = await freshPage(browser);
     await loginAndWait(page, email);
 
     const card = page.getByTestId("weigh-in-card");
-    await expect(card).toContainText("Peso de hoje");
+    await expect(card).toContainText(/pesagem de domingo/i); // "Faltou a pesagem de domingo" on other days
     await page.getByLabel("Peso (kg)").fill("65,4");
     await page.getByLabel("Cintura (cm)").fill("90");
     await page.getByRole("button", { name: "Salvar" }).click();
@@ -58,6 +59,38 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     await expect.poll(async () => (await todayMeasurement(userId))?.weightKg).toBe(65.4);
     expect((await todayMeasurement(userId))?.waistCm).toBe(90);
     await page.reload();
+    await expect(page.getByTestId("weigh-in-card")).toHaveCount(0);
+  });
+
+  test("com o peso do domingo salvo e sem cintura, o card pede só a cintura e guarda no mesmo dia", async ({
+    browser,
+  }) => {
+    const email = uniqueEmail("weigh-waist");
+    const userId = await seedUser(email);
+    await deleteTodayMeasurement(userId);
+    const sunday = lastSunday(todayInSaoPaulo());
+    await seedMeasurement(userId, sunday, { weightKg: 65 });
+    const page = await freshPage(browser);
+    await loginAndWait(page, email);
+
+    await expect(page.getByTestId("weigh-in-card")).toBeVisible();
+    await expect(page.getByLabel("Peso (kg)")).toHaveCount(0);
+    await page.getByLabel("Cintura (cm)").fill("90");
+    await page.getByRole("button", { name: "Salvar" }).click();
+    await expect(page.getByTestId("weigh-in-card")).toHaveCount(0);
+    await expect.poll(async () => (await measurementOn(userId, sunday))?.waistCm).toBe(90);
+    await page.reload();
+    await expect(page.getByTestId("weigh-in-card")).toHaveCount(0); // nothing more is asked all week
+  });
+
+  test("quem já pesou desde o último domingo não vê o card", async ({ browser }) => {
+    const email = uniqueEmail("weigh-done");
+    const userId = await seedUser(email);
+    await deleteTodayMeasurement(userId);
+    await seedMeasurement(userId, lastSunday(todayInSaoPaulo()), { weightKg: 65, waistCm: 91 });
+    const page = await freshPage(browser);
+    await loginAndWait(page, email);
+    await expect(page.getByTestId("today-header")).toBeVisible();
     await expect(page.getByTestId("weigh-in-card")).toHaveCount(0);
   });
 
@@ -80,18 +113,16 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
   }) => {
     const { email, userId } = await seasoned("report");
     const [w0, w1, w2] = reportWeeks();
-    await seedWeek(userId, w0, { weights: [66, 66, 66, 66, 66], waist: 92 });
-    await seedWeek(userId, w1, { weights: [65.8, 65.8, 65.8, 65.8, 65.8], waist: 91 });
-    await seedWeek(userId, w2, { weights: [65.2, 65.2, 65.2, 65.2, 65.2], waist: 90 }); // -0.9%
+    await seedWeek(userId, w0, { weight: 66, waist: 92 });
+    await seedWeek(userId, w1, { weight: 65.5, waist: 91 }); // -0.8%
+    await seedWeek(userId, w2, { weight: 64.9, waist: 90 }); // -0.9%: two falls in a row
     await seedMealsDone(userId, w2, 24); // 86%
 
     const page = await freshPage(browser);
     await loginAndWait(page, email);
     const card = await openCard(page.getByTestId("report-card"));
     await expect(card).toBeVisible();
-    await expect(card).toContainText(
-      "Peso médio: 65,2 kg (−0,6 kg, −0,9%). Cintura: 90 cm (−1 cm).",
-    );
+    await expect(card).toContainText("Peso: 64,9 kg (−0,6 kg, −0,9%). Cintura: 90 cm (−1 cm).");
     await expect(card).toContainText("Adesão: 86% das refeições, 0 de 5 treinos.");
     await expect(card).toContainText("Ajuste: +150 kcal (");
     expect((await latestTarget(userId))?.kcal).toBe(2060); // nothing changed yet: the person decides
@@ -118,9 +149,9 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
   test("'Agora não' mantém tudo como está", async ({ browser }) => {
     const { email, userId } = await seasoned("dismiss");
     const [w0, w1, w2] = reportWeeks();
-    await seedWeek(userId, w0, { weights: [66, 66, 66, 66], waist: 92 });
-    await seedWeek(userId, w1, { weights: [65.8, 65.8, 65.8, 65.8], waist: 91 });
-    await seedWeek(userId, w2, { weights: [65.1, 65.1, 65.1, 65.1], waist: 90 });
+    await seedWeek(userId, w0, { weight: 66, waist: 92 });
+    await seedWeek(userId, w1, { weight: 65.4, waist: 91 });
+    await seedWeek(userId, w2, { weight: 64.7, waist: 90 });
     await seedMealsDone(userId, w2, 25);
     const page = await freshPage(browser);
     await loginAndWait(page, email);
@@ -144,7 +175,7 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
       [w1, 18, 38],
       [w2, 16, 36],
     ] as const) {
-      await seedWeek(userId, week, { weights: [65, 65, 65, 65, 65], waist: 91 });
+      await seedWeek(userId, week, { weight: 65, waist: 91 });
       await seedLiftsInWeek(userId, week, {
         "supino-halteres": [{ reps: 10, weightKg: supino }],
         "puxada-frontal": [{ reps: 10, weightKg: puxada }],
@@ -159,19 +190,38 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     expect((await reportsOf(userId))[0]?.rule).toBe("strength_declining");
   });
 
-  test("menos de 4 pesagens: só avisa, sem botão de ajuste", async ({ browser }) => {
+  test("sem pesagem no domingo da semana: só avisa, sem botão de ajuste", async ({ browser }) => {
     const { email, userId } = await seasoned("few");
     const [w0, w1, w2] = reportWeeks();
-    await seedWeek(userId, w0, { weights: [66, 66, 66, 66] });
-    await seedWeek(userId, w1, { weights: [65.8, 65.8, 65.8, 65.8] });
-    await seedWeek(userId, w2, { weights: [62, 62, 62] }); // a big drop, but only 3 weigh-ins
+    await seedWeek(userId, w0, { weight: 66 });
+    await seedWeek(userId, w1, { weight: 65.4 });
+    await seedWeek(userId, w2, {}); // the week to report has no weigh-in
     await seedMealsDone(userId, w2, 24);
     const page = await freshPage(browser);
     await loginAndWait(page, email);
     const card = await openCard(page.getByTestId("report-card"));
+    await expect(card).toContainText("Peso: sem pesagem.");
     await expect(card).toContainText(
-      "Poucas pesagens nesta semana (3 de 4). Nenhum ajuste desta vez.",
+      "Sem pesagem de domingo nesta semana. Nenhum ajuste desta vez.",
     );
+    await expect(page.getByRole("button", { name: "Aplicar ajuste" })).toHaveCount(0);
+    expect((await latestTarget(userId))?.kcal).toBe(2060);
+  });
+
+  test("uma queda grande em um domingo só espera o próximo: avisa e não oferece ajuste", async ({
+    browser,
+  }) => {
+    const { email, userId } = await seasoned("wait");
+    const [w0, w1, w2] = reportWeeks();
+    await seedWeek(userId, w0, { weight: 66 });
+    await seedWeek(userId, w1, { weight: 66 });
+    await seedWeek(userId, w2, { weight: 65.2 }); // -1.2%, but only this Sunday
+    await seedMealsDone(userId, w2, 24);
+    const page = await freshPage(browser);
+    await loginAndWait(page, email);
+    const card = await openCard(page.getByTestId("report-card"));
+    await expect(card).toContainText("Peso: 65,2 kg (−0,8 kg, −1,2%).");
+    await expect(card).toContainText("o ajuste só vem se repetir no próximo domingo");
     await expect(page.getByRole("button", { name: "Aplicar ajuste" })).toHaveCount(0);
     expect((await latestTarget(userId))?.kcal).toBe(2060);
   });
@@ -179,9 +229,9 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
   test("adesão de 60%: não corta calorias; o foco é seguir o plano", async ({ browser }) => {
     const { email, userId } = await seasoned("adherence");
     const [w0, w1, w2] = reportWeeks();
-    await seedWeek(userId, w0, { weights: [65, 65, 65, 65], waist: 91 });
-    await seedWeek(userId, w1, { weights: [65, 65, 65, 65], waist: 91 });
-    await seedWeek(userId, w2, { weights: [65.3, 65.3, 65.3, 65.3], waist: 91 }); // +0.46%: would cut 100 kcal
+    await seedWeek(userId, w0, { weight: 64.7, waist: 91 });
+    await seedWeek(userId, w1, { weight: 65, waist: 91 });
+    await seedWeek(userId, w2, { weight: 65.3, waist: 91 }); // rising two Sundays: would cut 100 kcal
     await seedMealsDone(userId, w2, 17); // 61%
     const page = await freshPage(browser);
     await loginAndWait(page, email);
@@ -196,9 +246,9 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
   }) => {
     const { email, userId } = await seasoned("switch");
     const [w0, w1, w2] = reportWeeks();
-    await seedWeek(userId, w0, { weights: [65, 65, 65, 65], waist: 84 });
-    await seedWeek(userId, w1, { weights: [65, 65, 65, 65], waist: 82 });
-    await seedWeek(userId, w2, { weights: [65, 65, 65, 65], waist: 81 });
+    await seedWeek(userId, w0, { weight: 65, waist: 84 });
+    await seedWeek(userId, w1, { weight: 65, waist: 82 });
+    await seedWeek(userId, w2, { weight: 65, waist: 81 });
     await seedMealsDone(userId, w2, 24);
     const page = await freshPage(browser);
     await loginAndWait(page, email);
@@ -213,17 +263,17 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     expect((await latestTarget(userId))?.kcal).toBeGreaterThan(2060);
   });
 
-  test("as telas mostram os gráficos: peso com média de 7 dias, cintura semanal e cargas", async ({
+  test("as telas mostram os gráficos: peso semanal, cintura semanal e cargas", async ({
     browser,
   }) => {
     const { email, userId } = await seasoned("charts");
     const [w0, w1, w2] = reportWeeks();
-    for (const [week, weights, waist, load] of [
-      [w0, [66, 65.9, 66.1, 66, 66], 92, 18],
-      [w1, [65.8, 65.7, 65.9, 65.8, 65.8], 91, 20],
-      [w2, [65.3, 65.2, 65.1, 65.2, 65.2], 90, 22],
+    for (const [week, weight, waist, load] of [
+      [w0, 66, 92, 18],
+      [w1, 65.8, 91, 20],
+      [w2, 65.2, 90, 22],
     ] as const) {
-      await seedWeek(userId, week, { weights: [...weights], waist });
+      await seedWeek(userId, week, { weight, waist });
       await seedLiftsInWeek(userId, week, {
         "supino-halteres": [{ reps: 10, weightKg: load }],
         "remada-sentada-maquina": [{ reps: 10, weightKg: load + 10 }],
@@ -234,11 +284,9 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     await page.getByRole("link", { name: "Progresso" }).click();
 
     await openAllCards(page.locator("main"));
-    await expect(page.getByTestId("weight-summary")).toContainText("média de 7 dias");
+    await expect(page.getByTestId("weight-summary")).toContainText("semana de");
     await expect(page.getByTestId("waist-summary")).toContainText("Última: 91 cm"); // today's waist, saved by the setup;
-    await expect(
-      page.getByRole("img", { name: "Gráfico do peso diário e da média de 7 dias" }),
-    ).toBeVisible();
+    await expect(page.getByRole("img", { name: "Gráfico do peso semanal" })).toBeVisible();
     await expect(page.getByRole("img", { name: "Gráfico da cintura semanal" })).toBeVisible();
     await expect(
       page.getByRole("img", { name: /Gráfico da carga semanal: Supino com halteres/ }),
@@ -259,7 +307,7 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     const userId = await seedUser(email);
     await deleteTodayMeasurement(userId);
     const today = todayInSaoPaulo();
-    const yesterday = addDays(today, -1);
+    const earlier = addDays(today, -10); // before the last Sunday: today still has to be weighed
     const page = await freshPage(browser);
     await loginAndWait(page, email);
     await page.getByRole("link", { name: "Progresso" }).click();
@@ -267,10 +315,11 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     const section = page.getByTestId("measurements-section");
     await expect(section.getByTestId("status-weight")).toHaveText("Pendente");
     await expect(section.getByTestId("status-waist")).toHaveText("Pendente");
+    await expect(section).toContainText("uma vez por semana, no domingo");
     await expect(section).toContainText("Altura não precisa ser medida de novo");
 
-    // Yesterday was forgotten: register it here.
-    await section.getByLabel("Dia").fill(yesterday);
+    // A day that was forgotten: register it here.
+    await section.getByLabel("Dia").fill(earlier);
     await section.getByLabel("Peso (kg)").fill("65,4");
     await section.getByLabel("Cintura (cm)").fill("90");
     await section.getByRole("button", { name: "Salvar medidas" }).click();
@@ -278,7 +327,7 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     await expect(section.getByTestId("measurement-history")).toContainText(
       "65,4 kg · cintura 90 cm",
     );
-    expect(await measurementOn(userId, yesterday)).toMatchObject({ weightKg: 65.4, waistCm: 90 });
+    expect(await measurementOn(userId, earlier)).toMatchObject({ weightKg: 65.4, waistCm: 90 });
     await expect(section.getByTestId("status-weight")).toHaveText("Pendente"); // today is still missing
 
     // Typo: tap the day in the list, fix the weight.
@@ -287,7 +336,7 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     await section.getByLabel("Peso (kg)").fill("65,0");
     await section.getByRole("button", { name: "Salvar medidas" }).click();
     await expect(section.getByText("Medidas salvas.")).toBeVisible();
-    await expect.poll(async () => (await measurementOn(userId, yesterday))?.weightKg).toBe(65);
+    await expect.poll(async () => (await measurementOn(userId, earlier))?.weightKg).toBe(65);
 
     // Not in the future, and a waist alone needs a weight for that day.
     await section.getByLabel("Dia").fill(addDays(today, 1));
@@ -321,9 +370,9 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     const a = await seasoned("iso-a");
     const b = await seasoned("iso-b");
     const [w0, w1, w2] = reportWeeks();
-    await seedWeek(a.userId, w0, { weights: [66, 66, 66, 66], waist: 92 });
-    await seedWeek(a.userId, w1, { weights: [65.8, 65.8, 65.8, 65.8], waist: 91 });
-    await seedWeek(a.userId, w2, { weights: [65.1, 65.1, 65.1, 65.1], waist: 90 });
+    await seedWeek(a.userId, w0, { weight: 66, waist: 92 });
+    await seedWeek(a.userId, w1, { weight: 65.4, waist: 91 });
+    await seedWeek(a.userId, w2, { weight: 64.7, waist: 90 }); // two falls in a row
     await seedMealsDone(a.userId, w2, 24);
     const pageA = await freshPage(browser);
     await loginAndWait(pageA, a.email);

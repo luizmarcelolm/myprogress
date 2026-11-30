@@ -108,7 +108,7 @@ E-mail e senha. Não existe cadastro aberto: criar conta só pelo link de convit
 
 - Cabeçalho com dia da semana e data.
 - Os cards ficam sempre abertos, sem seta para abrir e fechar. Amarelo = pendente, verde = concluído.
-- Card "Peso de hoje": campo numérico e botão **Salvar** (some depois de preenchido). No dia da cintura, aparece também o campo de cintura.
+- Card "Pesagem da semana": peso e cintura juntos, **uma vez por semana, no domingo**, com botão **Salvar** (some depois de preenchido e só volta no domingo seguinte). Se o domingo foi esquecido, o card continua aparecendo nos dias seguintes ("Faltou a pesagem de domingo") até ser preenchido.
 - Card do treino do dia (ex.: "Superior · 6 exercícios · ~60 min"), amarelo **Pendente**, com botão grande **Iniciar treino**. Se o treino anterior ficou pendente, é esse que aparece (**Continuar treino**). Depois de concluído, o card fica verde (**✓ Treino feito**), mostra o próximo treino da sequência e o botão **Refazer**: abre o mesmo treino de novo como uma sessão nova, sem apagar a anterior. Refazer não faz a sequência andar, a adesão semanal conta no máximo 1 treino por dia e a progressão de carga passa a usar a sessão mais recente.
 - Lista das refeições do dia, cada uma com os alimentos e porções e o botão amarelo **Pendente**; um toque o troca por **✓ Comi** (verde). **Alterei** abre a edição de alimento ou quantidade e deixa só um selo "alterado": a refeição continua pendente até o toque em Pendente. **Desfazer** volta a Pendente e mantém o que foi alterado.
 - Na segunda-feira, no topo: card do relatório semanal (seção 6).
@@ -127,7 +127,7 @@ E-mail e senha. Não existe cadastro aberto: criar conta só pelo link de convit
 - No fim: resumo (tempo total medido automaticamente, séries feitas, cargas que subiram). Botão **Concluir**.
 
 **3.5 Progresso**
-**Medidas**: o lugar para registrar ou corrigir peso e cintura de qualquer dia (até 1 ano atrás), com o aviso do que falta (peso de hoje, cintura da semana) e a lista das últimas medidas. Altura não é medida de novo: só se muda em Editar dados. Gráficos: peso diário com linha da média de 7 dias, cintura semanal, carga dos exercícios principais. Lista dos relatórios semanais anteriores.
+**Medidas**: o lugar para registrar ou corrigir peso e cintura de qualquer dia (até 1 ano atrás), com o aviso do que falta (peso da semana, cintura da semana) e a lista das últimas medidas. Altura não é medida de novo: só se muda em Editar dados. Gráficos: peso semanal (o do domingo), cintura semanal, carga dos exercícios principais. Lista dos relatórios semanais anteriores.
 
 **3.6 Plano**
 A semana de treino (dia → exercícios) e o cardápio-base com metas de calorias e proteína. Permite trocar um exercício ou alimento por um equivalente.
@@ -274,31 +274,31 @@ Toda segunda de manhã o app compara a semana que passou com a anterior, olhando
 
 **6.1 Medições**
 
-- **Peso:** todo dia, de manhã, depois do banheiro e antes de comer.
-- **Cintura:** uma vez por semana, na segunda de manhã, na altura do umbigo, no fim de uma expiração normal, com a mesma fita.
+- **Peso e cintura:** uma vez por semana, **no domingo de manhã**, juntos. Peso depois do banheiro e antes de comer; cintura na altura do umbigo, no fim de uma expiração normal, com a mesma fita. O domingo é o último dia da semana que o relatório de segunda analisa. Foi uma escolha do dono: pesar todo dia não era viável.
 - **Força:** calculada sozinha a partir dos treinos. Para cada exercício principal (supinos, remadas, puxadas, leg press, elevação pélvica), a melhor série da semana vira uma força estimada pela fórmula de Epley: carga × (1 + repetições ÷ 30).
 
 **6.2 Cálculos**
 
-- Média de peso da semana (seg–dom) e variação percentual em relação à média da semana anterior.
+- Peso da semana (a pesagem de domingo) e variação percentual em relação ao domingo anterior. Se houver mais de uma pesagem na semana, vale a última.
 - Variação da cintura em relação à semana anterior e às duas semanas anteriores.
 - Tendência da força: quantos exercícios principais subiram, mantiveram ou caíram.
 - Adesão: % das refeições marcadas como cumpridas e % dos treinos concluídos.
-- **Dados insuficientes:** menos de 4 pesagens na semana → não ajusta nada, só avisa.
+- **Dados insuficientes:** sem a pesagem de domingo na semana → não ajusta nada, só avisa.
+- **Uma pesagem é ruidosa:** o peso oscila de um dia para o outro, e antes a média de vários dias suavizava isso. Por isso, toda regra de ajuste que depende do peso (6.3 itens 2, 4 e 5; 6.4 itens 1 e 2) só vale se o mesmo movimento se repetir em **2 domingos seguidos**. Se aparecer só em um, o relatório avisa que o ajuste espera o próximo domingo e não muda as calorias. O primeiro ajuste por peso só pode vir depois de 3 domingos de dados. É uma convenção prática, como as janelas de 2 semanas do resto do capítulo; fica em `lib/progress/adjust-rules.ts`.
 
 **6.3 Regras de ajuste, perfil Recomposição** (a primeira que se aplicar vence; uma mudança por semana)
 
 1. **Força caindo:** 2 ou mais exercícios principais com força estimada menor por 2 semanas seguidas → +150 kcal, mesmo que a balança esteja indo bem.
-2. **Perdendo rápido demais:** média caiu mais de 0,5% → +150 kcal.
+2. **Perdendo rápido demais:** peso caiu mais de 0,5% (domingo contra domingo), em 2 domingos seguidos → +150 kcal.
 3. **Adesão baixa:** menos de 70% das refeições cumpridas → não corta calorias; o relatório diz que o foco é seguir o plano.
-4. **Cintura parada:** variação de 0,5 cm ou menos por 2 semanas seguidas e peso sem cair → −150 kcal (respeitando o piso da TMB).
-5. **Peso subindo:** média subiu mais de 0,25% → −100 kcal.
+4. **Cintura parada:** variação de 0,5 cm ou menos por 2 semanas seguidas e peso sem cair (nos 2 domingos seguidos) → −150 kcal (respeitando o piso da TMB).
+5. **Peso subindo:** peso subiu mais de 0,25% em 2 domingos seguidos → −100 kcal.
 6. **Nenhuma das anteriores:** mantém.
 
 **6.4 Regras de ajuste, perfil Ganho de massa**
 
 1. Ganho abaixo de 0,1% por 2 semanas seguidas → +150 kcal.
-2. Ganho acima de 0,5% → −100 kcal.
+2. Ganho acima de 0,5% em 2 domingos seguidos → −100 kcal.
 3. Cintura subiu mais de 1 cm em 2 semanas → −100 kcal.
 4. Senão, mantém.
 
@@ -313,7 +313,7 @@ O ajuste de calorias vira mudanças de porção pelo mesmo algoritmo da seção 
 **6.6 Relatório de segunda**
 Texto curto montado por modelos fixos (sem IA), com quatro linhas no máximo. Exemplo:
 
-> Peso médio: 65,4 kg (−0,3 kg, −0,5%). Cintura: 90 cm (−1 cm). Força: supino e remada subiram. Adesão: 85% das refeições, 5 de 5 treinos. Ajuste: nenhum. Continue assim.
+> Peso: 65,4 kg (−0,3 kg, −0,5%). Cintura: 90 cm (−1 cm). Força: supino e remada subiram. Adesão: 85% das refeições, 5 de 5 treinos. Ajuste: nenhum. Continue assim.
 
 Outro exemplo, quando a força cai:
 
@@ -428,7 +428,7 @@ O app é construído em sete etapas, nesta ordem. Em cada etapa, a IA escreve o 
 
 **Etapa 6 — Acompanhamento e relatório**
 
-- [ ] Registro diário de peso e semanal de cintura.
+- [ ] Registro semanal (domingo) de peso e cintura.
 - [ ] Regras das seções 6.2 a 6.5, rodando na primeira abertura de segunda-feira.
 - [ ] Relatório semanal e gráficos em Progresso.
 
@@ -464,7 +464,7 @@ Toda alteração roda os testes; se algum falhar, o deploy em produção não ac
 - Treino não concluído → continua sendo o treino do próximo dia de treino.
 - Medida caseira → gramas → kcal e proteína batem com a TACO.
 - Ajuste do cardápio: aumenta primeiro alimentos que a pessoa já come; respeita limites por refeição.
-- Relatório: perda de 0,8% → +150 kcal; força caindo 2 semanas → +150 kcal mesmo com peso bom; 3 pesagens → sem ajuste; adesão de 60% → não corta calorias; calorias nunca abaixo da TMB.
+- Relatório: perda de 0,8% em 2 domingos seguidos → +150 kcal, e em um só → espera o próximo; força caindo 2 semanas → +150 kcal mesmo com peso bom; sem pesagem de domingo → sem ajuste; adesão de 60% → não corta calorias; calorias nunca abaixo da TMB.
 
 **9.2 Testes de ponta a ponta (Playwright, viewport de celular)**
 
