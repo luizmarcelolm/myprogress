@@ -53,8 +53,8 @@ export default async function SetupPage() {
   return (
     <main className="mx-auto max-w-md space-y-8 p-5 pb-12">
       <LeaveGuard
-        title="Sair da configuração?"
-        message="O que você preencheu nesta etapa ainda não foi salvo."
+        title="Voltar da configuração?"
+        message="O que você preencheu nesta etapa ainda não foi salvo e será descartado. Para usar o app, você precisa terminar a configuração."
       />
       <SetupStep userId={user.id} />
       <LogoutButton />

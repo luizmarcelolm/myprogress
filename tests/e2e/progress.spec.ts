@@ -317,6 +317,8 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     await expect(section.getByTestId("status-waist")).toHaveText("Pendente");
     await expect(section).toContainText("uma vez por semana, no domingo");
     await expect(section).toContainText("Altura não precisa ser medida de novo");
+    // The week is missing: the form is the point of the section, so there is nothing to cancel.
+    await expect(section.getByRole("button", { name: "Cancelar" })).toHaveCount(0);
 
     // A day that was forgotten: register it here.
     await section.getByLabel("Dia").fill(earlier);
@@ -385,6 +387,16 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
       section.getByRole("button", { name: "Corrigir ou registrar outro dia" }),
     ).toBeVisible();
     await expect(section.getByLabel("Peso (kg)")).toHaveCount(0);
+
+    // The form can be closed again without saving.
+    await section.getByRole("button", { name: "Corrigir ou registrar outro dia" }).click();
+    await section.getByLabel("Peso (kg)").fill("70");
+    await section.getByRole("button", { name: "Cancelar" }).click();
+    await expect(section.getByLabel("Peso (kg)")).toHaveCount(0);
+    await expect(
+      section.getByRole("button", { name: "Corrigir ou registrar outro dia" }),
+    ).toBeVisible();
+    expect((await measurementOn(userId, today))?.weightKg).toBe(64.8); // nothing was saved
 
     // Tapping a day in the list also opens the form, with that day.
     await expect(section.getByTestId("measurement-history")).toContainText("64,8 kg"); // list refreshed

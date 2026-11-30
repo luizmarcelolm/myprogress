@@ -11,8 +11,8 @@ export default async function EquipmentPage() {
   return (
     <div className="space-y-4">
       <LeaveGuard
-        title="Sair sem salvar?"
-        message="As mudanças que você fez ainda não foram salvas."
+        title="Voltar sem salvar?"
+        message="As mudanças só valem depois de tocar em Salvar equipamentos. Se voltar agora, elas serão descartadas."
       />
       <h1 className="text-3xl font-bold">Equipamentos da academia</h1>
       <p className="text-muted-foreground">

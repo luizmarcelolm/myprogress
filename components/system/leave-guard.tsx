@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 type Props = {
   title: string;
   message: string;
-  /** Label of the button that really leaves. */
+  /** Label of the button that really goes back ("Fechar o app" only where Back closes the app). */
   leaveLabel?: string;
 };
 
@@ -17,7 +17,7 @@ type Props = {
  * It adds one extra history entry for the screen. Pressing Back removes that entry instead of
  * leaving: the dialog opens and the entry is put back. "Sair" goes back past both entries.
  */
-export function LeaveGuard({ title, message, leaveLabel = "Sair" }: Props) {
+export function LeaveGuard({ title, message, leaveLabel = "Voltar" }: Props) {
   const [open, setOpen] = useState(false);
   const stay = useRef<HTMLButtonElement>(null);
   const armed = useRef(true);

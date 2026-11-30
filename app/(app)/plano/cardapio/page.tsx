@@ -17,8 +17,8 @@ export default async function RedoMenuPage() {
   return (
     <>
       <LeaveGuard
-        title="Sair sem salvar?"
-        message="O cardápio que você está registrando ainda não foi salvo."
+        title="Voltar sem salvar?"
+        message="O cardápio que você está registrando só vale depois de salvar. Se voltar agora, ele será descartado."
       />
       <DietSetup
         mode="redo"

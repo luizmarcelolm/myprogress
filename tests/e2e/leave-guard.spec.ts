@@ -31,7 +31,7 @@ test.describe("confirmação ao tocar em Voltar", () => {
     await expect(page).toHaveURL(/\/hoje$/);
   });
 
-  test("ao registrar o cardápio, Voltar pergunta; Ficar guarda o que foi digitado e Sair volta ao Plano", async ({
+  test("ao registrar o cardápio, Voltar pergunta; Ficar guarda o que foi digitado e Voltar volta ao Plano", async ({
     browser,
   }) => {
     const email = uniqueEmail("back-menu");
@@ -47,7 +47,7 @@ test.describe("confirmação ao tocar em Voltar", () => {
     expect(items).toBeGreaterThan(0);
 
     await page.goBack();
-    const dialog = page.getByRole("dialog", { name: "Sair sem salvar?" });
+    const dialog = page.getByRole("dialog", { name: "Voltar sem salvar?" });
     await expect(dialog).toBeVisible();
     await dialog.getByRole("button", { name: "Ficar" }).click();
     await expect(page).toHaveURL(/\/plano\/cardapio$/);
@@ -55,7 +55,47 @@ test.describe("confirmação ao tocar em Voltar", () => {
 
     await page.goBack();
     await expect(dialog).toBeVisible();
-    await dialog.getByRole("button", { name: "Sair", exact: true }).click();
+    await dialog.getByRole("button", { name: "Voltar", exact: true }).click();
     await expect(page).toHaveURL(/\/plano\?aba=cardapio$/);
+  });
+
+  test('em Editar dados, Voltar pergunta com "Ficar" e "Voltar" (nunca "Sair", que parece fechar o app)', async ({
+    browser,
+  }) => {
+    const email = uniqueEmail("back-edit");
+    await seedUser(email);
+    const page = await freshPage(browser);
+    await loginAndWait(page, email);
+    await page.getByRole("link", { name: "Perfil" }).click();
+    await page.getByRole("link", { name: "Editar dados" }).click();
+    await expect(page).toHaveURL(/\/perfil\/dados$/);
+    await expect(page.getByRole("button", { name: "Salvar" })).toBeEnabled(); // the screen is ready
+
+    await page.goBack();
+    const dialog = page.getByRole("dialog", { name: "Voltar sem salvar?" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText("só vale depois de tocar em Salvar");
+    await expect(dialog.getByRole("button")).toHaveText(["Ficar", "Voltar"]);
+    await dialog.getByRole("button", { name: "Ficar" }).click();
+    await expect(page).toHaveURL(/\/perfil\/dados$/);
+
+    await page.goBack();
+    await dialog.getByRole("button", { name: "Voltar", exact: true }).click();
+    await expect(page).toHaveURL(/\/perfil$/);
+  });
+
+  test("em Equipamentos da academia a pergunta também é Ficar ou Voltar", async ({ browser }) => {
+    const email = uniqueEmail("back-gym");
+    await seedUser(email);
+    const page = await freshPage(browser);
+    await loginAndWait(page, email);
+    await page.getByRole("link", { name: "Perfil" }).click();
+    await page.getByRole("link", { name: "Equipamentos da academia" }).click();
+    await expect(page.getByRole("button", { name: "Salvar equipamentos" })).toBeEnabled(); // ready
+    await page.goBack();
+    const dialog = page.getByRole("dialog", { name: "Voltar sem salvar?" });
+    await expect(dialog.getByRole("button")).toHaveText(["Ficar", "Voltar"]);
+    await dialog.getByRole("button", { name: "Voltar", exact: true }).click();
+    await expect(page).toHaveURL(/\/perfil$/);
   });
 });

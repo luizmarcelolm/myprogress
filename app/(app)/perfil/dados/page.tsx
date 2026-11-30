@@ -13,8 +13,8 @@ export default async function EditProfilePage() {
   return (
     <div className="space-y-4">
       <LeaveGuard
-        title="Sair sem salvar?"
-        message="As mudanças que você fez ainda não foram salvas."
+        title="Voltar sem salvar?"
+        message="O que você alterou aqui só vale depois de tocar em Salvar. Se voltar agora, as alterações serão descartadas."
       />
       <h1 className="text-3xl font-bold">Editar dados</h1>
       <ProfileEditForm initial={profile} />

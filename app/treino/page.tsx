@@ -15,8 +15,8 @@ export default async function WorkoutPage() {
   return (
     <>
       <LeaveGuard
-        title="Sair do treino?"
-        message="As séries que você já fez ficam salvas. Você pode continuar depois."
+        title="Voltar do treino?"
+        message="As séries que você já fez ficam salvas. Você pode continuar o treino depois, pela tela Hoje."
       />
       <WorkoutMode data={data} />
     </>

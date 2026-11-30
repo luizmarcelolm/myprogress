@@ -11,6 +11,7 @@ import { SectionCard } from "@/components/ui/section-card";
 import { formatNumber } from "@/lib/format";
 import { parseDecimal } from "@/lib/profile/decimal";
 import { useHydrated } from "@/lib/use-hydrated";
+import { cn } from "@/lib/utils";
 import { saveMeasurementAction } from "@/server/progress-actions";
 import type { MeasurementRow } from "@/server/weigh-in";
 
@@ -53,6 +54,8 @@ export function MeasurementsSection({ rows, today, needWeight, needWaist }: Prop
   const [manual, setManual] = useState(false); // the person asked for the form
   const [pending, startTransition] = useTransition();
   const showForm = needWeight || needWaist || manual;
+  // While the week's weight or waist is missing the form is the point of the section: no way to hide it.
+  const canClose = !needWeight && !needWaist;
 
   /** Opens the form on a day, with the values already saved for it (to correct them). */
   function fillFrom(day: string) {
@@ -137,9 +140,23 @@ export function MeasurementsSection({ rows, today, needWeight, needWaist }: Prop
               />
             </div>
           </div>
-          <Button size="full" disabled={!hydrated || pending} onClick={save}>
-            Salvar medidas
-          </Button>
+          <div className={cn("grid gap-3", canClose ? "grid-cols-[3fr_2fr]" : "grid-cols-1")}>
+            <Button className="px-3" disabled={!hydrated || pending} onClick={save}>
+              Salvar medidas
+            </Button>
+            {canClose && (
+              <Button
+                variant="secondary"
+                disabled={pending}
+                onClick={() => {
+                  setManual(false);
+                  setMessage(null);
+                }}
+              >
+                Cancelar
+              </Button>
+            )}
+          </div>
         </div>
       ) : (
         <Button
