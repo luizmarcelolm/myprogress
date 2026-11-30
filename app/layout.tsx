@@ -3,10 +3,10 @@ import { ServiceWorker } from "@/components/system/service-worker";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Meu Progresso", template: "%s · Meu Progresso" },
+  title: { default: "My Progress", template: "%s · My Progress" },
   description: "Treino e dieta, dia a dia.",
-  applicationName: "Meu Progresso",
-  appleWebApp: { capable: true, title: "Progresso", statusBarStyle: "black-translucent" },
+  applicationName: "My Progress",
+  appleWebApp: { capable: true, title: "My Progress", statusBarStyle: "black-translucent" },
   icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
 };
 

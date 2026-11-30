@@ -1,4 +1,4 @@
-# Meu Progresso — treino e dieta
+# My Progress — treino e dieta
 
 App web particular (no máximo duas pessoas, cada uma com login e dados próprios) que guia o treino e a dieta dia a dia e se ajusta toda semana pelos resultados medidos: peso, cintura e força. Feito para o celular (Android), instalável como app, e responsivo no notebook.
 

@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 /** Makes the app installable on Android: opens full screen from the home screen icon. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Meu Progresso",
-    short_name: "Progresso",
+    name: "My Progress",
+    short_name: "My Progress",
     description: "Treino e dieta, dia a dia.",
     lang: "pt-BR",
     start_url: "/hoje",

@@ -175,7 +175,7 @@ test.describe("app instalável (Etapa 7)", () => {
     await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", /manifest/);
     const manifest = await (await request.get("/manifest.webmanifest")).json();
     expect(manifest).toMatchObject({
-      name: "Meu Progresso",
+      name: "My Progress",
       start_url: "/hoje",
       display: "standalone",
       lang: "pt-BR",
