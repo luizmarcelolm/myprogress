@@ -40,6 +40,8 @@ function Status({ label, pending, testId }: { label: string; pending: boolean; t
 /**
  * Medidas: the one place to register or fix the weight and the waist of any day. Both are measured
  * once a week, on Sunday morning (docs/escopo.md 6.1); height is only changed in Editar dados.
+ * The form is open only while the week's weight or waist is missing; once everything is in, it
+ * stays behind "Corrigir ou registrar outro dia" and the section shows the statuses and the list.
  */
 export function MeasurementsSection({ rows, today, needWeight, needWaist }: Props) {
   const router = useRouter();
@@ -48,13 +50,18 @@ export function MeasurementsSection({ rows, today, needWeight, needWaist }: Prop
   const [weight, setWeight] = useState("");
   const [waist, setWaist] = useState("");
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
+  const [manual, setManual] = useState(false); // the person asked for the form
   const [pending, startTransition] = useTransition();
+  const showForm = needWeight || needWaist || manual;
 
-  function fillFrom(row: MeasurementRow | undefined, day: string) {
+  /** Opens the form on a day, with the values already saved for it (to correct them). */
+  function fillFrom(day: string) {
+    const row = rows.find((r) => r.date === day);
     setDate(day);
     setWeight(row ? formatNumber(row.weightKg, 2) : "");
     setWaist(row?.waistCm != null ? formatNumber(row.waistCm, 1) : "");
     setMessage(null);
+    setManual(true);
   }
 
   function save() {
@@ -71,6 +78,7 @@ export function MeasurementsSection({ rows, today, needWeight, needWaist }: Prop
       });
       if ("error" in result) return setMessage({ text: result.error, error: true });
       setMessage({ text: "Medidas salvas.", error: false });
+      setManual(false);
       router.refresh();
     });
   }
@@ -84,61 +92,71 @@ export function MeasurementsSection({ rows, today, needWeight, needWaist }: Prop
       <Status label="Peso da semana" pending={needWeight} testId="status-weight" />
       <Status label="Cintura da semana" pending={needWaist} testId="status-waist" />
 
-      <div className="space-y-3 rounded-xl border p-3">
-        <div>
-          <Label htmlFor="measure-date">Dia</Label>
-          <Input
-            id="measure-date"
-            type="date"
-            max={today}
-            value={date}
-            onChange={(e) => {
-              const day = e.target.value;
-              fillFrom(
-                rows.find((r) => r.date === day),
-                day,
-              );
-            }}
-          />
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <Label htmlFor="measure-weight">Peso (kg)</Label>
-            <Input
-              id="measure-weight"
-              inputMode="decimal"
-              placeholder="65,4"
-              autoComplete="off"
-              value={weight}
-              onChange={(e) => setWeight(e.target.value)}
-            />
-          </div>
-          <div>
-            <Label htmlFor="measure-waist">Cintura (cm)</Label>
-            <Input
-              id="measure-waist"
-              inputMode="decimal"
-              placeholder="90"
-              autoComplete="off"
-              value={waist}
-              onChange={(e) => setWaist(e.target.value)}
-            />
-          </div>
-        </div>
-        <Button size="full" disabled={!hydrated || pending} onClick={save}>
-          Salvar medidas
-        </Button>
-        {message && (
-          <p
-            role={message.error ? "alert" : "status"}
-            className={message.error ? "text-destructive" : "text-primary"}
-          >
-            {message.text}
-          </p>
-        )}
-      </div>
+      {message && (
+        <p
+          role={message.error ? "alert" : "status"}
+          className={message.error ? "text-destructive" : "text-primary"}
+        >
+          {message.text}
+        </p>
+      )}
 
-      <MeasurementHistory rows={rows} selected={date} onPick={(row) => fillFrom(row, row.date)} />
+      {showForm ? (
+        <div className="space-y-3 rounded-xl border p-3">
+          <div>
+            <Label htmlFor="measure-date">Dia</Label>
+            <Input
+              id="measure-date"
+              type="date"
+              max={today}
+              value={date}
+              onChange={(e) => fillFrom(e.target.value)}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label htmlFor="measure-weight">Peso (kg)</Label>
+              <Input
+                id="measure-weight"
+                inputMode="decimal"
+                placeholder="65,4"
+                autoComplete="off"
+                value={weight}
+                onChange={(e) => setWeight(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label htmlFor="measure-waist">Cintura (cm)</Label>
+              <Input
+                id="measure-waist"
+                inputMode="decimal"
+                placeholder="90"
+                autoComplete="off"
+                value={waist}
+                onChange={(e) => setWaist(e.target.value)}
+              />
+            </div>
+          </div>
+          <Button size="full" disabled={!hydrated || pending} onClick={save}>
+            Salvar medidas
+          </Button>
+        </div>
+      ) : (
+        <Button
+          size="full"
+          variant="secondary"
+          disabled={!hydrated}
+          onClick={() => fillFrom(today)}
+        >
+          Corrigir ou registrar outro dia
+        </Button>
+      )}
+
+      <MeasurementHistory
+        rows={rows}
+        selected={showForm ? date : ""}
+        onPick={(row) => fillFrom(row.date)}
+      />
 
       <p className="text-sm text-muted-foreground">
         Peso e cintura: uma vez por semana, no domingo de manhã. Peso: depois do banheiro e antes de

@@ -127,7 +127,7 @@ E-mail e senha. Não existe cadastro aberto: criar conta só pelo link de convit
 - No fim: resumo (tempo total medido automaticamente, séries feitas, cargas que subiram). Botão **Concluir**.
 
 **3.5 Progresso**
-**Medidas**: o lugar para registrar ou corrigir peso e cintura de qualquer dia (até 1 ano atrás), com o aviso do que falta (peso da semana, cintura da semana) e a lista das últimas medidas. Altura não é medida de novo: só se muda em Editar dados. Gráficos: peso semanal (o do domingo), cintura semanal, carga dos exercícios principais. Lista dos relatórios semanais anteriores.
+**Medidas**: o lugar para registrar ou corrigir peso e cintura de qualquer dia (até 1 ano atrás), com o aviso do que falta (peso da semana, cintura da semana) e a lista das últimas medidas. O formulário só aparece aberto enquanto falta peso ou cintura da semana; com tudo registrado, fica atrás do botão **Corrigir ou registrar outro dia** (ou de um toque num dia da lista). Altura não é medida de novo: só se muda em Editar dados. Gráficos: peso semanal (o do domingo), cintura semanal, carga dos exercícios principais. Lista dos relatórios semanais anteriores.
 
 **3.6 Plano**
 A semana de treino (dia → exercícios) e o cardápio-base com metas de calorias e proteína. Permite trocar um exercício ou alimento por um equivalente.

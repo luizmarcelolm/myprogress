@@ -356,6 +356,42 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     await expect(section.getByTestId("status-weight")).toHaveText("✓ Registrado");
   });
 
+  test('Medidas com a semana em dia: só os status e a lista; o formulário abre em "Corrigir ou registrar outro dia"', async ({
+    browser,
+  }) => {
+    const email = uniqueEmail("measures-ok");
+    const userId = await seedUser(email); // the setup saved today's weight and waist
+    const today = todayInSaoPaulo();
+    const page = await freshPage(browser);
+    await loginAndWait(page, email);
+    await page.getByRole("link", { name: "Progresso" }).click();
+
+    const section = page.getByTestId("measurements-section");
+    await expect(section.getByTestId("status-weight")).toHaveText("✓ Registrado");
+    await expect(section.getByTestId("status-waist")).toHaveText("✓ Registrado");
+    await expect(section.getByTestId("measurement-history")).toBeVisible();
+    await expect(section.getByLabel("Peso (kg)")).toHaveCount(0);
+    await expect(section.getByRole("button", { name: "Salvar medidas" })).toHaveCount(0);
+
+    await section.getByRole("button", { name: "Corrigir ou registrar outro dia" }).click();
+    await expect(section.getByLabel("Dia")).toHaveValue(today);
+    await expect(section.getByLabel("Peso (kg)")).toHaveValue("65"); // today's value, to correct it
+    await section.getByLabel("Peso (kg)").fill("64,8");
+    await section.getByRole("button", { name: "Salvar medidas" }).click();
+    await expect(section.getByText("Medidas salvas.")).toBeVisible();
+    await expect.poll(async () => (await measurementOn(userId, today))?.weightKg).toBe(64.8);
+    // Everything is in order again: the form goes back behind the button.
+    await expect(
+      section.getByRole("button", { name: "Corrigir ou registrar outro dia" }),
+    ).toBeVisible();
+    await expect(section.getByLabel("Peso (kg)")).toHaveCount(0);
+
+    // Tapping a day in the list also opens the form, with that day.
+    await expect(section.getByTestId("measurement-history")).toContainText("64,8 kg"); // list refreshed
+    await section.getByTestId("measurement-history").getByRole("button").first().click();
+    await expect(section.getByLabel("Peso (kg)")).toHaveValue("64,8");
+  });
+
   test("quem acabou de entrar não recebe relatório de uma semana em que não existia", async ({
     browser,
   }) => {
