@@ -67,6 +67,74 @@ test.describe("plano de treino (Etapa 3)", () => {
     await expect(page.getByText("é uma proposta")).toHaveCount(0);
   });
 
+  test("sem restrição marcada o plano de 5 dias é a proposta com supino com barra, agachamento e mais perna", async ({
+    browser,
+  }) => {
+    const email = uniqueEmail("plan-free");
+    await seedUser(email, "user", { restrictions: [] });
+    const page = await freshPage(browser);
+    await loginAndWait(page, email);
+    await openPlan(page);
+
+    await expect(page.getByTestId("plan-day")).toHaveCount(5);
+    await expect(page.getByTestId("proposal-note")).toContainText("para quem não marcou restrição");
+    for (const name of [
+      "Supino reto com barra",
+      "Agachamento livre com barra",
+      "Cadeira extensora",
+      "Desenvolvimento com halteres",
+    ]) {
+      await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
+    }
+    // Barbell bench press first, then the dumbbell incline, as the instructor does it.
+    const monday = page.getByTestId("plan-day").first().getByTestId("plan-exercise");
+    await expect(monday.nth(0)).toContainText("Supino reto com barra");
+    await expect(monday.nth(1)).toContainText("Supino inclinado com halteres");
+    await expect(page.getByTestId("plan-exercise")).toHaveCount(26);
+    const images = page.getByTestId("plan-exercise").locator("img");
+    await expect(async () => {
+      const broken = await images.evaluateAll(
+        (list) =>
+          list.filter(
+            (img) =>
+              !(img as HTMLImageElement).complete || (img as HTMLImageElement).naturalWidth === 0,
+          ).length,
+      );
+      expect(broken).toBe(0);
+    }).toPass();
+  });
+
+  test("tirar as restrições em Editar dados remonta o plano com os exercícios da proposta, e marcá-las de novo volta ao modelo do escopo", async ({
+    browser,
+  }) => {
+    const email = uniqueEmail("plan-unmark");
+    await seedUser(email); // knee + shoulder
+    const page = await freshPage(browser);
+    await loginAndWait(page, email);
+    await openPlan(page);
+    await expect(page.getByText("Supino com halteres").first()).toBeVisible();
+    await expect(page.getByText("Supino reto com barra")).toHaveCount(0);
+
+    await page.goto("/perfil/dados");
+    await page.getByRole("button", { name: "Joelho" }).click();
+    await page.getByRole("button", { name: "Ombro" }).click();
+    await page.getByRole("button", { name: "Salvar" }).click();
+    await expect(page).toHaveURL(/\/perfil$/);
+    await openPlan(page);
+    await expect(page.getByText("Supino reto com barra", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("Agachamento livre com barra").first()).toBeVisible();
+
+    await page.goto("/perfil/dados");
+    await page.getByRole("button", { name: "Joelho" }).click();
+    await page.getByRole("button", { name: "Ombro" }).click();
+    await page.getByRole("button", { name: "Salvar" }).click();
+    await expect(page).toHaveURL(/\/perfil$/);
+    await openPlan(page);
+    await expect(page.getByText("Supino reto com barra")).toHaveCount(0);
+    await expect(page.getByText("Agachamento livre")).toHaveCount(0);
+    await expect(page.getByTestId("proposal-note")).toHaveCount(0);
+  });
+
   test("planos de 2, 3, 4 e 6 dias seguem a divisão e avisam que são proposta", async ({
     browser,
   }) => {

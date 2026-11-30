@@ -5,6 +5,7 @@ import { BASE_URL } from "./config";
 import { invite, user } from "@/db/schema";
 import { generateInviteToken, hashInviteToken } from "@/lib/invite/token";
 import { todayInSaoPaulo } from "@/lib/profile/age";
+import type { Restriction } from "@/lib/schemas/profile";
 import { CATALOG } from "@/lib/training/catalog";
 import { isAlwaysAvailable } from "@/lib/training/equipment";
 import type { TrainingDays } from "@/lib/training/types";
@@ -52,6 +53,8 @@ export type SeedOptions = {
   minutes?: number;
   /** Equipment the gym does not have, answered during the setup. */
   unavailable?: string[];
+  /** Restrictions marked in the profile (default: knee and shoulder, the owner of the scope). */
+  restrictions?: Restriction[];
 };
 
 /** Creates a user. By default it gets a finished setup, so it skips the first-time wizard. */
@@ -75,7 +78,7 @@ export async function seedUser(
     weightKg: 65,
     waistCm: 91,
     activityFactor: 1.55,
-    restrictions: ["knee", "shoulder"],
+    restrictions: options.restrictions ?? ["knee", "shoulder"],
     trainingDays: options.trainingDays ?? 5,
     minutesPerSession: options.minutes ?? 60,
     goal: "recomposition",

@@ -17,7 +17,8 @@ type Props = {
   goal: Goal;
   targets: Targets;
   days: PlanDayItems[];
-  proposal: boolean;
+  /** Warning that the plan is a proposal waiting for review, if it is one. */
+  note: string | null;
   adjustment: Adjustment;
   foods: Food[];
 };
@@ -29,7 +30,7 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 /** Step 7: the targets, then the training week and the menu in two tabs. The app recommends, the person confirms. */
-export function SetupSummary({ goal, targets, days, proposal, adjustment, foods }: Props) {
+export function SetupSummary({ goal, targets, days, note, adjustment, foods }: Props) {
   const router = useRouter();
   const hydrated = useHydrated();
   const [tab, setTab] = useState<TabId>("training");
@@ -59,10 +60,9 @@ export function SetupSummary({ goal, targets, days, proposal, adjustment, foods 
 
       {tab === "training" ? (
         <section aria-label="Treino" className="space-y-4">
-          {proposal && (
+          {note && (
             <p className="text-muted-foreground" data-testid="proposal-note">
-              Este plano de {days.length} dias é uma proposta montada a partir do modelo de 5 dias.
-              Peça para revisar com quem acompanha seu treino.
+              {note}
             </p>
           )}
           <PlanDays days={days} />

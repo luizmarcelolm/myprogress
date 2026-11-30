@@ -69,7 +69,7 @@ function resolveDay(items: readonly TemplateItem[], input: PlanInput): PlanExerc
 }
 
 export function generatePlan(input: PlanInput): GeneratedPlan {
-  const template = templateFor(input.trainingDays);
+  const template = templateFor(input.trainingDays, input.restrictions);
   const days: PlanDay[] = template.days.map((day) => ({
     name: day.name,
     exercises: resolveDay(day.items, input),

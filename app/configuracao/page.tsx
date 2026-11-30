@@ -41,7 +41,7 @@ async function SetupStep({ userId }: { userId: string }) {
       goal={profile.goal}
       targets={suggestion.targets}
       days={plan.days}
-      proposal={plan.proposal}
+      note={plan.note}
       adjustment={suggestion.adjustment}
       foods={[...suggestion.foods.values()]}
     />

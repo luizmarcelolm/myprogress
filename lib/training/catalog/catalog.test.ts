@@ -56,6 +56,10 @@ describe("rest between sets (docs/escopo.md 4.6)", () => {
       "leg-press-parcial",
       "elevacao-pelvica",
       "stiff-halteres",
+      "supino-reto-barra",
+      "desenvolvimento-halteres",
+      "agachamento-livre",
+      "leg-press",
     ];
     const isolation = [
       "rosca-alternada",
@@ -68,6 +72,7 @@ describe("rest between sets (docs/escopo.md 4.6)", () => {
       "flexora-sentada",
       "panturrilha-em-pe",
       "panturrilha-sentada",
+      "cadeira-extensora",
     ];
     for (const slug of compound)
       expect(restSeconds(CATALOG_BY_SLUG.get(slug)?.isCompound ?? false), slug).toBe(120);

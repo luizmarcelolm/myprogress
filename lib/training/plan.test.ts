@@ -3,12 +3,13 @@ import type { Restriction } from "@/lib/schemas/profile";
 import { CATALOG, CATALOG_BY_SLUG } from "./catalog";
 import { isAlwaysAvailable } from "./equipment";
 import { generatePlan, nextEquipmentToAsk, type PlanInput } from "./plan";
-import { templateFor } from "./templates";
+import { proposalNote, templateFor } from "./templates";
 import type { CatalogExercise, Muscle } from "./types";
 
+// The default person is the owner of the scope (docs/escopo.md 4.2): sore knee and shoulder.
 const base = (overrides: Partial<PlanInput> = {}): PlanInput => ({
   trainingDays: 5,
-  restrictions: [],
+  restrictions: ["knee", "shoulder"],
   unavailableEquipment: new Set(),
   catalog: CATALOG_BY_SLUG,
   ...overrides,
@@ -111,7 +112,7 @@ describe("division by days per week (docs/escopo.md 4.1)", () => {
 });
 
 describe("5-day model plan (docs/escopo.md 4.2)", () => {
-  it("is generated exactly as the table says, including for sore knees and shoulders", () => {
+  it("is generated exactly as the table says for anyone with a restriction marked", () => {
     const expected = {
       Superior: [
         "supino-halteres 3x8-12",
@@ -150,7 +151,8 @@ describe("5-day model plan (docs/escopo.md 4.2)", () => {
         "panturrilha-sentada 3x10-15",
       ],
     };
-    for (const restrictions of [[], ["knee", "shoulder"]] as Restriction[][]) {
+    const marked: Restriction[][] = [["knee", "shoulder"], ["knee"], ["shoulder"], ["lower_back"]];
+    for (const restrictions of marked) {
       const plan = generatePlan(base({ restrictions }));
       for (const day of plan.days) {
         expect(day.exercises.map(line), day.name).toEqual(
@@ -224,7 +226,7 @@ describe("joint restrictions (docs/escopo.md 4.3)", () => {
           const plan = generatePlan(
             base({ trainingDays, restrictions, unavailableEquipment: unavailable }),
           );
-          const template = templateFor(trainingDays);
+          const template = templateFor(trainingDays, restrictions);
           plan.days.forEach((day, d) => {
             expect(day.exercises.length).toBe(template.days[d]?.items.length);
             day.exercises.forEach((e, i) => {
@@ -293,5 +295,150 @@ describe("equipment questions", () => {
     expect(asked).not.toContain("dumbbell");
     expect(asked[0]).toBe("seated_row_machine");
     expect(asked).toContain("leg_press_machine");
+  });
+});
+
+describe("5-day plan with no restriction marked (docs/escopo.md 4.2b, a proposal)", () => {
+  const free = () => base({ restrictions: [] });
+
+  it("is generated exactly as the proposal says", () => {
+    const expected = {
+      Superior: [
+        "supino-reto-barra 3x8-12",
+        "supino-inclinado-halteres 3x8-12",
+        "remada-sentada-maquina 3x8-12",
+        "puxada-frontal 3x8-12",
+        "elevacao-lateral 3x12-15",
+        "triceps-polia 2x10-15",
+      ],
+      Inferior: [
+        "agachamento-livre 3x8-12",
+        "stiff-halteres 3x8-12",
+        "leg-press 3x10-15",
+        "mesa-flexora 3x10-15",
+        "panturrilha-em-pe 3x10-15",
+      ],
+      Empurrar: [
+        "desenvolvimento-halteres 3x8-12",
+        "supino-maquina 3x8-12",
+        "crucifixo-maquina 3x10-15",
+        "elevacao-lateral 3x12-15",
+        "triceps-corda 3x10-15",
+      ],
+      Puxar: [
+        "puxada-neutra 3x8-12",
+        "remada-unilateral-halter 3x8-12",
+        "face-pull 3x12-15",
+        "rosca-martelo 3x10-15",
+        "rosca-maquina 2x10-15",
+      ],
+      Pernas: [
+        "elevacao-pelvica 3x8-12",
+        "cadeira-extensora 3x10-15",
+        "flexora-sentada 3x10-15",
+        "abducao-quadril 3x12-15",
+        "panturrilha-sentada 3x10-15",
+      ],
+    };
+    const plan = generatePlan(free());
+    expect(plan.split).toBe("upper_lower_push_pull_legs");
+    for (const day of plan.days) {
+      expect(day.exercises.map(line), day.name).toEqual(
+        expected[day.name as keyof typeof expected],
+      );
+      expect(day.exercises.every((e) => e.substituteFor === null)).toBe(true);
+    }
+  });
+
+  it("the exercises only this plan uses never reach someone with a restriction marked", () => {
+    const only = new Set(generatePlan(free()).days.flatMap((d) => d.exercises.map((e) => e.slug)));
+    for (const slug of generatePlan(base()).days.flatMap((d) => d.exercises.map((e) => e.slug))) {
+      only.delete(slug);
+    }
+    expect([...only].sort()).toEqual([
+      "agachamento-livre",
+      "cadeira-extensora",
+      "desenvolvimento-halteres",
+      "leg-press",
+      "supino-reto-barra",
+    ]);
+    for (const restrictions of [["knee"], ["shoulder"], ["lower_back"]] as Restriction[][]) {
+      const slugs = generatePlan(base({ restrictions })).days.flatMap((d) =>
+        d.exercises.map((e) => e.slug),
+      );
+      for (const slug of only) expect(slugs, `${restrictions} ${slug}`).not.toContain(slug);
+    }
+    // And the tags keep them out if a template ever picks them for a marked joint.
+    for (const slug of only) {
+      const e = CATALOG_BY_SLUG.get(slug) as CatalogExercise;
+      expect(e.kneeLoad === "low" && e.shoulderLoad === "low", slug).toBe(false);
+    }
+  });
+
+  it("trains each major muscle twice a week with 9 to 20 direct weekly sets for the big groups", () => {
+    const direct = new Map<Muscle, number>();
+    const days = new Map<Muscle, Set<number>>();
+    generatePlan(free()).days.forEach((day, index) =>
+      day.exercises.forEach((e) => {
+        const c = CATALOG_BY_SLUG.get(e.slug) as CatalogExercise;
+        direct.set(c.primaryMuscle, (direct.get(c.primaryMuscle) ?? 0) + e.sets);
+        for (const m of [c.primaryMuscle, ...c.secondaryMuscles]) {
+          days.set(m, (days.get(m) ?? new Set()).add(index));
+        }
+      }),
+    );
+    const major: Muscle[] = ["chest", "back", "shoulders", "quadriceps", "hamstrings"];
+    for (const m of major) {
+      expect(direct.get(m) ?? 0, m).toBeGreaterThanOrEqual(9);
+      expect(direct.get(m) ?? 0, m).toBeLessThanOrEqual(20);
+    }
+    for (const m of [...major, "biceps", "triceps", "glutes", "calves"] as Muscle[]) {
+      expect(days.get(m)?.size ?? 0, m).toBeGreaterThanOrEqual(2);
+    }
+    // The point of the proposal: more leg volume than the table made for sore knees.
+    const restrictedQuads = generatePlan(base())
+      .days.flatMap((d) => d.exercises)
+      .filter((e) => CATALOG_BY_SLUG.get(e.slug)?.primaryMuscle === "quadriceps");
+    expect(direct.get("quadriceps")).toBeGreaterThan(
+      restrictedQuads.reduce((total, e) => total + e.sets, 0),
+    );
+  });
+
+  it("without a barbell the bench press becomes the dumbbell one and the squat avoids repeating the leg press", () => {
+    const plan = generatePlan({ ...free(), unavailableEquipment: new Set(["barbell"]) });
+    expect(plan.days[0]?.exercises[0]).toEqual({
+      slug: "supino-halteres",
+      sets: 3,
+      repMin: 8,
+      repMax: 12,
+      substituteFor: "supino-reto-barra",
+    });
+    expect(plan.days[1]?.exercises[0]?.slug).toBe("agachamento-goblet-parcial");
+    expect(plan.days[1]?.exercises[0]?.substituteFor).toBe("agachamento-livre");
+  });
+
+  it("asks about the barbell first (the bench press opens the week) and about the leg extension", () => {
+    const answered = new Set<string>();
+    const asked: string[] = [];
+    for (;;) {
+      const next = nextEquipmentToAsk(generatePlan(free()), CATALOG_BY_SLUG, answered);
+      if (!next) break;
+      asked.push(next.equipment);
+      answered.add(next.equipment);
+    }
+    expect(asked[0]).toBe("barbell");
+    expect(asked).toContain("leg_extension_machine");
+  });
+});
+
+describe("proposal warning", () => {
+  it("is shown for every plan that is a proposal and for none that is the scope's own model", () => {
+    expect(proposalNote(5, ["knee", "shoulder"])).toBeNull();
+    expect(proposalNote(5, ["lower_back"])).toBeNull();
+    expect(proposalNote(5, [])).toContain("para quem não marcou restrição");
+    for (const days of [2, 3, 4, 6] as const) {
+      expect(proposalNote(days, [])).toContain(`plano de ${days} dias é uma proposta`);
+      expect(proposalNote(days, ["knee"])).toContain(`plano de ${days} dias é uma proposta`);
+    }
   });
 });

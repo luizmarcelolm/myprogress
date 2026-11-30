@@ -2,8 +2,9 @@ import type { CatalogExercise } from "../types";
 
 // Chest, shoulders and triceps. Photos and base instructions: Free Exercise DB (public domain).
 // Joint loads: every exercise that appears in the model plan of docs/escopo.md 4.2 (made for
-// sore knees and shoulders) is "low"; the others were tagged by the same criteria and should be
-// reviewed by whoever coaches the user.
+// sore knees and shoulders) is "low"; the others (barbell bench press, dumbbell shoulder press)
+// were tagged "medium" for the shoulder by the same criteria and should be reviewed by whoever
+// coaches the user.
 export const PUSH_EXERCISES: CatalogExercise[] = [
   {
     slug: "supino-halteres",
@@ -22,6 +23,24 @@ export const PUSH_EXERCISES: CatalogExercise[] = [
     kneeLoad: "low",
     shoulderLoad: "low",
     substitutes: [],
+  },
+  {
+    slug: "supino-reto-barra",
+    sourceId: "Barbell_Bench_Press_-_Medium_Grip",
+    namePt: "Supino reto com barra",
+    instructionsPt: [
+      "Deite no banco reto com os olhos sob a barra, os pés firmes no chão e as escápulas juntas e apoiadas no banco.",
+      "Segure a barra com as mãos um pouco mais abertas que os ombros, tire-a do suporte e estenda os braços acima do peito.",
+      "Desça a barra com controle até tocar de leve a parte média do peito, com os cotovelos um pouco à frente do tronco.",
+      "Empurre a barra de volta até estender os braços, sem travar os cotovelos. Com carga alta, use o suporte de segurança ou peça ajuda.",
+    ],
+    primaryMuscle: "chest",
+    secondaryMuscles: ["shoulders", "triceps"],
+    equipment: "barbell",
+    isCompound: true,
+    kneeLoad: "low",
+    shoulderLoad: "medium",
+    substitutes: ["supino-halteres", "supino-maquina"],
   },
   {
     slug: "supino-maquina",
@@ -94,6 +113,23 @@ export const PUSH_EXERCISES: CatalogExercise[] = [
     kneeLoad: "low",
     shoulderLoad: "low",
     substitutes: ["supino-inclinado-halteres"],
+  },
+  {
+    slug: "desenvolvimento-halteres",
+    sourceId: "Dumbbell_Shoulder_Press",
+    namePt: "Desenvolvimento com halteres",
+    instructionsPt: [
+      "Sentado em um banco com encosto, segure um halter em cada mão na altura dos ombros, com as palmas das mãos para a frente.",
+      "Contraia o abdômen e empurre os halteres para cima, até estender os braços sem travar os cotovelos.",
+      "Desça devagar até os halteres voltarem à altura dos ombros, sem deixar os cotovelos caírem para trás do tronco.",
+    ],
+    primaryMuscle: "shoulders",
+    secondaryMuscles: ["triceps"],
+    equipment: "dumbbell",
+    isCompound: true,
+    kneeLoad: "low",
+    shoulderLoad: "medium",
+    substitutes: [],
   },
   {
     slug: "elevacao-lateral",

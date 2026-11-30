@@ -1,8 +1,9 @@
 import type { CatalogExercise } from "../types";
 
 // Glutes, legs and calves. Photos and base instructions: Free Exercise DB (public domain).
-// "Leg press" and "goblet squat" are the partial-range versions the scope asks for when the
-// knee is sore (docs/escopo.md 4.3), so they are tagged knee "low".
+// "Leg press with partial range" and "goblet squat" are the versions the scope asks for when the
+// knee is sore (docs/escopo.md 4.3), so they are tagged knee "low". The full-range leg press, the
+// barbell squat and the leg extension are for people with no knee restriction (docs/escopo.md 4.2b).
 export const LOWER_EXERCISES: CatalogExercise[] = [
   {
     slug: "elevacao-pelvica",
@@ -107,6 +108,59 @@ export const LOWER_EXERCISES: CatalogExercise[] = [
     equipment: "leg_press_machine",
     isCompound: true,
     kneeLoad: "low",
+    shoulderLoad: "low",
+    substitutes: ["agachamento-goblet-parcial"],
+  },
+  {
+    slug: "agachamento-livre",
+    sourceId: "Barbell_Squat",
+    namePt: "Agachamento livre com barra",
+    instructionsPt: [
+      "Em pé, com a barra apoiada na parte alta das costas e os pés um pouco mais abertos que os ombros, pontas levemente para fora.",
+      "Contraia o abdômen, abra o peito e mantenha as costas retas durante todo o movimento.",
+      "Agache empurrando o quadril para trás e dobrando os joelhos na direção da ponta dos pés, até as coxas ficarem paralelas ao chão ou até onde você mantém a coluna neutra.",
+      "Suba empurrando o chão com os pés, estendendo quadril e joelhos juntos. Use o suporte de segurança do rack.",
+    ],
+    primaryMuscle: "quadriceps",
+    secondaryMuscles: ["glutes", "hamstrings", "lower_back"],
+    equipment: "barbell",
+    isCompound: true,
+    kneeLoad: "high",
+    shoulderLoad: "medium",
+    substitutes: ["leg-press", "agachamento-goblet-parcial"],
+  },
+  {
+    slug: "leg-press",
+    sourceId: "Narrow_Stance_Leg_Press",
+    namePt: "Leg press",
+    instructionsPt: [
+      "Sente no leg press e apoie os pés na plataforma, na largura do quadril. Solte as travas de segurança.",
+      "Desça a plataforma devagar, dobrando os joelhos até cerca de 90 graus, sem tirar o quadril do banco.",
+      "Empurre pelos calcanhares até estender as pernas, sem travar os joelhos, expirando.",
+      "Ao terminar, trave as travas de segurança.",
+    ],
+    primaryMuscle: "quadriceps",
+    secondaryMuscles: ["glutes", "hamstrings", "calves"],
+    equipment: "leg_press_machine",
+    isCompound: true,
+    kneeLoad: "medium",
+    shoulderLoad: "low",
+    substitutes: ["agachamento-goblet-parcial"],
+  },
+  {
+    slug: "cadeira-extensora",
+    sourceId: "Leg_Extensions",
+    namePt: "Cadeira extensora",
+    instructionsPt: [
+      "Sente na máquina com as costas apoiadas e regule o apoio para ficar na parte de baixo da canela.",
+      "Segure as pegadas laterais, expire e estenda os joelhos até quase alinhar as pernas, sem travar. Pause um segundo contraindo as coxas.",
+      "Desça devagar, inspirando, até os joelhos voltarem a 90 graus.",
+    ],
+    primaryMuscle: "quadriceps",
+    secondaryMuscles: [],
+    equipment: "leg_extension_machine",
+    isCompound: false,
+    kneeLoad: "high",
     shoulderLoad: "low",
     substitutes: ["agachamento-goblet-parcial"],
   },

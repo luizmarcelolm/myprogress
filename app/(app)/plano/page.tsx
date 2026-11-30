@@ -5,8 +5,8 @@ import { TargetSummary } from "@/components/profile/target-summary";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { TabLinks } from "@/components/ui/tab-links";
-import { PROPOSED_SPLITS } from "@/lib/training/templates";
-import type { Split } from "@/lib/training/types";
+import { proposalNote } from "@/lib/training/templates";
+import { isTrainingDays } from "@/lib/training/types";
 import { loadFoods } from "@/server/foods";
 import { getCurrentMenu } from "@/server/menus";
 import { getActivePlan } from "@/server/plans";
@@ -46,6 +46,10 @@ export default async function PlanPage({
     ? await loadFoods(MEALS.flatMap((m) => current.menu[m].map((i) => i.foodId)))
     : [];
   const note = profile ? minutesNote(profile.minutesPerSession) : null;
+  const proposal =
+    profile && isTrainingDays(profile.trainingDays)
+      ? proposalNote(profile.trainingDays, profile.restrictions)
+      : null;
 
   return (
     <div className="space-y-4">
@@ -91,12 +95,9 @@ export default async function PlanPage({
           {note && <p className="text-muted-foreground">{note}</p>}
           {plan ? (
             <>
-              {PROPOSED_SPLITS.includes(plan.split as Split) && (
+              {proposal && (
                 <Card>
-                  <p>
-                    Este plano de {plan.days.length} dias é uma proposta montada a partir do modelo
-                    de 5 dias. Peça para revisar com quem acompanha seu treino.
-                  </p>
+                  <p data-testid="proposal-note">{proposal}</p>
                 </Card>
               )}
               <PlanDays days={plan.days} />

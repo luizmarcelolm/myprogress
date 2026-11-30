@@ -6,7 +6,7 @@ import { listSubstitutions } from "./substitutions";
 const planWithout = (...equipment: string[]) =>
   generatePlan({
     trainingDays: 5,
-    restrictions: [],
+    restrictions: ["knee", "shoulder"], // the 4.2 model of the scope
     unavailableEquipment: new Set(equipment),
     catalog: CATALOG_BY_SLUG,
   });

@@ -177,6 +177,22 @@ Com 60 min: 5 a 6 exercícios por treino, 2 a 3 séries cada. Mais tempo não au
 | Qui · Puxar | Puxada frontal pegada neutra 3×8–12 · Remada unilateral com halter 3×8–12 · Face pull 3×12–15 · Rosca martelo 3×10–15 · Rosca na máquina 2×10–15 |
 | Sex · Pernas | Elevação pélvica 3×8–12 · Flexora sentada 3×10–15 · Abdução de quadril 3×12–15 · Leg press com amplitude parcial 3×12–15 · Panturrilha sentada 3×10–15 |
 
+**4.2b Plano-modelo de 5 dias para quem não marcou nenhuma restrição (PROPOSTA)**
+
+A tabela 4.2 foi escrita para joelho e ombro poupados. Para quem não marca restrição o escopo não tinha modelo (marcar ou desmarcar restrições só filtra a tabela 4.2, que já é de carga baixa), então este foi acrescentado. Mantém a divisão, os 5 a 6 exercícios por treino e as séries × repetições da 4.2, e acrescenta o que as restrições deixavam de fora (supino com barra, agachamento livre, leg press com amplitude completa, cadeira extensora, desenvolvimento com halteres). Vale só para quem não marcou joelho, ombro nem lombar; quem marca qualquer restrição segue a 4.2. Os planos de 2, 3, 4 e 6 dias continuam derivados da 4.2.
+
+| Dia | Exercícios (séries × repetições) |
+| --- | --- |
+| Seg · Superior | Supino reto com barra 3×8–12 · Supino inclinado com halteres 3×8–12 · Remada sentada máquina 3×8–12 · Puxada frontal 3×8–12 · Elevação lateral 3×12–15 · Tríceps na polia 2×10–15 |
+| Ter · Inferior | Agachamento livre com barra 3×8–12 · Stiff com halteres 3×8–12 · Leg press 3×10–15 · Mesa flexora 3×10–15 · Panturrilha em pé 3×10–15 |
+| Qua · Empurrar | Desenvolvimento com halteres 3×8–12 · Supino máquina 3×8–12 · Crucifixo máquina 3×10–15 · Elevação lateral 3×12–15 · Tríceps corda 3×10–15 |
+| Qui · Puxar | Puxada frontal pegada neutra 3×8–12 · Remada unilateral com halter 3×8–12 · Face pull 3×12–15 · Rosca martelo 3×10–15 · Rosca na máquina 2×10–15 |
+| Sex · Pernas | Elevação pélvica 3×8–12 · Cadeira extensora 3×10–15 · Flexora sentada 3×10–15 · Abdução de quadril 3×12–15 · Panturrilha sentada 3×10–15 |
+
+Séries diretas por semana: peito 12, costas 12, ombros 12, quadríceps 9, posteriores 9, glúteos 6, panturrilha 6, bíceps 5, tríceps 5 (bíceps e tríceps recebem o resto das puxadas e dos supinos). Em relação à 4.2, o quadríceps passa de 6 para 9.
+
+O que as fontes (10.4) sustentam: treinar cada músculo 2 vezes por semana; 10 a 20 séries semanais por músculo; tipo de equipamento (barra, halteres ou máquina) sem efeito consistente sobre o ganho; exercícios compostos bastam para a maioria dos casos; evitar exercícios redundantes. O que elas **não** definem é a lista exata de exercícios: essa escolha é uma proposta, na ordem supino com barra e depois com halteres, como o instrutor do dono faz, e deve ser revista por quem acompanha o treino. Os exercícios novos têm marcação de articulação: agachamento livre, leg press completo e cadeira extensora são de joelho médio ou alto; supino com barra e desenvolvimento, de ombro médio; por isso nunca entram para quem marca a articulação (4.3).
+
 **4.3 Restrições**
 
 - **Joelho:** priorizar exercícios de quadril e posteriores (elevação pélvica, stiff, flexora). Leg press só com amplitude parcial e faixa 12–15. Excluir: agachamento livre profundo, afundo, salto, corrida, cadeira extensora pesada.
@@ -550,6 +566,10 @@ Os valores de frequência, volume, repetições, esforço, descanso, proteína, 
 - Schoenfeld et al. (2016). Intervalos de descanso mais longos em homens treinados. *Journal of Strength and Conditioning Research*; e Singer et al. (2024), meta-análise bayesiana sobre descanso, *Frontiers in Sports and Active Living*. → 90 s a 2 min.
 - Wilson et al. (2012). Treino concorrente — meta-análise. *Journal of Strength and Conditioning Research*. → corrida interfere mais que outros tipos de cardio.
 - Epley (1985). Fórmula de força estimada.
+- American College of Sports Medicine (2026). Position Stand: Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews (137 revisões sistemáticas). *Medicine & Science in Sports & Exercise*, 58(4), 851-872. → 2 ou mais dias por semana por grupo muscular; falha muscular, tipo de equipamento e periodização complexa sem efeito consistente. *(Lido pelo resumo; o texto completo não foi acessado.)*
+- Schoenfeld et al. (2022). Revisão sistemática dos efeitos de diferentes volumes de treino na hipertrofia (PubMed 35291645). → faixa de 12 a 20 séries semanais por músculo como referência. *(Lido pelo resumo.)*
+- Gentil, Fisher e Steele (2016). Efeitos agudos e adaptações crônicas de exercícios de uma e de várias articulações. *Sports Medicine*. → exercícios de várias articulações bastam para a maioria dos casos.
+- Kassiano et al. (2022). Variar exercícios de resistência dá mais hipertrofia e força? Revisão sistemática. *Journal of Strength and Conditioning Research*. → exercícios redundantes e rodízio excessivo podem atrapalhar.
 
 *Dieta e acompanhamento*
 

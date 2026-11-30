@@ -4,14 +4,14 @@ import { profile } from "@/db/schema";
 import type { PlanDayItems } from "@/components/plan/plan-days";
 import { CATALOG_BY_SLUG } from "@/lib/training/catalog";
 import { generatePlan } from "@/lib/training/plan";
-import { PROPOSED_SPLITS } from "@/lib/training/templates";
+import { proposalNote } from "@/lib/training/templates";
 import { isTrainingDays } from "@/lib/training/types";
 import { getUnavailableEquipment } from "@/server/equipment";
 
 /** The training week the person is about to get, built from the profile and the equipment answers. */
 export async function previewPlan(
   userId: string,
-): Promise<{ days: PlanDayItems[]; proposal: boolean } | null> {
+): Promise<{ days: PlanDayItems[]; note: string | null } | null> {
   const [[settings], unavailableEquipment] = await Promise.all([
     db
       .select({ trainingDays: profile.trainingDays, restrictions: profile.restrictions })
@@ -29,7 +29,7 @@ export async function previewPlan(
     catalog: CATALOG_BY_SLUG,
   });
   return {
-    proposal: PROPOSED_SPLITS.includes(plan.split),
+    note: proposalNote(days, settings.restrictions),
     days: plan.days.map((day) => ({
       name: day.name,
       exercises: day.exercises.map((e) => ({
