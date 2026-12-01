@@ -29,7 +29,15 @@ export function photoDateLabel(date: string): string {
   return `${date.slice(8, 10)}/${date.slice(5, 7)}/${date.slice(0, 4)}`;
 }
 
-/** The popup asks for a photo while the current month has none. */
-export function needsMonthlyPhoto(photoMonths: readonly string[], today: string): boolean {
-  return !photoMonths.includes(monthOf(today));
+/**
+ * The popup asks for a photo while the current month has none, unless the person asked not to be
+ * reminded this month. The silence ends by itself when the month turns.
+ */
+export function needsMonthlyPhoto(
+  photoMonths: readonly string[],
+  today: string,
+  mutedMonth: string | null = null,
+): boolean {
+  const month = monthOf(today);
+  return !photoMonths.includes(month) && mutedMonth !== month;
 }

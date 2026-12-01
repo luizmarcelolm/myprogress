@@ -168,6 +168,8 @@ export const profile = pgTable(
     plateWeightKg: numeric("plate_weight_kg", { precision: 5, scale: 2, mode: "number" }),
     /** Set when the first-time setup (steps 1 to 5 and the summary) is finished. */
     setupCompletedAt: timestamp("setup_completed_at", { withTimezone: true }),
+    /** Month ("YYYY-MM") for which the person asked not to be reminded of the progress photo. */
+    photoPromptMutedMonth: text("photo_prompt_muted_month"),
     restrictions: text("restrictions", { enum: ["knee", "shoulder", "lower_back"] })
       .array()
       .notNull()

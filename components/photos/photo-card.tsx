@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { DeletePhotoButton } from "@/components/photos/delete-photo-button";
 import { PhotoButton } from "@/components/photos/photo-button";
 import { SectionCard } from "@/components/ui/section-card";
 import { monthLabel, photoDateLabel } from "@/lib/photos/month";
@@ -100,6 +101,14 @@ export function PhotoCard({ photos, hasThisMonth }: Props) {
           title={`Trocar a foto de ${monthLabel(current.month)}`}
           variant="secondary"
           month={current.month}
+        />
+      )}
+      {current && (
+        <DeletePhotoButton
+          key={`del-${current.id}`}
+          id={current.id}
+          monthLabel={monthLabel(current.month)}
+          onDeleted={() => setIndex(0)}
         />
       )}
     </SectionCard>

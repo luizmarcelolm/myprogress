@@ -1,6 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { progressPhoto } from "@/db/schema";
+import { profile, progressPhoto } from "@/db/schema";
 import { todayInSaoPaulo } from "@/lib/profile/age";
 import { monthOf, needsMonthlyPhoto } from "@/lib/photos/month";
 
@@ -18,15 +18,40 @@ export async function listPhotos(userId: string): Promise<PhotoItem[]> {
 /** True while this month still has no photo (the popup then asks on every opening). */
 export async function needsPhotoThisMonth(userId: string): Promise<boolean> {
   const today = todayInSaoPaulo();
-  const rows = await db
-    .select({ month: progressPhoto.month })
-    .from(progressPhoto)
-    .where(and(eq(progressPhoto.userId, userId), eq(progressPhoto.month, monthOf(today))))
-    .limit(1);
+  const [rows, [prefs]] = await Promise.all([
+    db
+      .select({ month: progressPhoto.month })
+      .from(progressPhoto)
+      .where(and(eq(progressPhoto.userId, userId), eq(progressPhoto.month, monthOf(today))))
+      .limit(1),
+    db
+      .select({ muted: profile.photoPromptMutedMonth })
+      .from(profile)
+      .where(eq(profile.userId, userId))
+      .limit(1),
+  ]);
   return needsMonthlyPhoto(
     rows.map((r) => r.month),
     today,
+    prefs?.muted ?? null,
   );
+}
+
+/** "Não pedir mais neste mês": no popup until the month turns. */
+export async function mutePhotoPromptThisMonth(userId: string): Promise<void> {
+  await db
+    .update(profile)
+    .set({ photoPromptMutedMonth: monthOf(todayInSaoPaulo()) })
+    .where(eq(profile.userId, userId));
+}
+
+/** Deletes one photo of the user; false when it is not theirs or is already gone. */
+export async function deletePhoto(userId: string, id: string): Promise<boolean> {
+  const rows = await db
+    .delete(progressPhoto)
+    .where(and(eq(progressPhoto.id, id), eq(progressPhoto.userId, userId)))
+    .returning({ id: progressPhoto.id });
+  return rows.length > 0;
 }
 
 /**

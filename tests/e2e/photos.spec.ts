@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
 import { db } from "@/db";
-import { progressPhoto } from "@/db/schema";
+import { eq } from "drizzle-orm";
+import { profile, progressPhoto } from "@/db/schema";
 import { todayInSaoPaulo } from "@/lib/profile/age";
 import { monthOf } from "@/lib/photos/month";
 import { phoneContext, loginAndWait, seedUser, uniqueEmail } from "./helpers";
@@ -52,6 +53,39 @@ test.describe("fotos mensais de progresso", () => {
     // Once the month has its photo, opening the app again does not ask.
     const third = await pageWithPrompt(browser, email);
     await expect(third.getByTestId("photo-prompt")).toBeHidden();
+  });
+
+  test('"Não pedir mais neste mês" cala o popup; excluir a foto deixa o mês sem foto', async ({
+    browser,
+  }) => {
+    const email = uniqueEmail("foto-mute");
+    const userId = await seedUser(email);
+    const page = await pageWithPrompt(browser, email);
+    await page.getByTestId("photo-mute").click();
+    await expect(page.getByTestId("photo-prompt")).toBeHidden();
+    const again = await pageWithPrompt(browser, email);
+    await expect(again.getByTestId("photo-prompt")).toBeHidden();
+    // The silence is only for this month: pretend it was set last month.
+    await db
+      .update(profile)
+      .set({ photoPromptMutedMonth: "2000-01" })
+      .where(eq(profile.userId, userId));
+    const next = await pageWithPrompt(browser, email);
+    await expect(next.getByTestId("photo-prompt")).toBeVisible();
+
+    await next
+      .getByTestId("photo-prompt")
+      .getByTestId("photo-input")
+      .setInputFiles({
+        name: "eu.jpg",
+        mimeType: "image/jpeg",
+        buffer: await jpeg("#336699"),
+      });
+    await next.goto("/progresso");
+    await expect(next.getByTestId("photo-image")).toBeVisible();
+    await next.getByRole("button", { name: "Excluir esta foto" }).click();
+    await next.getByRole("button", { name: "Excluir foto", exact: true }).click();
+    await expect(next.getByTestId("photo-image")).toBeHidden();
   });
 
   test("o arquivo que não é imagem é recusado", async ({ browser }) => {

@@ -35,37 +35,41 @@ App particular (até duas pessoas, convite único). Escopo implementado.
   <img src="docs/screenshots/05-perfil.png" alt="Perfil" width="180" />
 </p>
 
-| Tela | O que faz |
-|------|-----------|
-| **Login** | E-mail/senha e entrada com digital (passkey / WebAuthn) |
-| **Hoje** | Treino do dia + refeições com status Pendente / ✓ Comi / ✓ Treino feito |
-| **Progresso** | Fotos do mês, medidas da semana, histórico e gráfico de peso |
-| **Plano** | Meta calórica/macros, exercícios e cardápio |
-| **Perfil** | Dados, equipamentos, digital, administração (admin) |
+| Tela          | O que faz                                                               |
+| ------------- | ----------------------------------------------------------------------- |
+| **Login**     | E-mail/senha e entrada com digital (passkey / WebAuthn)                 |
+| **Hoje**      | Treino do dia + refeições com status Pendente / ✓ Comi / ✓ Treino feito |
+| **Progresso** | Fotos do mês, medidas da semana, histórico e gráfico de peso            |
+| **Plano**     | Meta calórica/macros, exercícios e cardápio                             |
+| **Perfil**    | Dados, equipamentos, digital, administração (admin)                     |
 
 ---
 
 ## Funcionalidades
 
 ### Treino
+
 - Divisão de 2 a 6 dias, com restrições (joelho/ombro) e troca de exercício quando falta equipamento
 - Progressão de carga e calibração no primeiro treino de cada exercício
 - Modo série otimizado para celular (sem rolar): Pular, Feito, fila offline
 - Cardio opcional no fim do treino
 
 ### Dieta
+
 - Meta por Mifflin-St Jeor + fator de atividade (Recomposição ou Ganho de massa)
 - Cardápio baseado no que a pessoa já come, ajustado para calorias e proteína
 - Tabelas TACO / IBGE (e USDA onde a TACO não cobre)
 - Refeição só conta na adesão depois de marcar **Comi**
 
 ### Acompanhamento
+
 - Pesagem semanal (domingo) — peso e cintura
 - Relatório da semana com ajuste de calorias sob confirmação
 - Gráficos e histórico em Progresso
-- Foto mensal de evolução: ao abrir o app, se o mês ainda não tem foto, um popup pede (dá para pular com "Agora não" e ele volta na próxima abertura). Em Progresso, o card mostra a data da foto, setas/deslize para passar entre os meses e um seletor de mês (abre no mais recente). A foto é reduzida no celular (lado maior 1080 px), guardada no Postgres (`progress_photo`, uma por usuário por mês) e só o dono consegue abri-la; o backup JSON leva só a lista, sem os bytes
+- Foto mensal de evolução: ao abrir o app, se o mês ainda não tem foto, um popup pede (dá para pular com "Agora não" e ele volta na próxima abertura). No popup, "Não pedir mais neste mês" cala o lembrete até o mês virar. Em Progresso, dá para trocar ou excluir a foto de qualquer mês. O card mostra a data da foto, setas/deslize para passar entre os meses e um seletor de mês (abre no mais recente). A foto é reduzida no celular (lado maior 1080 px), guardada no Postgres (`progress_photo`, uma por usuário por mês) e só o dono consegue abri-la; o backup JSON leva só a lista, sem os bytes
 
 ### Conta e segurança
+
 - Cadastro só por convite (admin)
 - Isolamento por `user_id` no servidor
 - Passkey no Android; backup JSON e logs de erro para o admin
@@ -74,16 +78,16 @@ App particular (até duas pessoas, convite único). Escopo implementado.
 
 ## Stack
 
-| Camada | Tecnologia |
-|--------|------------|
-| Frontend | **Next.js** (App Router), **React 19**, **TypeScript** |
-| UI | **Tailwind CSS**, dark theme mobile-first, PWA |
-| Auth | **Better Auth** + passkey (`@better-auth/passkey`) |
-| Banco | **Neon** (Postgres) + **Drizzle ORM** |
-| Validação | **Zod** |
-| Gráficos | **Recharts** |
-| Testes | **Vitest** (regras) + **Playwright** (e2e mobile) |
-| Deploy | **Vercel** (região `gru1`) |
+| Camada    | Tecnologia                                             |
+| --------- | ------------------------------------------------------ |
+| Frontend  | **Next.js** (App Router), **React 19**, **TypeScript** |
+| UI        | **Tailwind CSS**, dark theme mobile-first, PWA         |
+| Auth      | **Better Auth** + passkey (`@better-auth/passkey`)     |
+| Banco     | **Neon** (Postgres) + **Drizzle ORM**                  |
+| Validação | **Zod**                                                |
+| Gráficos  | **Recharts**                                           |
+| Testes    | **Vitest** (regras) + **Playwright** (e2e mobile)      |
+| Deploy    | **Vercel** (região `gru1`)                             |
 
 ---
 
@@ -113,10 +117,10 @@ Separação proposital:
 
 Fluxo típico do dia:
 
-1. Configuração inicial gera plano de treino + metas + cardápio  
-2. **Hoje** registra treino e refeições  
-3. No domingo (ou depois, se esquecer), registra peso/cintura  
-4. Relatório semanal pode propor ajuste de calorias → só aplica com confirmação  
+1. Configuração inicial gera plano de treino + metas + cardápio
+2. **Hoje** registra treino e refeições
+3. No domingo (ou depois, se esquecer), registra peso/cintura
+4. Relatório semanal pode propor ajuste de calorias → só aplica com confirmação
 
 ---
 
@@ -163,9 +167,9 @@ npm run test:e2e  # Playwright — use branch de teste no Neon
 
 ### Deploy (Vercel)
 
-1. Importe o repo e defina as três variáveis (`BETTER_AUTH_URL` = URL do deploy)  
-2. Rode migrate + seed + `create-admin` com a `DATABASE_URL` de produção  
-3. No Android: Chrome → **Instalar app** / adicionar à tela inicial  
+1. Importe o repo e defina as três variáveis (`BETTER_AUTH_URL` = URL do deploy)
+2. Rode migrate + seed + `create-admin` com a `DATABASE_URL` de produção
+3. No Android: Chrome → **Instalar app** / adicionar à tela inicial
 
 Detalhes de backup, passkey, erros do sistema e regras citadas: [`docs/escopo.md`](docs/escopo.md).
 

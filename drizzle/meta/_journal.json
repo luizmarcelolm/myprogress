@@ -78,6 +78,13 @@
       "when": 1796148018617,
       "tag": "0010_progress_photo",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796149700884,
+      "tag": "0011_photo_prompt_muted",
+      "breakpoints": true
     }
   ]
 }

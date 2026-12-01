@@ -13,6 +13,10 @@ describe("progress photo month", () => {
     expect(needsMonthlyPhoto(["2026-11"], "2026-12-01")).toBe(true);
     expect(needsMonthlyPhoto(["2026-11", "2026-12"], "2026-12-20")).toBe(false);
   });
+  it("stays quiet for the month the person muted, and asks again in the next", () => {
+    expect(needsMonthlyPhoto([], "2026-12-05", "2026-12")).toBe(false);
+    expect(needsMonthlyPhoto([], "2027-01-01", "2026-12")).toBe(true);
+  });
   it("asks again when the month turns", () => {
     expect(needsMonthlyPhoto(["2026-12"], "2027-01-01")).toBe(true);
   });

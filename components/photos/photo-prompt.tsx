@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { Camera } from "lucide-react";
 import { PhotoButton } from "@/components/photos/photo-button";
 import { Button } from "@/components/ui/button";
+import { mutePhotoPromptAction } from "@/server/photo-prefs-actions";
 
 export const PHOTO_PROMPT_SKIPPED_KEY = "photo-prompt-skipped";
 const KEY = PHOTO_PROMPT_SKIPPED_KEY;
@@ -34,7 +35,7 @@ export function PhotoPrompt() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="photo-prompt-title"
-        className="w-full max-w-sm space-y-4 rounded-3xl border bg-card p-6 text-center shadow-2xl"
+        className="max-h-[92dvh] w-full max-w-sm space-y-4 overflow-y-auto rounded-3xl border bg-card p-6 text-center shadow-2xl"
       >
         <span
           aria-hidden
@@ -46,12 +47,24 @@ export function PhotoPrompt() {
           Foto do mês
         </h2>
         <p className="text-lg text-muted-foreground">
-          Tire uma foto de corpo inteiro, em pé, para acompanhar sua evolução em Progresso.
+          Tire uma foto de corpo inteiro, em pé, para acompanhar sua evolução em Progresso. Se não
+          quiser neste mês, no próximo eu pergunto de novo.
         </p>
         <div className="grid gap-3">
           <PhotoButton onDone={close} />
           <Button variant="secondary" size="full" onClick={close}>
             Agora não
+          </Button>
+          <Button
+            variant="ghost"
+            size="full"
+            data-testid="photo-mute"
+            onClick={() => {
+              void mutePhotoPromptAction();
+              close();
+            }}
+          >
+            Não pedir mais neste mês
           </Button>
         </div>
       </div>
