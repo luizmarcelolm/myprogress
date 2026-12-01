@@ -5,7 +5,8 @@ import { Camera } from "lucide-react";
 import { PhotoButton } from "@/components/photos/photo-button";
 import { Button } from "@/components/ui/button";
 
-const KEY = "photo-prompt-skipped";
+export const PHOTO_PROMPT_SKIPPED_KEY = "photo-prompt-skipped";
+const KEY = PHOTO_PROMPT_SKIPPED_KEY;
 const listeners = new Set<() => void>();
 const subscribe = (callback: () => void) => {
   listeners.add(callback);

@@ -5,6 +5,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { logError } from "@/server/errors";
 
 /**
  * A passkey belongs to the site address it was created on (WebAuthn "relying party"), so it is taken
@@ -19,6 +20,20 @@ function siteHost(): string {
 }
 
 export const auth = betterAuth({
+  // Better Auth hides why a fingerprint login failed behind one generic answer. The reason (for
+  // example "Unexpected origin", never a secret) goes to error_log, which the admin can read.
+  logger: {
+    log: (level, message, ...args) => {
+      if (level !== "error") return;
+      const cause = args.find((arg): arg is Error => arg instanceof Error);
+      void logError({
+        source: "server",
+        route: "/api/auth",
+        message: cause ? `${message}: ${cause.message}` : message,
+        stack: cause?.stack ?? null,
+      });
+    },
+  },
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, { provider: "pg", schema }),
