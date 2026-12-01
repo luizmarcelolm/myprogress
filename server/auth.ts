@@ -1,10 +1,11 @@
 import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
-import { APIError } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { withAppLabel } from "@/lib/auth/passkey-label";
 import { logError } from "@/server/errors";
 
 /**
@@ -49,6 +50,14 @@ export const auth = betterAuth({
         message: `${code}: ${typeof body?.message === "string" ? body.message : ""}`,
       });
     },
+  },
+  hooks: {
+    // The phone shows the passkey's display name; the plugin sets it to the e-mail. Show only the app name.
+    after: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/passkey/generate-register-options") return;
+      const labelled = withAppLabel(ctx.context.returned);
+      if (labelled) return ctx.json(labelled);
+    }),
   },
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
