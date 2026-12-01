@@ -14,7 +14,7 @@ export default async function FingerprintPage() {
         Entre no app com a digital do celular, sem digitar a senha. O e-mail e a senha continuam
         funcionando.
       </p>
-      <PasskeyManager keys={keys} email={user.email} />
+      <PasskeyManager keys={keys} />
     </div>
   );
 }

@@ -17,7 +17,7 @@ import type { PasskeyRow } from "@/server/passkeys";
 type Message = { text: string; error: boolean };
 
 /** Perfil > Digital: turn the fingerprint sign-in on for this phone, see the phones, remove one. */
-export function PasskeyManager({ keys, email }: { keys: PasskeyRow[]; email: string }) {
+export function PasskeyManager({ keys }: { keys: PasskeyRow[] }) {
   const router = useRouter();
   const hydrated = useHydrated();
   const supported = usePasskeySupport();
@@ -28,9 +28,9 @@ export function PasskeyManager({ keys, email }: { keys: PasskeyRow[]; email: str
   function enable() {
     setMessage(null);
     startTransition(async () => {
-      // The e-mail is the label the phone shows when it asks which account to use.
+      // The label the phone shows when it asks which account to use: only the app name, nothing personal.
       const { error } = await authClient.passkey.addPasskey({
-        name: email,
+        name: "My Progress",
         authenticatorAttachment: "platform",
       });
       if (error) {
