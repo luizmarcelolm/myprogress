@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   bigint,
   boolean,
+  customType,
   date,
   index,
   integer,
@@ -189,6 +190,24 @@ export const bodyMeasurement = pgTable(
     waistCm: numeric("waist_cm", { precision: 5, scale: 1, mode: "number" }),
   },
   (t) => [uniqueIndex("body_measurement_user_date_idx").on(t.userId, t.date)],
+);
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
+
+/** One progress photo per user per calendar month (month = "YYYY-MM"). The bytes stay in the database. */
+export const progressPhoto = pgTable(
+  "progress_photo",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    month: text("month").notNull(),
+    takenOn: date("taken_on", { mode: "string" }).notNull(),
+    mime: text("mime").notNull(),
+    data: bytea("data").notNull(),
+  },
+  (t) => [uniqueIndex("progress_photo_user_month_idx").on(t.userId, t.month)],
 );
 
 // ---- Exercise catalog (shared, no user_id). Source of truth: lib/training/catalog ----

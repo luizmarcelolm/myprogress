@@ -222,7 +222,13 @@ export async function seedInvite(createdByEmail: string, opts: { hoursAgo: numbe
   return token;
 }
 
+/** Hides the monthly photo popup for this page, so it does not cover the screens other tests drive. */
+export async function skipPhotoPrompt(page: Page) {
+  await page.addInitScript(() => sessionStorage.setItem("photo-prompt-skipped", "1"));
+}
+
 export async function login(page: Page, email: string, password = E2E_PASSWORD) {
+  await skipPhotoPrompt(page);
   await page.goto("/login");
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Senha", { exact: true }).fill(password);
@@ -257,7 +263,9 @@ export const phoneContext = {
 };
 
 export async function freshPage(browser: Browser): Promise<Page> {
-  return (await browser.newContext(phoneContext)).newPage();
+  const page = await (await browser.newContext(phoneContext)).newPage();
+  await skipPhotoPrompt(page);
+  return page;
 }
 
 export async function newAdminPage(browser: Browser): Promise<Page> {

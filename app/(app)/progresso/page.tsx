@@ -1,8 +1,11 @@
 import { LoadChart, WaistChart, WeightChart } from "@/components/progress/charts";
+import { PhotoCard } from "@/components/photos/photo-card";
 import { MeasurementsSection } from "@/components/progress/measurements-section";
 import { SectionCard } from "@/components/ui/section-card";
 import { formatNumber } from "@/lib/format";
 import { todayInSaoPaulo } from "@/lib/profile/age";
+import { monthOf } from "@/lib/photos/month";
+import { listPhotos } from "@/server/photos";
 import { getProgressData } from "@/server/progress-data";
 import { requireUser } from "@/server/session";
 import { getWeighInState, listRecentMeasurements } from "@/server/weigh-in";
@@ -13,10 +16,11 @@ const weekLabel = (iso: string) => `Semana de ${iso.slice(8, 10)}/${iso.slice(5,
 
 export default async function ProgressPage() {
   const user = await requireUser();
-  const [{ weights, waists, loads, reports }, recent, weighIn] = await Promise.all([
+  const [{ weights, waists, loads, reports }, recent, weighIn, photos] = await Promise.all([
     getProgressData(user.id),
     listRecentMeasurements(user.id),
     getWeighInState(user.id),
+    listPhotos(user.id),
   ]);
   const last = weights.at(-1);
   const lastWaist = waists.at(-1);
@@ -30,6 +34,8 @@ export default async function ProgressPage() {
         needWeight={weighIn.needWeight}
         needWaist={weighIn.needWaist}
       />
+
+      <PhotoCard photos={photos} hasThisMonth={photos[0]?.month === monthOf(todayInSaoPaulo())} />
 
       <SectionCard
         data-testid="weight-section"

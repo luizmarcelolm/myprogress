@@ -1,0 +1,90 @@
+import { expect, test } from "@playwright/test";
+import sharp from "sharp";
+import { db } from "@/db";
+import { progressPhoto } from "@/db/schema";
+import { todayInSaoPaulo } from "@/lib/profile/age";
+import { monthOf } from "@/lib/photos/month";
+import { phoneContext, loginAndWait, seedUser, uniqueEmail } from "./helpers";
+
+async function jpeg(color: string) {
+  return sharp({ create: { width: 600, height: 800, channels: 3, background: color } })
+    .jpeg()
+    .toBuffer();
+}
+
+/** A page that still shows the photo popup (the shared helpers hide it). */
+async function pageWithPrompt(browser: import("@playwright/test").Browser, email: string) {
+  const page = await (await browser.newContext(phoneContext)).newPage();
+  await page.goto("/login");
+  await page.getByLabel("E-mail").fill(email);
+  await page.getByLabel("Senha", { exact: true }).fill("senha-e2e-12345");
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await expect(page).toHaveURL(/\/hoje$/);
+  return page;
+}
+
+test.describe("fotos mensais de progresso", () => {
+  test("o popup aparece, pode ser pulado, e enviar a foto o tira de vez", async ({ browser }) => {
+    const email = uniqueEmail("foto");
+    await seedUser(email);
+    const page = await pageWithPrompt(browser, email);
+
+    const prompt = page.getByTestId("photo-prompt");
+    await expect(prompt).toBeVisible();
+    await prompt.getByRole("button", { name: "Agora não" }).click();
+    await expect(prompt).toBeHidden();
+
+    // A new opening of the app (new tab, so a new session) asks again.
+    const second = await pageWithPrompt(browser, email);
+    await expect(second.getByTestId("photo-prompt")).toBeVisible();
+    await second
+      .getByTestId("photo-prompt")
+      .getByTestId("photo-input")
+      .setInputFiles({ name: "eu.jpg", mimeType: "image/jpeg", buffer: await jpeg("#336699") });
+    await expect(second.getByTestId("photo-prompt")).toBeHidden();
+
+    await second.goto("/progresso");
+    await expect(second.getByTestId("photo-date")).toHaveText(
+      todayInSaoPaulo().split("-").reverse().join("/"),
+    );
+    await expect(second.getByTestId("photo-image")).toBeVisible();
+
+    // Once the month has its photo, opening the app again does not ask.
+    const third = await pageWithPrompt(browser, email);
+    await expect(third.getByTestId("photo-prompt")).toBeHidden();
+  });
+
+  test("o arquivo que não é imagem é recusado", async ({ browser }) => {
+    const email = uniqueEmail("foto-ruim");
+    await seedUser(email);
+    const page = await pageWithPrompt(browser, email);
+    await page
+      .getByTestId("photo-prompt")
+      .getByTestId("photo-input")
+      .setInputFiles({ name: "x.jpg", mimeType: "image/jpeg", buffer: Buffer.from("<svg/>") });
+    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(page.getByTestId("photo-prompt")).toBeVisible();
+  });
+
+  test("a foto de uma pessoa não abre para outra", async ({ browser }) => {
+    const ownerId = await seedUser(uniqueEmail("foto-a"));
+    const photoId = crypto.randomUUID();
+    await db.insert(progressPhoto).values({
+      id: photoId,
+      userId: ownerId,
+      month: monthOf(todayInSaoPaulo()),
+      takenOn: todayInSaoPaulo(),
+      mime: "image/jpeg",
+      data: await jpeg("#aa3333"),
+    });
+
+    const other = uniqueEmail("foto-b");
+    await seedUser(other);
+    const page = await (await browser.newContext(phoneContext)).newPage();
+    expect((await page.request.get(`/api/progresso/foto/${photoId}`)).status()).toBe(404); // signed out
+    await loginAndWait(page, other);
+    expect((await page.request.get(`/api/progresso/foto/${photoId}`)).status()).toBe(404);
+    await page.goto("/progresso");
+    await expect(page.getByTestId("photo-image")).toBeHidden();
+  });
+});

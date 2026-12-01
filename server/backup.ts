@@ -14,6 +14,7 @@ import {
   planDay,
   planExercise,
   profile,
+  progressPhoto,
   setLog,
   trainingPlan,
   user,
@@ -41,6 +42,15 @@ export async function buildBackup() {
       .from(user),
     profile: await db.select().from(profile),
     bodyMeasurement: await db.select().from(bodyMeasurement),
+    // Only the list: the image bytes would make the file huge.
+    progressPhoto: await db
+      .select({
+        id: progressPhoto.id,
+        userId: progressPhoto.userId,
+        month: progressPhoto.month,
+        takenOn: progressPhoto.takenOn,
+      })
+      .from(progressPhoto),
     userEquipment: await db.select().from(userEquipment),
     trainingPlan: await db.select().from(trainingPlan),
     planDay: await db.select().from(planDay),

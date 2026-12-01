@@ -39,7 +39,7 @@ App particular (até duas pessoas, convite único). Escopo implementado.
 |------|-----------|
 | **Login** | E-mail/senha e entrada com digital (passkey / WebAuthn) |
 | **Hoje** | Treino do dia + refeições com status Pendente / ✓ Comi / ✓ Treino feito |
-| **Progresso** | Medidas da semana, histórico e gráfico de peso |
+| **Progresso** | Fotos do mês, medidas da semana, histórico e gráfico de peso |
 | **Plano** | Meta calórica/macros, exercícios e cardápio |
 | **Perfil** | Dados, equipamentos, digital, administração (admin) |
 
@@ -63,6 +63,7 @@ App particular (até duas pessoas, convite único). Escopo implementado.
 - Pesagem semanal (domingo) — peso e cintura
 - Relatório da semana com ajuste de calorias sob confirmação
 - Gráficos e histórico em Progresso
+- Foto mensal de evolução: ao abrir o app, se o mês ainda não tem foto, um popup pede (dá para pular com "Agora não" e ele volta na próxima abertura). Em Progresso, o card mostra a data da foto, setas/deslize para passar entre os meses e um seletor de mês (abre no mais recente). A foto é reduzida no celular (lado maior 1080 px), guardada no Postgres (`progress_photo`, uma por usuário por mês) e só o dono consegue abri-la; o backup JSON leva só a lista, sem os bytes
 
 ### Conta e segurança
 - Cadastro só por convite (admin)

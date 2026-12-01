@@ -343,6 +343,7 @@ Tabelas de catálogo são compartilhadas (sem `user_id`); todas as tabelas com d
 | meal_template | Pessoal | user_id, meal (breakfast / lunch / snack / dinner), version |
 | meal_item | Pessoal | meal_template_id, food_id, measure_id, quantity |
 | meal_log | Pessoal | user_id, date, meal, status (done = comida; changed = alimentos alterados, ainda não comida; skipped), items_override |
+| progress_photo | Pessoal | id, user_id, month (AAAA-MM), taken_on, mime, data (bytea). Uma foto por usuário por mês; enviar de novo no mesmo mês substitui. Índice único (`user_id`, `month`) |
 | body_measurement | Pessoal | user_id, date, weight_kg, waist_cm (opcional) |
 | nutrition_target | Pessoal | user_id, valid_from, kcal, protein_g, fat_g, carb_g, reason |
 | weekly_report | Pessoal | user_id, week_start, avg_weight, weight_change_pct, waist_change_cm, strength_trend, adherence_meals, adherence_workouts, adjustment_kcal, text |
