@@ -21,15 +21,15 @@ function initials(name: string): string {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-background/60 p-2 text-center">
-      <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="text-lg font-bold">{value}</p>
+    <div className="rounded-xl bg-background/60 px-2 py-1.5 text-center">
+      <p className="text-sm leading-tight text-muted-foreground">{label}</p>
+      <p className="text-base font-bold leading-tight">{value}</p>
     </div>
   );
 }
 
 const rowClass =
-  "flex min-h-14 items-center gap-3 rounded-2xl border bg-card px-4 text-lg font-semibold active:bg-muted";
+  "flex min-h-12 items-center gap-3 rounded-2xl border bg-card px-4 text-lg font-semibold active:bg-muted";
 
 export default async function ProfilePage() {
   const user = await requireUser();
@@ -39,19 +39,19 @@ export default async function ProfilePage() {
     user.role === "admin" ? countOpenErrors() : Promise.resolve(0),
   ]);
   return (
-    <div className="space-y-4">
-      <h1 className="text-3xl font-bold">Perfil</h1>
+    <div className="space-y-3">
+      <h1 className="text-2xl font-bold">Perfil</h1>
 
-      <Card className="space-y-4">
-        <div className="flex items-center gap-4">
+      <Card className="space-y-3 p-4">
+        <div className="flex items-center gap-3">
           <span
             aria-hidden
-            className="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary text-2xl font-extrabold text-primary-foreground"
+            className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-xl font-extrabold text-primary-foreground"
           >
             {initials(user.name)}
           </span>
           <div className="min-w-0">
-            <p className="truncate text-xl font-bold">{user.name}</p>
+            <p className="truncate text-lg font-bold leading-tight">{user.name}</p>
             <p className="truncate text-muted-foreground">{user.email}</p>
           </div>
         </div>
@@ -68,7 +68,7 @@ export default async function ProfilePage() {
         <TargetSummary goal={profile.goal} kcal={targets.kcal} proteinG={targets.proteinG} />
       )}
 
-      <nav aria-label="Ações do perfil" className="space-y-2">
+      <nav aria-label="Ações do perfil" className="space-y-1.5">
         <Link href="/perfil/dados" className={rowClass}>
           <Pencil aria-hidden className="size-5 text-primary" />
           <span className="flex-1">Editar dados</span>
