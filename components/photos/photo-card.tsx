@@ -91,11 +91,17 @@ export function PhotoCard({ photos, hasThisMonth }: Props) {
           Envie a primeira foto para ver sua evolução mês a mês.
         </p>
       )}
-      <PhotoButton
-        label={hasThisMonth ? "Trocar a foto deste mês" : "Adicionar a foto deste mês"}
-        variant={hasThisMonth ? "secondary" : "default"}
-        onDone={() => setIndex(0)}
-      />
+      {!hasThisMonth && (
+        <PhotoButton title="Adicionar a foto deste mês" onDone={() => setIndex(0)} />
+      )}
+      {current && (
+        <PhotoButton
+          key={current.id}
+          title={`Trocar a foto de ${monthLabel(current.month)}`}
+          variant="secondary"
+          month={current.month}
+        />
+      )}
     </SectionCard>
   );
 }

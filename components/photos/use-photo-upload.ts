@@ -6,7 +6,7 @@ import { compressPhoto } from "@/components/photos/compress-photo";
 import { savePhotoAction } from "@/server/photo-actions";
 
 /** Picks the file, shrinks it, sends it. `onDone` runs after the photo was saved. */
-export function usePhotoUpload(onDone?: () => void) {
+export function usePhotoUpload(onDone?: () => void, month?: string) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -20,6 +20,7 @@ export function usePhotoUpload(onDone?: () => void) {
       const small = await compressPhoto(file);
       const form = new FormData();
       form.set("photo", small);
+      if (month) form.set("month", month);
       const result = await savePhotoAction(form);
       if ("error" in result) {
         setError(result.error);

@@ -29,6 +29,24 @@ export async function needsPhotoThisMonth(userId: string): Promise<boolean> {
   );
 }
 
+/**
+ * Replaces the image of a month that already has a photo (the date it was taken stays).
+ * The row gets a new id, because the browser keeps each photo address for a long time.
+ */
+export async function replacePastPhoto(
+  userId: string,
+  month: string,
+  mime: string,
+  data: Buffer,
+): Promise<boolean> {
+  const rows = await db
+    .update(progressPhoto)
+    .set({ id: crypto.randomUUID(), mime, data })
+    .where(and(eq(progressPhoto.userId, userId), eq(progressPhoto.month, month)))
+    .returning({ id: progressPhoto.id });
+  return rows.length > 0;
+}
+
 /** Saves the photo of the current month; sending again in the same month replaces it. */
 export async function savePhoto(userId: string, mime: string, data: Buffer): Promise<void> {
   const today = todayInSaoPaulo();
@@ -44,7 +62,7 @@ export async function savePhoto(userId: string, mime: string, data: Buffer): Pro
     })
     .onConflictDoUpdate({
       target: [progressPhoto.userId, progressPhoto.month],
-      set: { takenOn: today, mime, data },
+      set: { id: crypto.randomUUID(), takenOn: today, mime, data },
     });
 }
 

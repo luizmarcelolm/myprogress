@@ -1,7 +1,9 @@
 "use server";
 
 import { detectMime, PHOTO_MAX_BYTES } from "@/lib/photos/image";
-import { savePhoto } from "@/server/photos";
+import { monthOf } from "@/lib/photos/month";
+import { todayInSaoPaulo } from "@/lib/profile/age";
+import { replacePastPhoto, savePhoto } from "@/server/photos";
 import { getSessionUser } from "@/server/session";
 import { logError } from "@/server/errors";
 
@@ -18,6 +20,13 @@ export async function savePhotoAction(formData: FormData): Promise<PhotoResult> 
   const mime = detectMime(bytes);
   if (!mime) return { error: "Use uma foto JPEG, PNG ou WebP." };
   try {
+    const month = formData.get("month");
+    if (typeof month === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+      if (month !== monthOf(todayInSaoPaulo())) {
+        const done = await replacePastPhoto(user.id, month, mime, bytes);
+        return done ? { ok: true } : { error: "Essa foto não existe mais." };
+      }
+    }
     await savePhoto(user.id, mime, bytes);
   } catch (error) {
     await logError({

@@ -48,7 +48,7 @@ export function PhotoPrompt() {
           Tire uma foto de corpo inteiro, em pé, para acompanhar sua evolução em Progresso.
         </p>
         <div className="grid gap-3">
-          <PhotoButton label="Tirar ou escolher foto" onDone={close} />
+          <PhotoButton onDone={close} />
           <Button variant="secondary" size="full" onClick={close}>
             Agora não
           </Button>
