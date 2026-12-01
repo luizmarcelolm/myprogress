@@ -11,6 +11,11 @@ import { NoticeDialog } from "@/components/ui/notice-dialog";
 import { authClient } from "@/lib/auth-client";
 import { failureCode, signInFailureMessage } from "@/lib/auth/passkey-messages";
 import { hasPasskeyHere, rememberPasskeyHere } from "@/lib/auth/passkey-device";
+import {
+  isUnknownPasskey,
+  signalUnknownPasskey,
+  type PasskeySignIn,
+} from "@/lib/auth/passkey-signal";
 import { reportClientErrorAction } from "@/server/error-actions";
 import { loginSchema } from "@/lib/schemas/auth";
 import { usePasskeySupport } from "@/lib/use-passkey-support";
@@ -58,11 +63,20 @@ export function LoginForm() {
     enter();
   }
 
-  async function signInWithFingerprint() {
+  async function signInWithFingerprint(retries = 3) {
     setPending(true);
     setError(null);
     setDetail(null);
-    const { error: passkeyError } = await authClient.signIn.passkey();
+    const { error: passkeyError, webauthn } = (await authClient.signIn.passkey({
+      returnWebAuthnResponse: true,
+    })) as PasskeySignIn;
+    if (passkeyError && isUnknownPasskey(passkeyError) && webauthn?.response.id && retries > 0) {
+      // The phone offered an old passkey that no longer exists: tell it to delete that one and
+      // ask again, so the person only has to confirm the fingerprint once more.
+      if (await signalUnknownPasskey(webauthn.response.id)) {
+        return signInWithFingerprint(retries - 1);
+      }
+    }
     if (passkeyError) {
       const code = failureCode(passkeyError);
       setError(signInFailureMessage(passkeyError));
@@ -102,6 +116,12 @@ export function LoginForm() {
         <p role="alert" className="text-destructive">
           {error}
           {detail && <span className="mt-1 block text-sm opacity-80">Código: {detail}</span>}
+          {detail?.startsWith("PASSKEY_NOT_FOUND") && (
+            <span className="mt-1 block text-sm">
+              Seu celular guarda uma digital antiga deste app. Toque em Entrar com digital de novo e
+              escolha outra, ou apague as antigas no Gerenciador de senhas do Google.
+            </span>
+          )}
         </p>
       )}
       <Button type="submit" size="full" disabled={pending || !hydrated}>

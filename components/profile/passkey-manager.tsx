@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { authClient } from "@/lib/auth-client";
 import { forgetPasskeyHere, rememberPasskeyHere } from "@/lib/auth/passkey-device";
+import { signalUnknownPasskey } from "@/lib/auth/passkey-signal";
 import { registerFailureMessage } from "@/lib/auth/passkey-messages";
 import { formatDate } from "@/lib/format";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -48,12 +49,14 @@ export function PasskeyManager({ keys, email }: { keys: PasskeyRow[]; email: str
     });
   }
 
-  function remove(id: string) {
+  function remove(id: string, credentialId: string) {
     setMessage(null);
     startTransition(async () => {
       const { error } = await authClient.passkey.deletePasskey({ id });
       setRemoving(null);
       if (error) return setMessage({ text: "Não deu para remover. Tente de novo.", error: true });
+      // Also ask the phone to forget it, or it would keep offering a digital the app no longer knows.
+      await signalUnknownPasskey(credentialId);
       if (keys.length <= 1) forgetPasskeyHere(); // no key left: nothing to unlock with on this phone
       setMessage({ text: "Digital removida.", error: false });
       router.refresh();
@@ -83,7 +86,7 @@ export function PasskeyManager({ keys, email }: { keys: PasskeyRow[]; email: str
                     <Button
                       variant="destructive"
                       disabled={!hydrated || pending}
-                      onClick={() => remove(key.id)}
+                      onClick={() => remove(key.id, key.credentialId)}
                     >
                       Remover
                     </Button>
