@@ -13,7 +13,7 @@ const WAIT = "Muitas tentativas. Aguarde um minuto.";
  */
 export function signInFailureMessage(error: PasskeyFailure): string {
   if (error.status === 429) return WAIT;
-  return "Não deu para entrar com a digital. Confirme a digital no celular ou use e-mail e senha.";
+  return "Não deu para entrar com a digital. Use e-mail e senha.";
 }
 
 /**
@@ -34,10 +34,10 @@ export function registerFailureMessage(error: PasskeyFailure): string {
     case "ERROR_CEREMONY_ABORTED":
       return "Cadastro da digital cancelado.";
     case "SESSION_NOT_FRESH":
-      return "Por segurança, saia e entre de novo com e-mail e senha, e tente outra vez.";
+      return "Saia e entre de novo com e-mail e senha.";
   }
   if (error.status === 403) {
-    return "Por segurança, saia e entre de novo com e-mail e senha, e tente outra vez.";
+    return "Saia e entre de novo com e-mail e senha.";
   }
-  return "Não deu para ativar a digital. Confira se o celular tem uma digital cadastrada nas configurações.";
+  return "Não deu para ativar. Veja se o celular tem digital cadastrada.";
 }

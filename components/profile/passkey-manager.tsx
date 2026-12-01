@@ -42,7 +42,7 @@ export function PasskeyManager({ keys }: { keys: PasskeyRow[] }) {
       }
       rememberPasskeyHere();
       setMessage({
-        text: "Digital ativada. Na próxima vez, toque em Entrar com digital.",
+        text: "Digital ativada.",
         error: false,
       });
       router.refresh();
@@ -81,7 +81,7 @@ export function PasskeyManager({ keys }: { keys: PasskeyRow[] }) {
               </div>
               {removing === key.id ? (
                 <div className="space-y-3">
-                  <p>Remover esta digital? Você pode cadastrar de novo quando quiser.</p>
+                  <p>Remover esta digital?</p>
                   <div className="grid grid-cols-2 gap-3">
                     <Button
                       variant="destructive"
@@ -125,7 +125,7 @@ export function PasskeyManager({ keys }: { keys: PasskeyRow[] }) {
 
       {hydrated && !supported ? (
         <p className="text-muted-foreground">
-          Este navegador não aceita digital. Abra o app no Chrome do celular.
+          Este navegador não aceita digital. Use o Chrome do celular.
         </p>
       ) : (
         <Button size="full" disabled={!hydrated || !supported || pending} onClick={enable}>

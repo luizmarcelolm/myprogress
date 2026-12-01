@@ -117,10 +117,7 @@ export function LoginForm() {
           {error}
           {detail && <span className="mt-1 block text-sm opacity-80">Código: {detail}</span>}
           {detail?.startsWith("PASSKEY_NOT_FOUND") && (
-            <span className="mt-1 block text-sm">
-              Seu celular guarda uma digital antiga deste app. Toque em Entrar com digital de novo e
-              escolha outra, ou apague as antigas no Gerenciador de senhas do Google.
-            </span>
+            <span className="mt-1 block text-sm">Toque de novo e escolha outra digital.</span>
           )}
         </p>
       )}
@@ -152,14 +149,13 @@ export function LoginForm() {
           title="Ative a digital primeiro"
           primaryLabel="Entendi"
           onPrimary={() => setNotActivated(false)}
-          secondaryLabel="Já ativei, tentar assim mesmo"
+          secondaryLabel="Tentar assim mesmo"
           onSecondary={() => {
             setNotActivated(false);
             void signInWithFingerprint();
           }}
         >
-          Este celular ainda não tem a digital ativada. Entre com e-mail e senha e ative em{" "}
-          <strong className="text-foreground">Perfil › Desbloqueio por digital</strong>.
+          Ative em <strong className="text-foreground">Perfil › Desbloqueio por digital</strong>.
         </NoticeDialog>
       )}
     </form>

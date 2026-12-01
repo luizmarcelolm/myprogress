@@ -88,10 +88,9 @@ test.describe("desbloqueio por digital", () => {
 
     const notice = page.getByRole("dialog", { name: "Ative a digital primeiro" });
     await expect(notice).toBeVisible();
-    await expect(notice).toContainText("Este celular ainda não tem a digital ativada");
     await expect(notice).toContainText("Perfil › Desbloqueio por digital");
     // Big buttons, and no phone prompt and no error behind the notice.
-    for (const name of ["Entendi", "Já ativei, tentar assim mesmo"]) {
+    for (const name of ["Entendi", "Tentar assim mesmo"]) {
       const box = await notice.getByRole("button", { name }).boundingBox();
       expect(box?.height, name).toBeGreaterThanOrEqual(48);
     }
@@ -119,7 +118,7 @@ test.describe("desbloqueio por digital", () => {
     await page.evaluate(() => localStorage.removeItem("myprogress:passkey-on-this-phone"));
     await page.reload();
     await page.getByRole("button", { name: "Entrar com digital" }).click();
-    await page.getByRole("button", { name: "Já ativei, tentar assim mesmo" }).click();
+    await page.getByRole("button", { name: "Tentar assim mesmo" }).click();
     await expect(page).toHaveURL(/\/hoje$/);
 
     // Remembered again: the next time goes straight to the phone, with no notice.
@@ -173,7 +172,7 @@ test.describe("desbloqueio por digital", () => {
     await page.getByRole("button", { name: "Entrar com digital" }).click();
     await expect(page.getByRole("dialog", { name: "Ative a digital primeiro" })).toBeVisible();
     // Trying anyway: the phone still holds the key, but the server no longer knows it.
-    await page.getByRole("button", { name: "Já ativei, tentar assim mesmo" }).click();
+    await page.getByRole("button", { name: "Tentar assim mesmo" }).click();
     await expect(page.locator("form").getByRole("alert")).toContainText(
       "Não deu para entrar com a digital",
     );
