@@ -16,6 +16,15 @@ export function signInFailureMessage(error: PasskeyFailure): string {
   return "Não deu para entrar com a digital. Confirme a digital no celular ou use e-mail e senha.";
 }
 
+/**
+ * A short technical code for the person to read out when the fingerprint fails (the error code of
+ * the browser or the server, never anything about the account). Empty when there is none.
+ */
+export function failureCode(error: PasskeyFailure): string {
+  const code = error.code ? String(error.code) : "";
+  return [code, error.status ? String(error.status) : ""].filter(Boolean).join(" / ");
+}
+
 /** Registering the fingerprint of this phone (Perfil > Digital). */
 export function registerFailureMessage(error: PasskeyFailure): string {
   if (error.status === 429) return WAIT;

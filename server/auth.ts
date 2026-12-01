@@ -34,6 +34,22 @@ export const auth = betterAuth({
       });
     },
   },
+  // The fingerprint plugin answers most failures with an "expected" error (Challenge not found,
+  // Passkey not found, Authentication failed...). Those are logged too, as warnings, so the real
+  // reason a fingerprint login failed can be read in the admin error list.
+  onAPIError: {
+    onError: (error) => {
+      const body = (error as { body?: { code?: unknown; message?: unknown } }).body;
+      const code = typeof body?.code === "string" ? body.code : "";
+      if (!/PASSKEY|CHALLENGE|AUTHENTICATION|ORIGIN|REGISTRATION|AUTH_CANCELLED/.test(code)) return;
+      void logError({
+        source: "server",
+        route: "/api/auth (digital)",
+        level: "warning",
+        message: `${code}: ${typeof body?.message === "string" ? body.message : ""}`,
+      });
+    },
+  },
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, { provider: "pg", schema }),

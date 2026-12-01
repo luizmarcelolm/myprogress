@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { registerFailureMessage, signInFailureMessage } from "./passkey-messages";
+import { failureCode, registerFailureMessage, signInFailureMessage } from "./passkey-messages";
 
 describe("sign-in with the fingerprint", () => {
   it("tells the person to wait when the rate limit is hit", () => {
@@ -39,5 +39,15 @@ describe("registering the fingerprint", () => {
 
   it("falls back to a message that points at the phone's own settings", () => {
     expect(registerFailureMessage({ status: 500 })).toContain("digital cadastrada");
+  });
+});
+
+describe("failureCode", () => {
+  it("joins the error code and the status, leaving out what is missing", () => {
+    expect(failureCode({ code: "ERROR_CEREMONY_ABORTED", status: 400 })).toBe(
+      "ERROR_CEREMONY_ABORTED / 400",
+    );
+    expect(failureCode({ status: 500 })).toBe("500");
+    expect(failureCode({})).toBe("");
   });
 });

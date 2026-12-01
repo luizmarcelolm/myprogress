@@ -9,8 +9,9 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { NoticeDialog } from "@/components/ui/notice-dialog";
 import { authClient } from "@/lib/auth-client";
-import { signInFailureMessage } from "@/lib/auth/passkey-messages";
+import { failureCode, signInFailureMessage } from "@/lib/auth/passkey-messages";
 import { hasPasskeyHere, rememberPasskeyHere } from "@/lib/auth/passkey-device";
+import { reportClientErrorAction } from "@/server/error-actions";
 import { loginSchema } from "@/lib/schemas/auth";
 import { usePasskeySupport } from "@/lib/use-passkey-support";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -21,6 +22,7 @@ export function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [notActivated, setNotActivated] = useState(false);
+  const [detail, setDetail] = useState<string | null>(null);
   const hydrated = useHydrated();
   const passkeys = usePasskeySupport();
 
@@ -59,9 +61,17 @@ export function LoginForm() {
   async function signInWithFingerprint() {
     setPending(true);
     setError(null);
+    setDetail(null);
     const { error: passkeyError } = await authClient.signIn.passkey();
     if (passkeyError) {
+      const code = failureCode(passkeyError);
       setError(signInFailureMessage(passkeyError));
+      setDetail(code || null);
+      // The reason the browser gave, so the administrator can see why the fingerprint failed.
+      void reportClientErrorAction({
+        route: "/login (digital)",
+        message: `Falha na digital: ${code || "sem código"}`,
+      });
       setPending(false);
       return;
     }
@@ -91,6 +101,7 @@ export function LoginForm() {
       {error && (
         <p role="alert" className="text-destructive">
           {error}
+          {detail && <span className="mt-1 block text-sm opacity-80">Código: {detail}</span>}
         </p>
       )}
       <Button type="submit" size="full" disabled={pending || !hydrated}>
