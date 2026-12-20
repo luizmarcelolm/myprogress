@@ -2,30 +2,45 @@
 
 import { ChoiceButton } from "@/components/ui/choice-button";
 import { Stepper } from "@/components/ui/stepper";
-import { TRAINING_DAYS } from "@/lib/training/types";
+import { normalizeWeekdays, WEEKDAYS } from "@/lib/training/weekdays";
 import type { Draft } from "./draft";
 
 type Props = { draft: Draft; onChange: (patch: Partial<Draft>) => void };
 
-const DAYS = TRAINING_DAYS;
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export function RoutineFields({ draft, onChange }: Props) {
+  const marked = draft.trainingWeekdays;
+  const toggle = (day: number) =>
+    onChange({
+      trainingWeekdays: marked.includes(day)
+        ? marked.filter((d) => d !== day)
+        : normalizeWeekdays([...marked, day]),
+    });
+
   return (
     <div className="space-y-5">
       <fieldset>
-        <legend className="mb-1 text-base font-medium">Dias de treino por semana</legend>
-        <div className="grid grid-cols-5 gap-2">
-          {DAYS.map((d) => (
+        <legend className="mb-1 text-base font-medium">Dias de treino</legend>
+        <p className="mb-2 text-sm text-muted-foreground">
+          Marque os dias em que você treina. Os outros são de descanso.
+        </p>
+        <div className="grid grid-cols-7 gap-1.5">
+          {WEEKDAYS.map((day) => (
             <ChoiceButton
-              key={d}
-              selected={draft.trainingDays === d}
-              className="px-0 text-center text-2xl"
-              onClick={() => onChange({ trainingDays: d })}
+              key={day.value}
+              selected={marked.includes(day.value)}
+              aria-label={day.long}
+              className="px-0 text-center text-base"
+              onClick={() => toggle(day.value)}
             >
-              {d}
+              {day.short}
             </ChoiceButton>
           ))}
         </div>
+        <p className="mt-2 text-sm text-muted-foreground" data-testid="weekdays-count">
+          {plural(marked.length, "dia")} de treino · {plural(7 - marked.length, "dia")} de descanso
+        </p>
       </fieldset>
       <div>
         <p className="mb-2 text-base font-medium">Minutos por treino</p>

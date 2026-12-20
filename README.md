@@ -35,13 +35,13 @@ App particular (até duas pessoas, convite único). Escopo implementado.
   <img src="docs/screenshots/05-perfil.png" alt="Perfil" width="180" />
 </p>
 
-| Tela          | O que faz                                                               |
-| ------------- | ----------------------------------------------------------------------- |
-| **Login**     | E-mail/senha e entrada com digital (passkey / WebAuthn)                 |
-| **Hoje**      | Treino do dia + refeições com status Pendente / ✓ Comi / ✓ Treino feito |
-| **Progresso** | Fotos do mês, medidas da semana, histórico e gráfico de peso            |
-| **Plano**     | Meta calórica/macros, exercícios e cardápio                             |
-| **Perfil**    | Dados, equipamentos, digital, administração (admin)                     |
+| Tela          | O que faz                                                                                                                                            |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Login**     | E-mail/senha e entrada com digital (passkey / WebAuthn)                                                                                              |
+| **Hoje**      | Treino do dia + refeições com status Pendente / ✓ Comi / ✓ Treino feito; nos dias de descanso (escolhidos no perfil) não mostra treino nem refeições |
+| **Progresso** | Fotos do mês, medidas da semana, histórico e gráfico de peso                                                                                         |
+| **Plano**     | Meta calórica/macros, exercícios e cardápio                                                                                                          |
+| **Perfil**    | Dados, equipamentos, digital, administração (admin)                                                                                                  |
 
 ---
 

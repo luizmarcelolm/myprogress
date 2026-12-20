@@ -1,6 +1,6 @@
 import type { Goal } from "@/lib/nutrition/constants";
 import { formatNumber } from "@/lib/format";
-import { MEALS_PER_WEEK } from "./config";
+import { MEALS_PER_DAY } from "./config";
 import { decideAdjustment, suggestGoalChange, type Decision } from "./adjust-rules";
 import { strengthTrend, type StrengthTrend } from "./strength";
 import { waistHeightRatio } from "./waist-height";
@@ -25,6 +25,7 @@ export type ReportInput = {
   weeks: readonly [WeekData, WeekData, WeekData];
   mealsDone: number;
   workoutsDone: number;
+  /** Training days of the week; meals are only expected on these days. */
   workoutsPlanned: number;
 };
 
@@ -60,7 +61,8 @@ export function buildReport(input: ReportInput): WeeklyReport {
   const avgLast = mean(last.weighIns);
   const avgTwoAgo = mean(twoAgo.weighIns);
   const weightChangePct = pct(avgNow, avgLast);
-  const mealAdherencePct = Math.min(100, Math.round((input.mealsDone / MEALS_PER_WEEK) * 100));
+  const mealsPlanned = MEALS_PER_DAY * Math.max(input.workoutsPlanned, 1);
+  const mealAdherencePct = Math.min(100, Math.round((input.mealsDone / mealsPlanned) * 100));
   const trend = strengthTrend([twoAgo.strength, last.strength, now.strength]);
 
   const decision = decideAdjustment({

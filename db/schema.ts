@@ -162,7 +162,10 @@ export const profile = pgTable(
       mode: "number",
     }).notNull(),
     goal: text("goal", { enum: ["recomposition", "muscle_gain"] }).notNull(),
+    /** How many training days per week: always the size of `trainingWeekdays`. */
     trainingDays: integer("training_days").notNull(),
+    /** Training weekdays, 1 = Monday ... 7 = Sunday. The other days are rest days. */
+    trainingWeekdays: integer("training_weekdays").array().notNull(),
     minutesPerSession: integer("minutes_per_session").notNull(),
     /** Weight of one plate of the gym machines; the load step for machines and cables. Asked once. */
     plateWeightKg: numeric("plate_weight_kg", { precision: 5, scale: 2, mode: "number" }),

@@ -1,6 +1,5 @@
 import type { Goal, Sex } from "@/lib/nutrition/constants";
 import { parseDecimal } from "@/lib/profile/decimal";
-import type { TrainingDays } from "@/lib/training/types";
 import {
   bodySchema,
   profileInputSchema,
@@ -19,7 +18,8 @@ export type Draft = {
   waistCm: string;
   activityFactor: number | null;
   restrictions: Restriction[];
-  trainingDays: TrainingDays | null;
+  /** Training weekdays, 1 = Monday ... 7 = Sunday. The unmarked days are rest days. */
+  trainingWeekdays: number[];
   minutesPerSession: number;
   goal: Goal | null;
 };
@@ -34,7 +34,7 @@ export const emptyDraft: Draft = {
   waistCm: "",
   activityFactor: null,
   restrictions: [],
-  trainingDays: null,
+  trainingWeekdays: [],
   minutesPerSession: 60,
   goal: null,
 };
@@ -50,7 +50,7 @@ export function draftFromInput(input: ProfileInput): Draft {
     waistCm: toText(input.waistCm),
     activityFactor: input.activityFactor,
     restrictions: input.restrictions,
-    trainingDays: input.trainingDays,
+    trainingWeekdays: input.trainingWeekdays,
     minutesPerSession: input.minutesPerSession,
     goal: input.goal,
   };
@@ -71,7 +71,7 @@ export function draftToRaw(d: Draft) {
     waistCm: num(d.waistCm),
     activityFactor: d.activityFactor ?? undefined,
     restrictions: d.restrictions,
-    trainingDays: d.trainingDays ?? undefined,
+    trainingWeekdays: d.trainingWeekdays,
     minutesPerSession: d.minutesPerSession,
     goal: d.goal ?? undefined,
   };

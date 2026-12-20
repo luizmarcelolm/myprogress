@@ -8,6 +8,9 @@ import { MealsToday } from "@/components/today/meals-today";
 import { WorkoutCard } from "@/components/today/workout-card";
 import { loadCommonFoods } from "@/server/foods";
 import { getTodayMeals } from "@/server/meals";
+import { isTrainingDay } from "@/lib/training/weekdays";
+import { todayInSaoPaulo } from "@/lib/profile/age";
+import { getTrainingWeekdays } from "@/server/profile";
 import { getTargets } from "@/server/targets";
 import { requireUser } from "@/server/session";
 import { getTodayWorkout } from "@/server/today-workout";
@@ -32,7 +35,8 @@ function headerDate(now = new Date()): string {
 export default async function TodayPage() {
   const user = await requireUser();
   // Everything the screen needs is fetched together.
-  const [workout, today, targets, commonFoods, weighIn, report] = await Promise.all([
+  const [weekdays, workout, today, targets, commonFoods, weighIn, report] = await Promise.all([
+    getTrainingWeekdays(user.id),
     getTodayWorkout(user.id),
     getTodayMeals(user.id),
     getTargets(user.id),
@@ -40,6 +44,8 @@ export default async function TodayPage() {
     getWeighInState(user.id),
     ensureWeeklyReport(user.id),
   ]);
+  // Rest days (the weekdays not marked in the profile) show neither the workout nor the meals.
+  const restDay = weekdays !== null && !isTrainingDay(weekdays, todayInSaoPaulo());
   return (
     <div className="space-y-2">
       <LeaveGuard
@@ -56,12 +62,16 @@ export default async function TodayPage() {
         needWaist={weighIn.needWaist}
         late={weighIn.late}
       />
-      {workout ? (
+      {restDay ? (
+        <p className="text-muted-foreground" data-testid="rest-day">
+          Hoje é dia de descanso.
+        </p>
+      ) : workout ? (
         <WorkoutCard workout={workout} />
       ) : (
         <p className="text-muted-foreground">Seu plano ainda não foi montado.</p>
       )}
-      {!today && (
+      {!restDay && !today && (
         <Card className="space-y-3" data-testid="no-menu">
           <p>Registre o que você come hoje para ver as refeições aqui.</p>
           <Button asChild size="full">
@@ -69,7 +79,7 @@ export default async function TodayPage() {
           </Button>
         </Card>
       )}
-      {today && targets && (
+      {!restDay && today && targets && (
         <MealsToday
           meals={today.meals}
           foods={today.foods}

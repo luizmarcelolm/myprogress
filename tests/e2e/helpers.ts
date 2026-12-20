@@ -9,6 +9,7 @@ import type { Restriction } from "@/lib/schemas/profile";
 import { CATALOG } from "@/lib/training/catalog";
 import { isAlwaysAvailable } from "@/lib/training/equipment";
 import type { TrainingDays } from "@/lib/training/types";
+import { WEEKDAYS, weekdayOf } from "@/lib/training/weekdays";
 import { saveEquipmentAnswers } from "@/server/equipment";
 import { completeSetup, saveProfile } from "@/server/profile";
 import { createCredentialUser } from "@/server/users";
@@ -35,6 +36,18 @@ export function birthDateForAge(age: number): string {
   return `${year - age}-${pad(month)}-${pad(Math.min(day, 28))}`;
 }
 
+/**
+ * `count` consecutive weekdays starting today, so the test user has a workout and meals on the
+ * Hoje screen whatever day the tests run (Saturday and Sunday included).
+ */
+export function weekdaysIncludingToday(count: number): number[] {
+  const today = weekdayOf(todayInSaoPaulo());
+  return Array.from({ length: count }, (_, i) => ((today - 1 + i) % 7) + 1).sort((a, b) => a - b);
+}
+
+/** Portuguese name of a weekday (the accessible name of its button in the routine step). */
+export const weekdayName = (day: number) => WEEKDAYS.find((d) => d.value === day)?.long ?? "";
+
 /** The owner from docs/escopo.md 5.1: man, 42, 65 kg, 165 cm, moderate activity, waist 91 cm. */
 export const OWNER = {
   weight: "65",
@@ -49,7 +62,10 @@ export type SeedOptions = {
    * "equipment": profile saved, equipment step pending. "none": brand new.
    */
   setup?: "done" | "diet" | "equipment" | "none";
+  /** Training days per week; the days start today (see weekdaysIncludingToday). */
   trainingDays?: TrainingDays;
+  /** Exact training weekdays (1 = Monday ... 7 = Sunday); wins over `trainingDays`. */
+  trainingWeekdays?: number[];
   minutes?: number;
   /** Equipment the gym does not have, answered during the setup. */
   unavailable?: string[];
@@ -79,7 +95,7 @@ export async function seedUser(
     waistCm: 91,
     activityFactor: 1.55,
     restrictions: options.restrictions ?? ["knee", "shoulder"],
-    trainingDays: options.trainingDays ?? 5,
+    trainingWeekdays: options.trainingWeekdays ?? weekdaysIncludingToday(options.trainingDays ?? 5),
     minutesPerSession: options.minutes ?? 60,
     goal: "recomposition",
   });
@@ -195,7 +211,9 @@ export async function fillSetupUntilGoal(page: Page, opts: { waist?: string } = 
   await page.getByRole("button", { name: "Ombro" }).click();
   await page.getByRole("button", { name: "Continuar" }).click();
 
-  await page.getByRole("button", { name: "5", exact: true }).click();
+  for (const day of weekdaysIncludingToday(5)) {
+    await page.getByRole("button", { name: weekdayName(day), exact: true }).click();
+  }
   await page.getByRole("button", { name: "Continuar" }).click();
 }
 

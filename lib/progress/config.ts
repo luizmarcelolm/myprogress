@@ -32,5 +32,8 @@ export const GAIN_WAIST_RISE_CM = 1; // waist up more than this in two weeks -> 
 export const SWITCH_TO_GAIN_RATIO = 0.5; // at or below, two weeks in a row, while in recomposition
 export const SWITCH_TO_RECOMP_RATIO = 0.53; // above, while in muscle gain
 
-/** Meals expected per week: 4 meals x 7 days. */
-export const MEALS_PER_WEEK = 28;
+/**
+ * Meals of a day (breakfast, lunch, snack, dinner). Meals are only shown and marked on training
+ * days, so the meals expected in a week are 4 x the training days (Monday to Friday = 20).
+ */
+export const MEALS_PER_DAY = 4;

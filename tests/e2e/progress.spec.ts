@@ -116,14 +116,14 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     await seedWeek(userId, w0, { weight: 66, waist: 92 });
     await seedWeek(userId, w1, { weight: 65.5, waist: 91 }); // -0.8%
     await seedWeek(userId, w2, { weight: 64.9, waist: 90 }); // -0.9%: two falls in a row
-    await seedMealsDone(userId, w2, 24); // 86%
+    await seedMealsDone(userId, w2, 17); // 85% of 4 meals x 5 training days
 
     const page = await freshPage(browser);
     await loginAndWait(page, email);
     const card = await openCard(page.getByTestId("report-card"));
     await expect(card).toBeVisible();
     await expect(card).toContainText("Peso: 64,9 kg (−0,6 kg, −0,9%). Cintura: 90 cm (−1 cm).");
-    await expect(card).toContainText("Adesão: 86% das refeições, 0 de 5 treinos.");
+    await expect(card).toContainText("Adesão: 85% das refeições, 0 de 5 treinos.");
     await expect(card).toContainText("Ajuste: +150 kcal (");
     expect((await latestTarget(userId))?.kcal).toBe(2060); // nothing changed yet: the person decides
 
@@ -232,7 +232,7 @@ test.describe("acompanhamento semanal (Etapa 6)", () => {
     await seedWeek(userId, w0, { weight: 64.7, waist: 91 });
     await seedWeek(userId, w1, { weight: 65, waist: 91 });
     await seedWeek(userId, w2, { weight: 65.3, waist: 91 }); // rising two Sundays: would cut 100 kcal
-    await seedMealsDone(userId, w2, 17); // 61%
+    await seedMealsDone(userId, w2, 12); // 60% of 4 meals x 5 training days
     const page = await freshPage(browser);
     await loginAndWait(page, email);
     await expect(await openCard(page.getByTestId("report-card"))).toContainText(

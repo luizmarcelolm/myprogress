@@ -173,20 +173,42 @@ test.describe("plano de treino (Etapa 3)", () => {
     await expect(b.getByText("caminhada ou mobilidade")).toBeVisible();
   });
 
-  test("editar os dias por semana remonta o plano", async ({ browser }) => {
+  test("marcar mais um dia de treino no perfil remonta o plano", async ({ browser }) => {
     const email = uniqueEmail("remount");
-    await seedUser(email);
+    await seedUser(email, "user", { trainingWeekdays: [1, 2, 3, 4, 5] });
     const page = await freshPage(browser);
     await loginAndWait(page, email);
     await page.goto("/perfil/dados");
-    for (const days of ["2", "3", "4", "5", "6"]) {
-      await expect(page.getByRole("button", { name: days, exact: true })).toBeVisible();
+    for (const day of ["Segunda", "Terça", "Quarta", "Quinta", "Sexta"]) {
+      await expect(page.getByRole("button", { name: day, exact: true })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
     }
-    await page.getByRole("button", { name: "6", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Sábado", exact: true })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    await expect(page.getByTestId("weekdays-count")).toHaveText(
+      "5 dias de treino · 2 dias de descanso",
+    );
+    await page.getByRole("button", { name: "Sábado", exact: true }).click();
     await page.getByRole("button", { name: "Salvar" }).click();
     await expect(page).toHaveURL(/\/perfil$/);
     await openPlan(page);
     await expect(page.getByTestId("plan-day")).toHaveCount(6);
+  });
+
+  test("com menos de 2 dias marcados o perfil não salva", async ({ browser }) => {
+    const email = uniqueEmail("fewdays");
+    await seedUser(email, "user", { trainingWeekdays: [1, 3] });
+    const page = await freshPage(browser);
+    await loginAndWait(page, email);
+    await page.goto("/perfil/dados");
+    await page.getByRole("button", { name: "Quarta", exact: true }).click();
+    await page.getByRole("button", { name: "Salvar" }).click();
+    await expect(page.getByText("Marque de 2 a 6 dias de treino.")).toBeVisible();
+    await expect(page).toHaveURL(/\/perfil\/dados$/);
   });
 });
 

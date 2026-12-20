@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { ACTIVITY_FACTORS } from "@/lib/nutrition/constants";
 import { ageOn, todayInSaoPaulo } from "@/lib/profile/age";
+import { MAX_TRAINING_WEEKDAYS, MIN_TRAINING_WEEKDAYS } from "@/lib/training/weekdays";
 
 export const RESTRICTIONS = ["knee", "shoulder", "lower_back"] as const;
 export type Restriction = (typeof RESTRICTIONS)[number];
@@ -51,10 +52,17 @@ export const restrictionsSchema = z.object({
     .refine((list) => new Set(list).size === list.length, "Restrições repetidas."),
 });
 
+const TRAINING_WEEKDAYS_ERROR = `Marque de ${MIN_TRAINING_WEEKDAYS} a ${MAX_TRAINING_WEEKDAYS} dias de treino.`;
+
 export const routineSchema = z.object({
-  trainingDays: z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6)], {
-    error: "Escolha de 2 a 6 dias.",
-  }),
+  /** Training weekdays (1 = Monday ... 7 = Sunday); the days left out are rest days. */
+  trainingWeekdays: z
+    .array(z.number().int().min(1).max(7), { error: TRAINING_WEEKDAYS_ERROR })
+    .refine((list) => new Set(list).size === list.length, "Dias repetidos.")
+    .refine(
+      (list) => list.length >= MIN_TRAINING_WEEKDAYS && list.length <= MAX_TRAINING_WEEKDAYS,
+      TRAINING_WEEKDAYS_ERROR,
+    ),
   minutesPerSession: z
     .number({ error: "Informe os minutos por treino." })
     .int()

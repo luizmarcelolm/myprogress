@@ -36,7 +36,7 @@ const input = (overrides: Partial<ReportInput> = {}): ReportInput => ({
       "remada-sentada-maquina": 41,
     }),
   ],
-  mealsDone: 24,
+  mealsDone: 17,
   workoutsDone: 5,
   workoutsPlanned: 5,
   ...overrides,
@@ -50,7 +50,7 @@ describe("weekly report numbers (docs/escopo.md 6.2)", () => {
     expect(report.weightChangePct).toBeCloseTo(-0.4566, 3);
     expect(report.waistChangeCm).toBe(-1);
     expect(report.waistChangeTwoWeeksCm).toBe(-2);
-    expect(report.mealAdherencePct).toBe(86);
+    expect(report.mealAdherencePct).toBe(85); // 17 of 4 meals x 5 training days
     expect(report.strength.up).toEqual(["supino-halteres", "remada-sentada-maquina"]);
     expect(report.decision.rule).toBe("none");
     expect(report.goalSuggestion).toBeNull();
@@ -85,7 +85,7 @@ describe("report text (docs/escopo.md 6.6)", () => {
     expect(lines).toEqual([
       "Peso: 65,4 kg (−0,3 kg, −0,5%). Cintura: 90 cm (−1 cm).",
       "Força: Supino com halteres e Remada sentada na máquina subiram.",
-      "Adesão: 86% das refeições, 5 de 5 treinos.",
+      "Adesão: 85% das refeições, 5 de 5 treinos.",
       "Ajuste: nenhum. Continue assim.",
       "Exercícios: continue com o mesmo treino.",
     ]);
@@ -197,9 +197,14 @@ describe("report text (docs/escopo.md 6.6)", () => {
     expect(report.decision).toMatchObject({ rule: "fast_loss", deltaKcal: 150 });
   });
 
+  it("meals are expected only on training days: 4 per training day", () => {
+    expect(buildReport(input({ mealsDone: 20, workoutsPlanned: 5 })).mealAdherencePct).toBe(100);
+    expect(buildReport(input({ mealsDone: 9, workoutsPlanned: 3 })).mealAdherencePct).toBe(75);
+  });
+
   it("low adherence: the focus is following the plan", () => {
-    const report = buildReport(input({ mealsDone: 16 }));
-    expect(report.mealAdherencePct).toBe(57);
+    const report = buildReport(input({ mealsDone: 12 }));
+    expect(report.mealAdherencePct).toBe(60);
     expect(reportLines(report, names)[3]).toBe(
       "Ajuste: nenhum. O foco desta semana é seguir o plano.",
     );

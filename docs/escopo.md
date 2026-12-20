@@ -98,7 +98,7 @@ E-mail e senha. Não existe cadastro aberto: criar conta só pelo link de convit
 
 1. Dados: sexo, idade, peso, altura, cintura, nível de atividade.
 2. Restrições: marcar joelho, ombro, lombar (o dono marca joelho e ombro).
-3. Rotina de treino: dias por semana (3, 4 ou 5) e minutos por treino.
+3. Rotina de treino: os dias da semana em que treina (toque em Seg … Dom; os dias não marcados são de descanso; de 2 a 6 dias) e minutos por treino. A quantidade de dias por semana do plano é o número de dias marcados. Os mesmos campos ficam no Perfil (Editar dados); mudar os dias remonta o plano. Perfis anteriores a essa escolha começam com dias a partir de segunda (2 = seg e qui; 3 = seg, qua e sex; 4 = seg, ter, qui e sex; 5 = seg a sex; 6 = seg a sáb).
 4. Recomendação de perfil: o app calcula a relação cintura/altura e mostra, por exemplo: "Sua cintura está 8,5 cm acima do ideal (82,5 cm para 1,65 m). Recomendamos **Recomposição**." Botões: **Concordo** / **Prefiro outro**.
 5. Equipamentos da academia: o app mostra os exercícios do plano, um por vez, com foto: "Tem esta máquina?" **Sim / Não**. Se não, mostra na hora o exercício substituto equivalente, com a foto dele e o aviso de que é uma substituição; só depois de **Continuar** vem a próxima máquina.
 6. Dieta atual: para cada refeição (café, almoço, lanche, jantar), botões com os alimentos mais comuns e uma busca com sugestões da TACO. Quantidade com **– / +** em medida caseira ("1 unidade", "4 colheres de sopa").
@@ -107,6 +107,7 @@ E-mail e senha. Não existe cadastro aberto: criar conta só pelo link de convit
 **3.3 Hoje (tela principal)**
 
 - Cabeçalho com dia da semana e data.
+- **Dia de descanso** (dia da semana não marcado na rotina): a tela não mostra o card do treino nem as refeições, só o aviso "Hoje é dia de descanso.". Pesagem de domingo e relatório de segunda continuam aparecendo.
 - Os cards ficam sempre abertos, sem seta para abrir e fechar. Amarelo = pendente, verde = concluído.
 - Card "Pesagem da semana": peso e cintura juntos, **uma vez por semana, no domingo**, com botão **Salvar** (some depois de preenchido e só volta no domingo seguinte). Se o domingo foi esquecido, o card continua aparecendo nos dias seguintes ("Faltou a pesagem de domingo") até ser preenchido.
 - Card do treino do dia (ex.: "Superior · 6 exercícios · ~60 min"), amarelo **Pendente**, com botão grande **Iniciar treino**. Se o treino anterior ficou pendente, é esse que aparece (**Continuar treino**). Depois de concluído, o card fica verde (**✓ Treino feito**), mostra o próximo treino da sequência e o botão **Refazer**: abre o mesmo treino de novo como uma sessão nova, sem apagar a anterior. Refazer não faz a sequência andar, a adesão semanal conta no máximo 1 treino por dia e a progressão de carga passa a usar a sessão mais recente.
@@ -267,7 +268,7 @@ O cardápio parte do que a pessoa já come e só mexe nas porções necessárias
 Cada refeição aceita trocar um alimento por outro do mesmo grupo (proteína, carboidrato, fruta, laticínio) com calorias equivalentes; o app recalcula a porção em medida caseira.
 
 **5.5 Registro diário**
-Um toque em **Pendente** marca a refeição como comida (**✓ Comi**). **Alterei** permite trocar alimento ou porção e o app recalcula o dia, mas não marca a refeição como comida: só o toque em Pendente marca. A adesão semanal (% de refeições marcadas como comidas) entra no relatório.
+Um toque em **Pendente** marca a refeição como comida (**✓ Comi**). **Alterei** permite trocar alimento ou porção e o app recalcula o dia, mas não marca a refeição como comida: só o toque em Pendente marca. A adesão semanal (% de refeições marcadas como comidas) entra no relatório. As refeições só aparecem nos dias de treino, então as refeições esperadas na semana são 4 × dias de treino (seg a sex = 20).
 
 ## 6. Acompanhamento semanal e relatório
 
@@ -283,7 +284,7 @@ Toda segunda de manhã o app compara a semana que passou com a anterior, olhando
 - Peso da semana (a pesagem de domingo) e variação percentual em relação ao domingo anterior. Se houver mais de uma pesagem na semana, vale a última.
 - Variação da cintura em relação à semana anterior e às duas semanas anteriores.
 - Tendência da força: quantos exercícios principais subiram, mantiveram ou caíram.
-- Adesão: % das refeições marcadas como cumpridas e % dos treinos concluídos.
+- Adesão: % das refeições marcadas como cumpridas (de 4 × dias de treino da semana) e % dos treinos concluídos.
 - **Dados insuficientes:** sem a pesagem de domingo na semana → não ajusta nada, só avisa.
 - **Uma pesagem é ruidosa:** o peso oscila de um dia para o outro, e antes a média de vários dias suavizava isso. Por isso, toda regra de ajuste que depende do peso (6.3 itens 2, 4 e 5; 6.4 itens 1 e 2) só vale se o mesmo movimento se repetir em **2 domingos seguidos**. Se aparecer só em um, o relatório avisa que o ajuste espera o próximo domingo e não muda as calorias. O primeiro ajuste por peso só pode vir depois de 3 domingos de dados. É uma convenção prática, como as janelas de 2 semanas do resto do capítulo; fica em `lib/progress/adjust-rules.ts`.
 

@@ -5,6 +5,8 @@ import { computeTargets, macroTargets } from "@/lib/nutrition/targets";
 import { ageOn, todayInSaoPaulo } from "@/lib/profile/age";
 import { rebuildPlan } from "@/server/plans";
 import type { ProfileInput } from "@/lib/schemas/profile";
+import type { TrainingDays } from "@/lib/training/types";
+import { normalizeWeekdays } from "@/lib/training/weekdays";
 
 export type SetupState = "none" | "equipment" | "done";
 
@@ -28,8 +30,11 @@ export async function completeSetup(userId: string): Promise<void> {
   await db.update(profile).set({ setupCompletedAt: new Date() }).where(eq(profile.userId, userId));
 }
 
+/** The saved profile plus the training days per week (the number of training weekdays). */
+export type SavedProfile = ProfileInput & { trainingDays: TrainingDays };
+
 /** The saved profile as the form sees it (latest weight and waist come from measurements). */
-export async function getProfileInput(userId: string): Promise<ProfileInput | null> {
+export async function getProfileInput(userId: string): Promise<SavedProfile | null> {
   const [rows, weights, waists] = await Promise.all([
     db
       .select({
@@ -39,6 +44,7 @@ export async function getProfileInput(userId: string): Promise<ProfileInput | nu
         activityFactor: profile.activityFactor,
         goal: profile.goal,
         trainingDays: profile.trainingDays,
+        trainingWeekdays: profile.trainingWeekdays,
         minutesPerSession: profile.minutesPerSession,
         restrictions: profile.restrictions,
       })
@@ -64,21 +70,34 @@ export async function getProfileInput(userId: string): Promise<ProfileInput | nu
   if (!row || weightKg === undefined || waistCm === undefined || waistCm === null) return null;
   return {
     ...row,
-    trainingDays: row.trainingDays as ProfileInput["trainingDays"],
+    trainingDays: row.trainingDays as TrainingDays,
     weightKg,
     waistCm,
   };
 }
 
+/** The training weekdays (1 = Monday ... 7 = Sunday), or null before the profile exists. */
+export async function getTrainingWeekdays(userId: string): Promise<number[] | null> {
+  const [row] = await db
+    .select({ weekdays: profile.trainingWeekdays })
+    .from(profile)
+    .where(eq(profile.userId, userId))
+    .limit(1);
+  return row?.weekdays ?? null;
+}
+
 /** Saves the profile and today's weight and waist in one atomic batch. */
 export async function saveProfile(userId: string, input: ProfileInput): Promise<void> {
+  const trainingWeekdays = normalizeWeekdays(input.trainingWeekdays);
   const values = {
     sex: input.sex,
     birthDate: input.birthDate,
     heightCm: input.heightCm,
     activityFactor: input.activityFactor,
     goal: input.goal,
-    trainingDays: input.trainingDays,
+    // The plan is built for as many days as were marked (the schema keeps it within 2 to 6).
+    trainingDays: trainingWeekdays.length,
+    trainingWeekdays,
     minutesPerSession: input.minutesPerSession,
     restrictions: input.restrictions,
   };
