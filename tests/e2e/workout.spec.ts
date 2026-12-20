@@ -194,7 +194,7 @@ test.describe("modo treino guiado (Etapa 4)", () => {
     expect(layout.scrollOverflow).toBeLessThanOrEqual(0);
   });
 
-  test("calibração: 'Fácil' sobe a carga da série seguinte em um degrau; o treino não terminado continua", async ({
+  test("calibração: a série seguinte repete o que foi feito e 'Fácil'/'Pesado' só avisam; o treino não terminado continua", async ({
     browser,
   }) => {
     const email = uniqueEmail("calib");
@@ -205,14 +205,18 @@ test.describe("modo treino guiado (Etapa 4)", () => {
     await page.getByRole("button", { name: "Iniciar treino" }).click();
 
     await weightInput(page).fill("20");
+    await page.getByRole("button", { name: "Diminuir repetições" }).click();
     await page.getByRole("button", { name: "Fácil" }).click();
     await doneAndSkipRest(page);
     // Dumbbells go up 2 kg per step.
     await expect(page.getByTestId("set-label")).toHaveText("Série 2 de 3");
-    await expect(weightInput(page)).toHaveValue("22");
+    await expect(weightInput(page)).toHaveValue("20");
+    await expect(page.getByText("11 reps")).toBeVisible(); // the repetitions just done
+    await expect(page.getByTestId("load-advice")).toHaveText("Você pode subir para 22 kg");
     await page.getByRole("button", { name: "Pesado" }).click();
     await doneAndSkipRest(page);
     await expect(weightInput(page)).toHaveValue("20");
+    await expect(page.getByTestId("load-advice")).toHaveText("Vale baixar para 18 kg");
 
     // Leave in the middle: the same workout is still today's workout.
     await page.getByRole("link", { name: "Sair do treino" }).click();
@@ -224,7 +228,7 @@ test.describe("modo treino guiado (Etapa 4)", () => {
     await expect.poll(async () => (await loggedSlugs(userId)).length).toBe(2);
   });
 
-  test("o treino seguinte já vem com as cargas ajustadas (3 séries no topo, sem 'Pesado')", async ({
+  test("o treino seguinte abre com o último peso e repetições e avisa que dá para subir", async ({
     browser,
   }) => {
     const email = uniqueEmail("progress");
@@ -239,13 +243,20 @@ test.describe("modo treino guiado (Etapa 4)", () => {
     await seedFinishedWorkout(userId, { dayOrder: 5, hoursAgo: 24 });
 
     const page = await freshPage(browser);
+    await page.setViewportSize({ width: 360, height: 740 });
     await loginAndWait(page, email);
     await expect(page.getByTestId("workout-title")).toHaveText("Superior");
     await page.getByRole("button", { name: "Iniciar treino" }).click();
 
     await expect(page.getByTestId("exercise-name")).toHaveText("Supino com halteres");
-    await expect(weightInput(page)).toHaveValue("22"); // +1 step (2 kg)
-    await expect(page.getByText("8 reps")).toBeVisible(); // back to the bottom of the range
+    await expect(weightInput(page)).toHaveValue("20");
+    await expect(page.getByText("12 reps")).toBeVisible();
+    await expect(page.getByTestId("load-advice")).toHaveText("Você pode subir para 22 kg");
+    // The advice must not push the screen into scrolling on a small phone.
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollHeight - window.innerHeight,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
     await expect(page.getByTestId("calibration-hint")).toHaveCount(0);
   });
 

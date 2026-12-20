@@ -1,19 +1,29 @@
 import { calibrateNextWeight, suggestForNextSession, type PerformedSet } from "./progression";
 
+/** The app only advises a change of load; the person is the one who changes it. */
+export type LoadAdvice = { direction: "up" | "down"; weightKg: number };
+
 export type SetSuggestion = {
   /** Null while the person still has to type the first load of a brand new exercise. */
   weightKg: number | null;
   reps: number;
   /** First session of this exercise: the load is found by trying (docs/escopo.md 4.5). */
   calibrating: boolean;
+  advice: LoadAdvice | null;
 };
 
+const lastOf = (sets: readonly PerformedSet[]) =>
+  [...sets].sort((a, b) => a.setNumber - b.setNumber).at(-1);
+
+function adviceFor(currentKg: number, targetKg: number): LoadAdvice | null {
+  if (targetKg === currentKg) return null;
+  return { direction: targetKg > currentKg ? "up" : "down", weightKg: targetKg };
+}
+
 /**
- * Load and repetitions pre-filled for the next set of an exercise in the running workout.
- * - Never done before: the first set asks for a load (the top of the range with room to spare);
- *   after that "easy" raises and "hard" lowers the next set by one step.
- * - Done before: the load and repetitions come from the double progression rule applied to the
- *   last session; after the first set, the next sets carry the load actually used.
+ * What the next set opens with: always the load and repetitions of the last set the person did,
+ * today or in the last finished workout (docs/escopo.md 4.5). The progression rules never change
+ * these numbers, they only produce an advice.
  */
 export function suggestSet(args: {
   history: readonly PerformedSet[] | null;
@@ -24,22 +34,25 @@ export function suggestSet(args: {
   step: number;
 }): SetSuggestion {
   const { history, doneToday, plannedSets, repMin, repMax, step } = args;
-  const last = doneToday.at(-1);
+  const today = lastOf(doneToday);
+  const previous = lastOf(history ?? []);
+  const calibrating = previous === undefined;
+  const last = today ?? previous;
 
-  if (!history || history.length === 0) {
-    if (step === 0) return { weightKg: 0, reps: repMax, calibrating: true };
-    if (!last) return { weightKg: null, reps: repMax, calibrating: true };
-    return {
-      weightKg: calibrateNextWeight(last.weightKg, last.effort, step),
-      reps: repMax,
-      calibrating: true,
-    };
+  if (!last) {
+    return { weightKg: step === 0 ? 0 : null, reps: repMax, calibrating, advice: null };
+  }
+  const opening = { weightKg: last.weightKg, reps: last.reps, calibrating };
+  if (step === 0) return { ...opening, advice: null };
+  if (!history || calibrating) {
+    const target = calibrateNextWeight(last.weightKg, last.effort, step);
+    return { ...opening, advice: adviceFor(last.weightKg, target) };
   }
 
-  const base = suggestForNextSession({ lastSets: history, plannedSets, repMin, repMax, step });
-  return {
-    weightKg: last ? last.weightKg : base.weightKg,
-    reps: base.reps,
-    calibrating: false,
-  };
+  const next = suggestForNextSession({ lastSets: history, plannedSets, repMin, repMax, step });
+  const advice = next.outcome === "keep" ? null : adviceFor(last.weightKg, next.weightKg);
+  // Already changed the load today (the advice would point the other way), or today is hard.
+  const outdated = advice?.direction !== next.outcome;
+  const tooHardToday = next.outcome === "up" && today?.effort === "hard";
+  return { ...opening, advice: outdated || tooHardToday ? null : advice };
 }

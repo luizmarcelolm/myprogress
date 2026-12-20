@@ -115,8 +115,8 @@ E-mail e senha. Não existe cadastro aberto: criar conta só pelo link de convit
 
 **3.4 Modo treino (tela cheia, tela sempre acesa)**
 
-- Foto do exercício, nome, série atual ("Série 2 de 3"), faixa de repetições ("8–12") e carga sugerida.
-- Carga e repetições já vêm preenchidas com a sugestão; ajusta com **– / +**.
+- Foto do exercício, nome, série atual ("Série 2 de 3"), faixa de repetições ("8–12") e última carga usada.
+- Carga e repetições já vêm preenchidas com as da última série feita (seção 4.5); ajusta com **– / +**. Quando vale mudar a carga, aparece só um aviso ("Você pode subir para 12 kg").
 - Três botões de esforço: **Fácil · No ponto · Pesado**.
 - A tela da série cabe no celular sem rolar: foto menor, nome, "Série 1 de 3 (8–12 repetições)" em destaque e o aviso do primeiro treino do exercício atrás de um botão `!`.
 - Botão grande **Feito** → inicia o cronômetro de descanso, com vibração no fim. Botão **Pular descanso**.
@@ -206,10 +206,11 @@ Cada exercício do catálogo tem uma lista ordenada de substitutos que treinam o
 **4.5 Esforço e progressão dupla**
 
 - Depois de cada série o usuário marca: **Fácil** (sobravam 4+ repetições), **No ponto** (sobravam 1–3), **Pesado** (chegou à falha). Escala baseada em repetições na reserva (RIR).
-- **Primeiro treino de cada exercício:** a carga é de calibração. O app pede uma carga que dê para fazer o topo da faixa com folga, e ajusta já na série seguinte: Fácil → sobe um degrau; Pesado → desce um degrau.
-- **Subir carga:** fez o topo da faixa em todas as séries, sem marcar Pesado → no próximo treino, sobe um degrau.
-- **Manter:** está dentro da faixa → mantém e tenta mais repetições.
-- **Baixar carga:** ficou abaixo do mínimo da faixa em 2 séries ou mais → desce um degrau (cerca de 10%).
+- **O app avisa, a pessoa muda** (escolha do dono): toda série abre com o peso e as repetições da última série feita daquele exercício, seja a anterior do mesmo treino ou a última do último treino concluído. As regras abaixo nunca mudam esses números sozinhas; só mostram um aviso de subir ou baixar a carga. O aviso some se a pessoa já mudou a carga no treino; o de subir também some depois de uma série marcada Pesado.
+- **Primeiro treino de cada exercício:** a carga é de calibração. O app pede uma carga que dê para fazer o topo da faixa com folga, e avisa já na série seguinte: Fácil → subir um degrau; Pesado → descer um degrau.
+- **Subir carga:** fez o topo da faixa em todas as séries, sem marcar Pesado → no próximo treino, avisa para subir um degrau.
+- **Manter:** está dentro da faixa → mantém, sem aviso.
+- **Baixar carga:** ficou abaixo do mínimo da faixa em 2 séries ou mais → avisa para descer um degrau (cerca de 10%).
 - **Degraus de carga:** halteres +1 a 2 kg; barra +2 kg no total; máquina +1 placa (o usuário informa o peso da placa uma vez).
 - Ao retomar um exercício após queda de força (caso do supino), começar cerca de 30% abaixo da última carga boa e subir pela regra normal.
 
@@ -311,13 +312,15 @@ O ajuste de calorias vira mudanças de porção pelo mesmo algoritmo da seção 
 - Sempre com confirmação: **Concordo / Agora não**.
 
 **6.6 Relatório de segunda**
-Texto curto montado por modelos fixos (sem IA), com quatro linhas no máximo. Exemplo:
+Texto curto montado por modelos fixos (sem IA), com cinco linhas no máximo. Exemplo:
 
-> Peso: 65,4 kg (−0,3 kg, −0,5%). Cintura: 90 cm (−1 cm). Força: supino e remada subiram. Adesão: 85% das refeições, 5 de 5 treinos. Ajuste: nenhum. Continue assim.
+> Peso: 65,4 kg (−0,3 kg, −0,5%). Cintura: 90 cm (−1 cm). Força: supino e remada subiram. Adesão: 85% das refeições, 5 de 5 treinos. Ajuste: nenhum. Continue assim. Exercícios: continue com o mesmo treino.
 
 Outro exemplo, quando a força cai:
 
 > Força: 3 exercícios caíram pela 2ª semana. Ajuste: +150 kcal (+1 ovo no café, +2 colheres de arroz no almoço).
+
+A linha **Exercícios** vem só da força: sem queda por 2 semanas seguidas → "continue com o mesmo treino"; com queda por 2 semanas → "sua força caiu. Mantenha o treino e veja o ajuste da dieta" (sem ajuste de calorias na semana, diz só "Mantenha o mesmo treino"). Sem treinos para comparar, a linha não aparece.
 
 Os relatórios ficam salvos e aparecem em Progresso.
 
@@ -459,8 +462,8 @@ Toda alteração roda os testes; se algum falhar, o deploy em produção não ac
 
 - TMB do dono = 1.476 kcal (±1); gasto com fator 1,55 = 2.288; alvo de recomposição = 2.060; proteína = 104 g.
 - Relação cintura/altura 91/165 = 0,55 → recomenda Recomposição; 82/165 → sugere Ganho de massa.
-- Progressão: 3 séries no topo da faixa sem "Pesado" → sobe um degrau; 2 séries abaixo do mínimo → desce; dentro da faixa → mantém.
-- Primeiro treino: "Fácil" na série 1 → série 2 sugere carga maior.
+- Progressão: 3 séries no topo da faixa sem "Pesado" → avisa para subir um degrau; 2 séries abaixo do mínimo → avisa para descer; dentro da faixa → sem aviso. A série abre sempre com o último peso e repetições feitos.
+- Primeiro treino: "Fácil" na série 1 → série 2 repete os números e avisa para subir a carga.
 - Restrição de joelho → nenhum exercício com `knee_load = high` no plano.
 - Equipamento ausente → entra o substituto, com o mesmo número de séries.
 - Treino não concluído → continua sendo o treino do próximo dia de treino.

@@ -80,14 +80,51 @@ describe("weekly report numbers (docs/escopo.md 6.2)", () => {
 });
 
 describe("report text (docs/escopo.md 6.6)", () => {
-  it("a good week, in four lines", () => {
+  it("a good week, in five lines", () => {
     const lines = reportLines(buildReport(input()), names);
     expect(lines).toEqual([
       "Peso: 65,4 kg (−0,3 kg, −0,5%). Cintura: 90 cm (−1 cm).",
       "Força: Supino com halteres e Remada sentada na máquina subiram.",
       "Adesão: 86% das refeições, 5 de 5 treinos.",
       "Ajuste: nenhum. Continue assim.",
+      "Exercícios: continue com o mesmo treino.",
     ]);
+  });
+
+  it("strength falling without a calorie change does not point to a diet adjustment", () => {
+    const report = buildReport(
+      input({
+        weeks: [
+          week("a", [66], 92, { "supino-halteres": 30 }),
+          week("b", [65.9], 91, { "supino-halteres": 28 }),
+          week("2026-03-02", [65.8], 90, { "supino-halteres": 26 }),
+        ],
+      }),
+    );
+    expect(report.decision.deltaKcal).toBe(0);
+    expect(reportLines(report, names)[4]).toBe(
+      "Exercícios: sua força caiu. Mantenha o mesmo treino.",
+    );
+  });
+
+  it("one week down is not a trend yet: continue with the same workout", () => {
+    const report = buildReport(
+      input({
+        weeks: [
+          week("a", [66], 92, { "supino-halteres": 28 }),
+          week("b", [65.9], 91, { "supino-halteres": 28 }),
+          week("2026-03-02", [65.8], 90, { "supino-halteres": 26 }),
+        ],
+      }),
+    );
+    expect(reportLines(report, names)[4]).toBe("Exercícios: continue com o mesmo treino.");
+  });
+
+  it("no workouts to compare: says nothing about the exercises", () => {
+    const report = buildReport(
+      input({ weeks: [week("a", [], null), week("b", [], null), week("2026-03-02", [66], 90)] }),
+    );
+    expect(reportLines(report, names)).toHaveLength(4);
   });
 
   it("strength falling: names the count and the adjustment with the menu changes", () => {
@@ -120,6 +157,9 @@ describe("report text (docs/escopo.md 6.6)", () => {
     expect(lines[1]).toBe("Força: 3 exercícios caíram pela 2ª semana.");
     expect(lines[3]).toBe(
       "Ajuste: +150 kcal (+1 ovo no café da manhã, +2 colheres de sopa de arroz no almoço).",
+    );
+    expect(lines[4]).toBe(
+      "Exercícios: sua força caiu. Mantenha o treino e veja o ajuste da dieta.",
     );
   });
 
@@ -178,7 +218,7 @@ describe("report text (docs/escopo.md 6.6)", () => {
     );
   });
 
-  it("never more than 4 lines", () => {
-    expect(reportLines(buildReport(input()), names).length).toBeLessThanOrEqual(4);
+  it("never more than 5 lines", () => {
+    expect(reportLines(buildReport(input()), names).length).toBeLessThanOrEqual(5);
   });
 });

@@ -50,7 +50,8 @@ App particular (até duas pessoas, convite único). Escopo implementado.
 ### Treino
 
 - Divisão de 2 a 6 dias, com restrições (joelho/ombro) e troca de exercício quando falta equipamento
-- Progressão de carga e calibração no primeiro treino de cada exercício
+- Cada série abre com o último peso e repetições feitos; o app só avisa quando vale subir ou baixar a carga
+- Relatório da semana diz também se é para continuar com o mesmo treino
 - Modo série otimizado para celular (sem rolar): Pular, Feito, fila offline
 - Cardio opcional no fim do treino
 

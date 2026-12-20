@@ -37,7 +37,7 @@ const round = (n: number) => Math.round(n * 100) / 100;
 
 /**
  * One set, built to fit a phone screen without scrolling: the name, "Série 1 de 3" with the
- * repetition range in big type, load and repetitions already filled in, effort, "Pular" and "Feito".
+ * repetition range in big type, the last load and repetitions already filled in, effort, "Pular" and "Feito".
  */
 export function SetScreen(props: Props) {
   const { exercise, setNumber, totalSets, repMin, repMax, suggestion, step } = props;
@@ -139,6 +139,12 @@ export function SetScreen(props: Props) {
               <Plus aria-hidden className="size-6" />
             </Button>
           </div>
+          {suggestion.advice && (
+            <p className="mt-1 text-center text-primary" data-testid="load-advice">
+              {suggestion.advice.direction === "up" ? "Você pode subir para" : "Vale baixar para"}{" "}
+              {formatNumber(suggestion.advice.weightKg, 2)} kg
+            </p>
+          )}
         </div>
       )}
 

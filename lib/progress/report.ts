@@ -111,8 +111,18 @@ const signed = (value: number, digits: number) => {
 const list = (items: readonly string[]): string =>
   items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} e ${items.at(-1)}`;
 
+/** What to do with the workout, from the strength only; null when there is nothing to compare yet. */
+function exerciseLine({ strength, decision }: WeeklyReport): string | null {
+  const { up, same, down, decliningTwoWeeks } = strength;
+  if (up.length + same.length + down.length === 0) return null;
+  if (decliningTwoWeeks.length === 0) return "Exercícios: continue com o mesmo treino.";
+  return decision.deltaKcal !== 0
+    ? "Exercícios: sua força caiu. Mantenha o treino e veja o ajuste da dieta."
+    : "Exercícios: sua força caiu. Mantenha o mesmo treino.";
+}
+
 /**
- * The report in at most four fixed-template lines, no AI (docs/escopo.md 6.6).
+ * The report in at most five fixed-template lines, no AI (docs/escopo.md 6.6).
  * `names` turns a lift slug into a name; `changes` are the menu changes that follow the adjustment.
  */
 export function reportLines(
@@ -168,5 +178,12 @@ export function reportLines(
   } else {
     adjustment = "Ajuste: nenhum. Continue assim.";
   }
-  return [`${weight} ${waist}`, strength, adherence, adjustment];
+  const exercises = exerciseLine(report);
+  return [
+    `${weight} ${waist}`,
+    strength,
+    adherence,
+    adjustment,
+    ...(exercises === null ? [] : [exercises]),
+  ];
 }
