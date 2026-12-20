@@ -25,7 +25,8 @@ export function RoutineFields({ draft, onChange }: Props) {
         <p className="mb-2 text-sm text-muted-foreground">
           Marque os dias em que você treina. Os outros são de descanso.
         </p>
-        <div className="grid grid-cols-7 gap-1.5">
+        {/* 4 per row: 7 in one row would be narrower than a finger on a phone. */}
+        <div className="grid grid-cols-4 gap-2">
           {WEEKDAYS.map((day) => (
             <ChoiceButton
               key={day.value}

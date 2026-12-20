@@ -25,6 +25,8 @@ export function PhotoButton({ title, variant = "default", month, onDone }: Props
     void upload(event.target.files?.[0]);
     event.target.value = "";
   };
+  // The file inputs stay hidden (no duplicate controls for screen readers, no tiny touch
+  // targets): the "Câmera" and "Galeria" buttons open them.
   return (
     <div className="space-y-2">
       {title && <p className="text-center text-sm text-muted-foreground">{title}</p>}
@@ -33,8 +35,7 @@ export function PhotoButton({ title, variant = "default", month, onDone }: Props
         type="file"
         accept="image/*"
         capture="environment"
-        className="sr-only"
-        tabIndex={-1}
+        hidden
         aria-label="Tirar foto com a câmera"
         data-testid="photo-input-camera"
         onChange={onChange}
@@ -43,8 +44,7 @@ export function PhotoButton({ title, variant = "default", month, onDone }: Props
         ref={gallery}
         type="file"
         accept="image/*"
-        className="sr-only"
-        tabIndex={-1}
+        hidden
         aria-label="Escolher foto da galeria"
         data-testid="photo-input"
         onChange={onChange}

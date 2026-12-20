@@ -81,6 +81,8 @@ test.describe("fotos mensais de progresso", () => {
         mimeType: "image/jpeg",
         buffer: await jpeg("#336699"),
       });
+    // The upload ends when the popup closes; leaving the page before that cancels it.
+    await expect(next.getByTestId("photo-prompt")).toBeHidden();
     await next.goto("/progresso");
     await expect(next.getByTestId("photo-image")).toBeVisible();
     await next.getByRole("button", { name: "Excluir esta foto" }).click();
@@ -96,8 +98,10 @@ test.describe("fotos mensais de progresso", () => {
       .getByTestId("photo-prompt")
       .getByTestId("photo-input")
       .setInputFiles({ name: "x.jpg", mimeType: "image/jpeg", buffer: Buffer.from("<svg/>") });
-    await expect(page.getByRole("alert")).toBeVisible();
-    await expect(page.getByTestId("photo-prompt")).toBeVisible();
+    // Looked up inside the popup: Next.js has its own role="alert" element (the route announcer).
+    const prompt = page.getByTestId("photo-prompt");
+    await expect(prompt.getByRole("alert")).toHaveText("Não consegui ler essa foto. Tente outra.");
+    await expect(prompt).toBeVisible();
   });
 
   test("a foto de uma pessoa não abre para outra", async ({ browser }) => {

@@ -63,7 +63,7 @@ export function SetScreen(props: Props) {
         slug={exercise.slug}
         alt={exercise.namePt}
         priority
-        className="mx-auto h-32 w-auto max-w-full object-contain"
+        className="mx-auto h-28 w-auto max-w-full object-contain"
       />
       <div className="flex items-start justify-between gap-2">
         <h1 className="text-2xl font-bold leading-tight" data-testid="exercise-name">
