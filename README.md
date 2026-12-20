@@ -41,7 +41,7 @@ App particular (até duas pessoas, convite único). Escopo implementado.
 | **Hoje**      | Treino do dia + refeições com status Pendente / ✓ Comi / ✓ Treino feito; nos dias de descanso (escolhidos no perfil) não mostra treino nem refeições |
 | **Progresso** | Fotos do mês, medidas da semana, histórico e gráfico de peso                                                                                         |
 | **Plano**     | Meta calórica/macros, exercícios e cardápio                                                                                                          |
-| **Perfil**    | Dados, equipamentos, digital, administração (admin)                                                                                                  |
+| **Perfil**    | Dados (inclui os dias de treino e de descanso), equipamentos, digital, administração (admin)                                                         |
 
 ---
 
@@ -49,7 +49,9 @@ App particular (até duas pessoas, convite único). Escopo implementado.
 
 ### Treino
 
-- Divisão de 2 a 6 dias, com restrições (joelho/ombro) e troca de exercício quando falta equipamento
+- Dias de treino escolhidos no perfil (toque em Seg … Dom, de 2 a 6 dias); os dias não marcados são de descanso, e neles a tela **Hoje** não mostra treino nem refeições
+- Divisão montada pela quantidade de dias marcados, com restrições (joelho/ombro) e troca de exercício quando falta equipamento; mudar os dias remonta o plano
+- Treino não feito não é pulado: aparece no próximo dia de treino
 - Cada série abre com o último peso e repetições feitos; o app só avisa quando vale subir ou baixar a carga
 - Relatório da semana diz também se é para continuar com o mesmo treino
 - Modo série otimizado para celular (sem rolar): Pular, Feito, fila offline
@@ -60,7 +62,7 @@ App particular (até duas pessoas, convite único). Escopo implementado.
 - Meta por Mifflin-St Jeor + fator de atividade (Recomposição ou Ganho de massa)
 - Cardápio baseado no que a pessoa já come, ajustado para calorias e proteína
 - Tabelas TACO / IBGE (e USDA onde a TACO não cobre)
-- Refeição só conta na adesão depois de marcar **Comi**
+- Refeição só conta na adesão depois de marcar **Comi**; a adesão da semana é sobre 4 refeições por dia de treino (seg a sex = 20)
 
 ### Acompanhamento
 
@@ -119,7 +121,7 @@ Separação proposital:
 Fluxo típico do dia:
 
 1. Configuração inicial gera plano de treino + metas + cardápio
-2. **Hoje** registra treino e refeições
+2. **Hoje** registra treino e refeições nos dias de treino (no descanso, só a pesagem de domingo e o relatório de segunda)
 3. No domingo (ou depois, se esquecer), registra peso/cintura
 4. Relatório semanal pode propor ajuste de calorias → só aplica com confirmação
 
@@ -166,10 +168,12 @@ npm test          # regras de treino, dieta, relatório, backup
 npm run test:e2e  # Playwright — use branch de teste no Neon
 ```
 
+O e2e usa a `DATABASE_URL` do `.env.local`: cria e apaga só usuários `e2e-…@example.test`. Depois de atualizar o Playwright, baixe o navegador da versão nova com `npx playwright install chromium`. Os usuários de teste treinam em 5 dias a partir do dia em que o teste roda, então a suíte passa em qualquer dia da semana.
+
 ### Deploy (Vercel)
 
 1. Importe o repo e defina as três variáveis (`BETTER_AUTH_URL` = URL do deploy)
-2. Rode migrate + seed + `create-admin` com a `DATABASE_URL` de produção
+2. Rode migrate + seed + `create-admin` com a `DATABASE_URL` de produção. A cada nova migração em `drizzle/`, rode `npm run db:migrate` em produção junto com o deploy, senão o código novo procura colunas que o banco ainda não tem
 3. No Android: Chrome → **Instalar app** / adicionar à tela inicial
 
 Detalhes de backup, passkey, erros do sistema e regras citadas: [`docs/escopo.md`](docs/escopo.md).
