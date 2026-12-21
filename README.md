@@ -35,6 +35,14 @@ App particular (até duas pessoas, convite único). Escopo implementado.
   <img src="docs/screenshots/05-perfil.png" alt="Perfil" width="180" />
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/06-dias-de-treino.png" alt="Dias de treino e descanso em Editar dados" width="180" />
+  &nbsp;
+  <img src="docs/screenshots/07-descanso.png" alt="Hoje no dia de descanso" width="180" />
+</p>
+
+<p align="center"><sub>Telas com uma conta de demonstração. Os dias de treino são escolhidos em Editar dados; no dia de descanso a tela Hoje fica sem treino e sem refeições.</sub></p>
+
 | Tela          | O que faz                                                                                                                                            |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Login**     | E-mail/senha e entrada com digital (passkey / WebAuthn)                                                                                              |
